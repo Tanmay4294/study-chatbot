@@ -975,10 +975,15 @@ def extract_actions(id: UUID, user=Depends(current_user), db=Depends(get_db)):
         for line in evidence.text.splitlines():
             line = line.strip()
             if re.search(r"\b(must|deadline|due by|action item|todo)\b", line, re.I):
+                date = re.search(
+                    r"\b(?:\d{4}-\d{1,2}-\d{1,2}|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}(?:,?\s+\d{4})?)\b",
+                    line,
+                    re.I,
+                )
                 items.append(
                     {
                         "text": line,
-                        "date_text": None,
+                        "date_text": date.group(0) if date else None,
                         "chunk_id": str(id),
                         "quote": line,
                     }

@@ -96,6 +96,32 @@ def test_owner_research_and_frequency():
     )
 
 
+def test_action_extraction_requires_real_quote():
+    client, _ = account()
+    from app.db import Session
+    from sqlalchemy import text
+
+    doc = upload(client, "task.txt", b"The report deadline is 2027-03-04.").json()[
+        "document_id"
+    ]
+    ready(client, doc)
+    with Session() as db:
+        chunk = str(
+            db.scalar(text("select id from chunks where document_id=:d"), {"d": doc})
+        )
+    result = client.post("/research/chunks/" + chunk + "/extract-actions", json={})
+    assert (
+        result.status_code == 200
+        and result.json()["items"][0]["due_date"] == "2027-03-04"
+    )
+    item = result.json()["items"][0]
+    assert (
+        client.post("/research/actions", json=item | {"quote": "invented"}).status_code
+        == 422
+    )
+    assert client.post("/research/actions", json=item).status_code == 201
+
+
 def test_version_upload_diff_and_comparison():
     client, _ = account()
     other, _ = account()
