@@ -1,0 +1,22 @@
+name: Phase 1
+on: [push, pull_request]
+jobs:
+  accounts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure disposable stack
+        run: |
+          sed "s/^JWT_SECRET=.*/JWT_SECRET=$(openssl rand -hex 32)/" .env.example > .env
+      - run: docker compose up -d --build
+      - name: Wait for web and API
+        run: |
+          curl --retry 40 --retry-all-errors --retry-delay 2 -fsS http://localhost:5173/api/openapi.json > /dev/null
+          curl -fsS http://localhost:5173/ > /dev/null
+      - run: docker compose exec -T worker celery -A worker.app inspect ping --timeout=10
+      - run: docker compose exec -T api python -m pytest -q tests
+      - run: docker compose exec -T web npm run build
+      - if: failure()
+        run: docker compose logs --tail 80
+      - if: always()
+        run: docker compose down -v

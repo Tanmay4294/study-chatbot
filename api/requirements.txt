@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+sqlalchemy>=2,<3
+psycopg[binary]
+alembic
+pydantic-settings
+email-validator
+argon2-cffi
+PyJWT
+celery[redis]
+numpy
+pytest
+httpx

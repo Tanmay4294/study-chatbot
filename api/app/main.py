@@ -1,0 +1,65 @@
+import secrets
+from uuid import UUID
+from fastapi import Depends, FastAPI, HTTPException, Response
+from pydantic import BaseModel, EmailStr, Field
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from .access import owned_workspace
+from .db import get_db
+from .deps import current_user, csrf_guard
+from .models.user import User, Workspace
+from .security import hasher, issue, matches
+from .settings import settings
+
+app = FastAPI(title="Study Chatbot")
+
+class Credentials(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=10, max_length=200)
+
+def identity(user):
+    return {"id": user.id, "email": user.email}
+
+def session_response(response, user):
+    flags = dict(secure=settings.cookie_secure, samesite="lax", max_age=settings.access_ttl_min * 60, path="/")
+    response.set_cookie("session", issue(user.id), httponly=True, **flags)
+    response.set_cookie("csrf", secrets.token_urlsafe(32), **flags)
+    return identity(user)
+
+@app.post("/auth/register", status_code=201)
+def register(body: Credentials, response: Response, db=Depends(get_db)):
+    user = User(email=body.email.lower(), password_hash=hasher.hash(body.password))
+    try:
+        db.add(user)
+        db.flush()
+        db.add(Workspace(owner_id=user.id))
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "Email already registered")
+    return session_response(response, user)
+
+@app.post("/auth/login")
+def login(body: Credentials, response: Response, db=Depends(get_db)):
+    user = db.scalar(select(User).where(User.email == body.email.lower()))
+    if not matches(body.password, user.password_hash if user else None):
+        raise HTTPException(401, "Invalid email or password")
+    return session_response(response, user)
+
+@app.get("/auth/me")
+def me(user=Depends(current_user)):
+    return identity(user)
+
+@app.post("/auth/logout")
+def logout(response: Response, user=Depends(current_user), csrf=Depends(csrf_guard)):
+    for key in ("session", "csrf"):
+        response.delete_cookie(key, path="/", secure=settings.cookie_secure)
+    return {"ok": True}
+
+@app.get("/me/dashboard")
+def dashboard(user=Depends(current_user), db=Depends(get_db)):
+    return dict(workspace_id=owned_workspace(db, user).id, recent_uploads=[], saved_content=[], study_activity=[])
+
+@app.get("/workspaces/{workspace_id}")
+def workspace(workspace_id: UUID, user=Depends(current_user), db=Depends(get_db)):
+    return {"id": owned_workspace(db, user, workspace_id).id}
