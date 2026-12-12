@@ -56,7 +56,15 @@ def check_docs(db, owner, ids):
 
 
 def retrieve(
-    db, owner, ids, question, mode="reranked", page=None, chunk_ids=None, top_k=6
+    db,
+    owner,
+    ids,
+    question,
+    mode="reranked",
+    page=None,
+    chunk_ids=None,
+    top_k=6,
+    bbox=None,
 ):
     check_docs(db, owner, ids)
     base = BASE + " and d.id=any(cast(:ids as uuid[]))"
@@ -67,6 +75,10 @@ def retrieve(
     if chunk_ids is not None:
         base += " and c.id=any(cast(:chunks as uuid[]))"
         args["chunks"] = chunk_ids
+    if bbox is not None:
+        base += """ and exists (select 1 from jsonb_array_elements(coalesce(c.locator->'bboxes','[]'::jsonb)) b
+            where (b->>0)::float < :x1 and (b->>2)::float > :x0 and (b->>1)::float < :y1 and (b->>3)::float > :y0)"""
+        args.update(dict(zip(("x0", "y0", "x1", "y1"), bbox)))
     rows = {}
 
     def query(sql, extra=None):

@@ -52,6 +52,15 @@ def test_chat_flow():
     assert len(r) == 1 and r[0]["locator"]["page"] == 1
     chunk = r[0]["id"]
     assert c.get("/chunks/" + chunk + "/highlight").content.startswith(b"\x89PNG")
+    assert c.post("/search", json=q | {"bbox": [0, 0, 2, 2]}).json() == []
+    assert (
+        c.post("/search", json=q | {"bbox": [60, 60, 300, 100]}).json()[0]["id"]
+        == chunk
+    )
+    assert (
+        c.post("/search", json=q | {"page": None, "bbox": [0, 0, 2, 2]}).status_code
+        == 422
+    )
     assert other.get("/chunks/" + chunk).status_code == 404
     for mode in ("keyword", "vector", "hybrid", "reranked"):
         assert other.post("/search", json=q | dict(mode=mode)).status_code == 404

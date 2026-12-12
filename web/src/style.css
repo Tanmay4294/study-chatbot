@@ -262,3 +262,7 @@ aside a {
 .research fieldset label {
   display: block;
 }
+#source-preview img {
+  display: block;
+  width: 100%;
+}

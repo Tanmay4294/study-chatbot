@@ -4,10 +4,13 @@ import { api } from "./api";
 
 type Passage = {
   id: string;
+  document_id: string;
   title: string;
   text: string;
   mime: string;
   section: string | null;
+  page_width?: number;
+  page_height?: number;
   locator: { page?: number; lines?: number[] };
 };
 type Ref = { chunk_id: string; excerpt: string; title: string };
@@ -98,6 +101,12 @@ export default function Chat() {
     [source, setSource] = useState<Passage | null>(null),
     [pinned, pin] = useState<Passage | null>(null);
   const [learningMode, setLearningMode] = useState("technical");
+  const [region, setRegion] = useState<{
+    bbox: [number, number, number, number];
+    page: number;
+    document_id: string;
+  } | null>(null);
+  const [drag, setDrag] = useState<[number, number] | null>(null);
   const [busy, setBusy] = useState(false),
     [status, setStatus] = useState(""),
     [partial, setPartial] = useState(""),
@@ -131,6 +140,7 @@ export default function Chat() {
       setResults([]);
       setSource(null);
       pin(null);
+      setRegion(null);
       setQ("");
       setPage("");
     } catch (e) {
@@ -156,11 +166,12 @@ export default function Chat() {
     setStatus("Searching");
     try {
       const params = {
-        document_ids: ids,
         mode,
         question,
-        page: page ? Number(page) : undefined,
-        chunk_ids: pinned ? [pinned.id] : undefined,
+        page: region?.page ?? (page ? Number(page) : undefined),
+        bbox: region?.bbox,
+        chunk_ids: pinned && !region ? [pinned.id] : undefined,
+        document_ids: region ? [region.document_id] : ids,
       };
       if (search) {
         setResults(await api<Passage[]>("/search", params));
@@ -287,6 +298,7 @@ export default function Chat() {
                       : v.filter((i) => i !== d.id),
                   );
                   pin(null);
+                  setRegion(null);
                   setResults([]);
                 }}
               />
@@ -340,6 +352,9 @@ export default function Chat() {
           <button onClick={() => pin(null)}>
             Clear passage filter · {pinned.title}
           </button>
+        )}
+        {region && (
+          <button onClick={() => setRegion(null)}>Clear drawn region</button>
         )}
       </fieldset>
       {search
@@ -420,13 +435,64 @@ export default function Chat() {
             <h2>{source.title}</h2>
             <small>{where(source)}</small>
             {source.mime === "application/pdf" && (
-              <img
-                src={"/api/chunks/" + source.id + "/highlight"}
-                alt={"Highlighted source on " + where(source)}
-              />
+              <div
+                style={{ position: "relative", touchAction: "none" }}
+                onPointerDown={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect();
+                  setDrag([
+                    (e.clientX - r.left) / r.width,
+                    (e.clientY - r.top) / r.height,
+                  ]);
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                }}
+                onPointerUp={(e) => {
+                  if (
+                    !drag ||
+                    !source.page_width ||
+                    !source.page_height ||
+                    !source.locator.page
+                  )
+                    return;
+                  const r = e.currentTarget.getBoundingClientRect();
+                  const x = Math.max(
+                      0,
+                      Math.min(1, (e.clientX - r.left) / r.width),
+                    ),
+                    y = Math.max(
+                      0,
+                      Math.min(1, (e.clientY - r.top) / r.height),
+                    );
+                  const x0 = Math.min(drag[0], x) * source.page_width,
+                    x1 = Math.max(drag[0], x) * source.page_width,
+                    y0 = Math.min(drag[1], y) * source.page_height,
+                    y1 = Math.max(drag[1], y) * source.page_height;
+                  if (x1 - x0 > 3 && y1 - y0 > 3) {
+                    setRegion({
+                      bbox: [x0, y0, x1, y1],
+                      page: source.locator.page,
+                      document_id: source.document_id,
+                    });
+                    pin(null);
+                    setStatus("Region selected for retrieval");
+                  }
+                  setDrag(null);
+                }}
+              >
+                <img
+                  draggable={false}
+                  src={"/api/chunks/" + source.id + "/highlight"}
+                  alt={"Highlighted source on " + where(source)}
+                />
+              </div>
             )}
             <blockquote>{source.text}</blockquote>
-            <button disabled={busy} onClick={() => pin(source)}>
+            <button
+              disabled={busy}
+              onClick={() => {
+                setRegion(null);
+                pin(source);
+              }}
+            >
               Search within this passage
             </button>
             {["Explain", "Summarize", "Derive"].map((action) => (
@@ -434,6 +500,7 @@ export default function Chat() {
                 key={action}
                 onClick={() => {
                   pin(source);
+                  setRegion(null);
                   setSearch(false);
                   setQ(action + " this passage.");
                 }}

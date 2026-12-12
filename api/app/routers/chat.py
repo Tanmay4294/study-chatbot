@@ -4,7 +4,7 @@ from uuid import UUID
 import pymupdf
 from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, model_validator
 from sqlalchemy import text
 from app.db import get_db, Session
 from app.deps import current_user, csrf_guard
@@ -26,6 +26,17 @@ class Search(Selection):
     mode: Mode = "reranked"
     page: int | None = Field(default=None, ge=1)
     chunk_ids: list[UUID] | None = Field(default=None, max_length=100)
+    bbox: tuple[float, float, float, float] | None = None
+
+    @model_validator(mode="after")
+    def valid_bbox(self):
+        if self.bbox and (
+            not self.page
+            or self.bbox[0] >= self.bbox[2]
+            or self.bbox[1] >= self.bbox[3]
+        ):
+            raise ValueError("A region requires a page and ordered coordinates")
+        return self
 
 
 class Ask(Search):
@@ -116,6 +127,7 @@ def search(body: Search, user=Depends(current_user), db=Depends(get_db)):
         body.mode,
         body.page,
         body.chunk_ids,
+        bbox=body.bbox,
     )
 
 
@@ -136,6 +148,10 @@ def source(db, user, id):
 @router.get("/chunks/{id}")
 def passage(id: UUID, user=Depends(current_user), db=Depends(get_db)):
     row = source(db, user, id)
+    if row["mime"] == "application/pdf" and row["locator"].get("page"):
+        with pymupdf.open(row["storage_path"]) as pdf:
+            rect = pdf[row["locator"]["page"] - 1].rect
+            row["page_width"], row["page_height"] = rect.width, rect.height
     row.pop("storage_path")
     return row
 
@@ -211,6 +227,7 @@ def ask(body: Ask, user=Depends(current_user), db=Depends(get_db)):
                     body.mode,
                     body.page,
                     body.chunk_ids,
+                    bbox=body.bbox,
                 )
                 yield event("status", {"step": "answering"})
                 result = answer(
@@ -222,6 +239,7 @@ def ask(body: Ask, user=Depends(current_user), db=Depends(get_db)):
                     learning_mode=body.learning_mode,
                     page=body.page,
                     chunk_ids=body.chunk_ids,
+                    bbox=body.bbox,
                     document_ids=body.document_ids,
                     retrieved=[r["id"] for r in rows],
                     abstained=result["abstained"],
