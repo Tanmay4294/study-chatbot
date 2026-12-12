@@ -141,11 +141,31 @@ def build(owner, pack_id):
                     db.commit()
                     priorities = []
                     for title, units, result, section_id in generated:
-                        reason = "High priority because this topic has its own source section; review its cited material."
-                        priority_id = save(
-                            "priorities", title, "High — " + reason, units
+                        explicit = any(
+                            u.get("chapter") or u.get("section") for u in units
                         )
-                        priorities.append((title, section_id, priority_id))
+                        if len(units) >= 3:
+                            level, reason = (
+                                "High",
+                                "This topic spans at least three source passages.",
+                            )
+                        elif explicit:
+                            level, reason = (
+                                "Medium",
+                                "The source gives this topic its own heading.",
+                            )
+                        else:
+                            level, reason = (
+                                "Low",
+                                "The source contains a short passage without a distinct topic heading.",
+                            )
+                        priority_id = save(
+                            "priorities", title, level + " — " + reason, units
+                        )
+                        priorities.append((title, section_id, priority_id, level))
+                    priorities.sort(
+                        key=lambda item: {"High": 0, "Medium": 1, "Low": 2}[item[3]]
+                    )
                     db.commit()
                     for minutes, entries in (
                         (5, priorities[:3]),
@@ -154,7 +174,7 @@ def build(owner, pack_id):
                     ):
                         body = "\n".join(
                             str(i + 1) + ". " + title + " (section " + sid + ")"
-                            for i, (title, sid, _) in enumerate(entries)
+                            for i, (title, sid, _, _) in enumerate(entries)
                         )
                         if minutes == 15:
                             body += (

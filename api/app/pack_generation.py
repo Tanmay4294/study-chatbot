@@ -34,6 +34,20 @@ def generate_unit(chapter, units):
             raise ValueError("No readable text")
         return Generated(
             summary=" ".join(lines[:3]),
+            definitions=[
+                s
+                for s in lines
+                if re.search(r"\b(is defined as|refers to|means)\b", s, re.I)
+            ][:10],
+            formulas=[s for s in lines if re.search(r"\w\s*=\s*\w", s)][:10],
+            examples=[
+                s for s in lines if re.search(r"\b(example|for instance)\b", s, re.I)
+            ][:10],
+            derivations=[
+                s
+                for s in lines
+                if re.search(r"\b(derive|derivation|therefore)\b", s, re.I)
+            ][:10],
             concepts=lines[:3],
             takeaways=lines[:2],
             notes=lines[:5],

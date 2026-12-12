@@ -67,6 +67,10 @@ def test_pack_generation():
         assert other.get("/packs/" + pack + "/download/" + fmt).status_code == 404
     card = detail["cards"][0]["id"]
     assert (
+        other.post(f"/packs/{pack}/cards/{card}", json={"state": "saved"}).status_code
+        == 404
+    )
+    assert (
         client.post(
             f"/packs/{pack}/cards/{card}", json={"state": "difficult"}
         ).status_code
