@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     file_root: str = "/data/files"
     max_upload_mb: int = 25
     embed_model: str = "BAAI/bge-small-en-v1.5"
-    embed_dim: int = 384
+    embed_dim: int = Field(default=384, ge=384, le=384)
     rerank_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
     llm_provider: str = "fake"
     llm_model: str = ""
@@ -23,3 +23,4 @@ class Settings(BaseSettings):
     daily_llm_token_budget: int = 200000
 
 settings = Settings()
+

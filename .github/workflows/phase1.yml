@@ -16,6 +16,9 @@ jobs:
           curl -fsS http://localhost:5173/ > /dev/null
       - run: docker compose exec -T worker celery -A worker.app inspect ping --timeout=10
       - run: docker compose exec -T api python -m pytest -q tests
+      - name: Embed a passage with the default CPU model
+        run: |
+          docker compose exec -T -e EMBED_MODEL=BAAI/bge-small-en-v1.5 worker python -c "from worker.ingest import embedder; import numpy as np; v=next(iter(embedder().embed(['A library contains documents.']))); assert v.shape==(384,) and np.isfinite(v).all() and np.linalg.norm(v)>0"
       - run: docker compose exec -T web npm run build
       - name: Exercise registration and login in Chromium
         run: |
@@ -27,5 +30,6 @@ jobs:
         run: docker compose logs --tail 80
       - if: always()
         run: docker compose down -v
+
 
 
