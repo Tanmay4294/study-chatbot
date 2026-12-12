@@ -81,6 +81,14 @@ type Active = {
   questions: Question[];
   submission_id: string;
 };
+function submissionId(attempt: string) {
+  const key = "quiz-submission:" + attempt;
+  const existing = sessionStorage.getItem(key);
+  if (existing) return existing;
+  const id = crypto.randomUUID();
+  sessionStorage.setItem(key, id);
+  return id;
+}
 
 export default function Practice() {
   const [packs, setPacks] = useState<Pack[]>([]),
@@ -152,7 +160,7 @@ export default function Practice() {
           minutes,
         }),
       (r) => {
-        setActive({ ...r, submission_id: crypto.randomUUID() });
+        setActive({ ...r, submission_id: submissionId(r.attempt_id) });
         setResponses({});
         setResult(undefined);
         setNotice("");
@@ -240,6 +248,31 @@ export default function Practice() {
       {notice && <p role="status">{notice}</p>}
       {error && <p role="alert">{error}</p>}
       <h2>Practice tests and mock exams</h2>
+      {analytics?.attempts
+        .filter((a) => !a.submitted_at)
+        .map((a) => (
+          <article key={a.id}>
+            {a.title} · Deadline {new Date(a.deadline_at).toLocaleString()}{" "}
+            <button
+              disabled={busy || !!active}
+              onClick={() =>
+                run(
+                  () => api<Omit<Active, "submission_id">>("/attempts/" + a.id),
+                  (r) => {
+                    setActive({
+                      ...r,
+                      submission_id: submissionId(r.attempt_id),
+                    });
+                    setResponses({});
+                    setResult(undefined);
+                  },
+                )
+              }
+            >
+              Resume test
+            </button>
+          </article>
+        ))}
       <label>
         Time limit in minutes
         <input

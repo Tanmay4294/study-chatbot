@@ -295,7 +295,21 @@ def attempts(user=Depends(current_user), db=Depends(get_db)):
 def attempt_result(id: UUID, user=Depends(current_user), db=Depends(get_db)):
     attempt = owner_row(db, "attempts", id, user.id)
     if not attempt.submitted_at:
-        raise HTTPException(409, "Attempt not yet submitted")
+        questions = (
+            query(
+                db,
+                "select id,kind,difficulty,topic,prompt,options from questions where owner_id=:o and quiz_id=:id order by id",
+                o=user.id,
+                id=attempt.quiz_id,
+            )
+            .mappings()
+            .all()
+        )
+        return {
+            "attempt_id": attempt.id,
+            "deadline_at": attempt.deadline_at,
+            "questions": questions,
+        }
     return result(db, attempt)
 
 

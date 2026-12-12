@@ -126,6 +126,11 @@ def test_attempts_and_card_isolation():
         "answer_key" not in client.get("/questions/" + start["questions"][0]["id"]).text
     )
     attempt = start["attempt_id"]
+    resumed = client.get("/attempts/" + attempt)
+    assert (
+        resumed.status_code == 200 and resumed.json()["questions"] == start["questions"]
+    )
+    assert "answer_key" not in resumed.text and "rubric" not in resumed.text
     submission = {
         "submission_id": str(uuid4()),
         "answers": [
