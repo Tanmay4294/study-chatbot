@@ -16,12 +16,12 @@ class Definition(Cited):
 class Flashcard(Cited):
     question: str = Field(min_length=5, max_length=300)
     answer: str = Field(min_length=1, max_length=600)
-    difficulty: Literal['easy', 'medium', 'hard'] = 'medium'
+    difficulty: Literal["easy", "medium", "hard"] = "medium"
 
 
 class Priority(Cited):
     topic: str = Field(min_length=1, max_length=120)
-    level: Literal['High', 'Medium', 'Low']
+    level: Literal["High", "Medium", "Low"]
     reason: str = Field(min_length=10, max_length=300)
 
 

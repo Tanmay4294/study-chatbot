@@ -1,0 +1,356 @@
+import hashlib
+import json
+from uuid import UUID
+from fastapi import APIRouter, Depends, HTTPException, Response
+from pydantic import BaseModel, Field
+from sqlalchemy import text
+from kombu.exceptions import OperationalError
+from app.db import get_db
+from app.deps import current_user, csrf_guard
+from app.pack_export import html_export, markdown_export
+from worker.packs import build_pack
+
+router = APIRouter(prefix="/packs", dependencies=[Depends(csrf_guard)])
+
+
+class RequestPack(BaseModel):
+    conversation_id: UUID | None = None
+    collection_id: UUID | None = None
+    settings: dict = Field(default_factory=dict)
+
+
+class CardUpdate(BaseModel):
+    state: str = Field(pattern="^(new|saved|difficult)$")
+
+
+class SaveAnswer(BaseModel):
+    message_id: int
+
+
+def owned(db, owner, pack):
+    row = (
+        db.execute(
+            text("select * from packs where id=:p and owner_id=:o"),
+            {"p": pack, "o": owner},
+        )
+        .mappings()
+        .first()
+    )
+    if not row:
+        raise HTTPException(404, "Pack unavailable")
+    return row
+
+
+def queue(owner, pack):
+    try:
+        build_pack.apply_async(args=[str(owner), str(pack)], retry=False)
+    except OperationalError:
+        pass
+
+
+@router.post("", status_code=202)
+def create(body: RequestPack, user=Depends(current_user), db=Depends(get_db)):
+    if bool(body.conversation_id) == bool(body.collection_id):
+        raise HTTPException(422, "Select one conversation or collection")
+    owner = user.id
+    if body.conversation_id:
+        convo = (
+            db.execute(
+                text(
+                    "select * from conversations where id=:id and owner_id=:o for update"
+                ),
+                {"id": body.conversation_id, "o": owner},
+            )
+            .mappings()
+            .first()
+        )
+        if not convo:
+            raise HTTPException(404, "Conversation unavailable")
+        ids = convo.selected_document_ids
+        revision = db.scalar(
+            text(
+                "select coalesce(max(id),0) from messages where conversation_id=:id and owner_id=:o"
+            ),
+            {"id": body.conversation_id, "o": owner},
+        )
+        title = convo.title
+    else:
+        collection = (
+            db.execute(
+                text("select * from collections where id=:id and owner_id=:o"),
+                {"id": body.collection_id, "o": owner},
+            )
+            .mappings()
+            .first()
+        )
+        if not collection:
+            raise HTTPException(404, "Collection unavailable")
+        ids = db.scalars(
+            text(
+                "select document_id from collection_documents where collection_id=:id"
+            ),
+            {"id": body.collection_id},
+        ).all()
+        revision = 0
+        title = collection.name
+    rows = (
+        db.execute(
+            text("""select c.id,c.text,c.chapter,c.section,c.locator,d.title as document_title,c.version_id
+        from chunks c join documents d on d.id=c.document_id and d.owner_id=c.owner_id and d.current_version_id=c.version_id
+        where c.owner_id=:o and d.id=any(cast(:ids as uuid[])) and d.deleted_at is null order by d.id,c.ordinal"""),
+            {"o": owner, "ids": ids},
+        )
+        .mappings()
+        .all()
+    )
+    if not rows:
+        raise HTTPException(422, "No ready document passages found")
+    snapshot = []
+    for row in rows:
+        locator = row.locator or {}
+        location = (
+            ("Page " + str(locator["page"]))
+            if locator.get("page")
+            else ("Lines " + "-".join(map(str, locator["lines"])))
+            if locator.get("lines")
+            else row.section or ""
+        )
+        snapshot.append(
+            {
+                "id": str(row.id),
+                "text": row.text,
+                "chapter": row.chapter,
+                "section": row.section,
+                "document_title": row.document_title,
+                "location": location,
+                "version_id": str(row.version_id),
+            }
+        )
+    key = hashlib.sha256(
+        json.dumps(
+            [
+                str(owner),
+                str(body.conversation_id),
+                str(body.collection_id),
+                revision,
+                body.settings,
+                snapshot,
+            ],
+            sort_keys=True,
+            ensure_ascii=False,
+        ).encode()
+    ).hexdigest()
+    params = {
+        "o": owner,
+        "conversation": body.conversation_id,
+        "collection": body.collection_id,
+        "title": title,
+        "key": key,
+        "settings": json.dumps(body.settings, sort_keys=True),
+        "snapshot": json.dumps(snapshot),
+    }
+    row = (
+        db.execute(
+            text("""insert into packs(owner_id,conversation_id,collection_id,title,job_key,status,settings,source_snapshot)
+        values(:o,:conversation,:collection,:title,:key,'queued',cast(:settings as jsonb),cast(:snapshot as jsonb))
+        on conflict(job_key) do nothing returning id,status"""),
+            params,
+        )
+        .mappings()
+        .first()
+    )
+    if not row:
+        row = (
+            db.execute(
+                text("select id,status from packs where owner_id=:o and job_key=:key"),
+                params,
+            )
+            .mappings()
+            .one()
+        )
+    db.commit()
+    if row.status == "queued":
+        queue(owner, row.id)
+    return dict(row)
+
+
+@router.get("")
+def list_packs(user=Depends(current_user), db=Depends(get_db)):
+    return (
+        db.execute(
+            text(
+                "select id,title,status,error,conversation_id,collection_id,created_at,settings from packs where owner_id=:o order by created_at desc"
+            ),
+            {"o": user.id},
+        )
+        .mappings()
+        .all()
+    )
+
+
+@router.get("/{id}")
+def get_pack(id: UUID, user=Depends(current_user), db=Depends(get_db)):
+    pack = owned(db, user.id, id)
+    sections = (
+        db.execute(
+            text(
+                "select id,kind,title,body,chunk_ids,excerpts from pack_sections where pack_id=:p order by kind,ordinal"
+            ),
+            {"p": id},
+        )
+        .mappings()
+        .all()
+    )
+    cards = (
+        db.execute(
+            text(
+                "select id,question,answer,chunk_ids,difficulty,state,excerpts from flashcards where pack_id=:p and owner_id=:o order by id"
+            ),
+            {"p": id, "o": user.id},
+        )
+        .mappings()
+        .all()
+    )
+    return {
+        "id": pack.id,
+        "title": pack.title,
+        "status": pack.status,
+        "error": pack.error,
+        "sections": sections,
+        "cards": cards,
+    }
+
+
+@router.post("/{id}/retry", status_code=202)
+def retry(id: UUID, user=Depends(current_user), db=Depends(get_db)):
+    owned(db, user.id, id)
+    changed = db.execute(
+        text(
+            "update packs set status='queued',updated_at=now(),error=null where id=:p and owner_id=:o and status='failed'"
+        ),
+        {"p": id, "o": user.id},
+    )
+    if not changed.rowcount:
+        raise HTTPException(409, "Only failed packs can be retried")
+    db.commit()
+    queue(user.id, id)
+    return {"status": "queued"}
+
+
+@router.post("/{id}/cards/{card}")
+def update_card(
+    id: UUID,
+    card: UUID,
+    body: CardUpdate,
+    user=Depends(current_user),
+    db=Depends(get_db),
+):
+    owned(db, user.id, id)
+    result = db.execute(
+        text(
+            "update flashcards set state=:state where id=:card and pack_id=:p and owner_id=:o"
+        ),
+        {"state": body.state, "card": card, "p": id, "o": user.id},
+    )
+    if not result.rowcount:
+        raise HTTPException(404, "Card unavailable")
+    db.commit()
+    return {"ok": True}
+
+
+@router.post("/{id}/answers", status_code=201)
+def save_answer(
+    id: UUID, body: SaveAnswer, user=Depends(current_user), db=Depends(get_db)
+):
+    pack = owned(db, user.id, id)
+    if pack.status != "ready":
+        raise HTTPException(409, "Pack is not ready")
+    message = (
+        db.execute(
+            text(
+                "select claims from messages where id=:m and owner_id=:o and conversation_id=:c and role='assistant'"
+            ),
+            {"m": body.message_id, "o": user.id, "c": pack.conversation_id},
+        )
+        .mappings()
+        .first()
+    )
+    if not message:
+        raise HTTPException(404, "Answer unavailable")
+    claims = [c for c in message.claims if c.get("supported") and c.get("sources")]
+    if not claims or len(claims) != len(message.claims):
+        raise HTTPException(422, "Answer must have citations for every claim")
+    ids = list(dict.fromkeys(UUID(s["chunk_id"]) for c in claims for s in c["sources"]))
+    snapshot = {u["id"]: u for u in pack.source_snapshot}
+    if any(str(cid) not in snapshot for cid in ids):
+        raise HTTPException(422, "Answer sources are not in this pack snapshot")
+    excerpts = [
+        snapshot[str(cid)]["document_title"]
+        + " — "
+        + snapshot[str(cid)]["location"]
+        + "\n"
+        + snapshot[str(cid)]["text"]
+        for cid in ids
+    ]
+    db.execute(
+        text("select id from packs where id=:p and owner_id=:o for update"),
+        {"p": id, "o": user.id},
+    )
+    ordinal = db.scalar(
+        text(
+            "select coalesce(max(ordinal),-1)+1 from pack_sections where pack_id=:p and kind='saved_answer'"
+        ),
+        {"p": id},
+    )
+    db.execute(
+        text("""insert into pack_sections(pack_id,kind,ordinal,title,body,chunk_ids,source_fingerprint,prompt_version,excerpts)
+        values(:p,'saved_answer',:n,'Saved chat answer',:body,:ids,:fingerprint,'phase4-v1',cast(:excerpts as jsonb))"""),
+        {
+            "p": id,
+            "n": ordinal,
+            "body": " ".join(c["text"] for c in claims),
+            "ids": ids,
+            "fingerprint": hashlib.sha256(json.dumps(excerpts).encode()).hexdigest(),
+            "excerpts": json.dumps(excerpts),
+        },
+    )
+    db.commit()
+    return {"ok": True}
+
+
+@router.get("/{id}/download/{format}")
+def download(id: UUID, format: str, user=Depends(current_user), db=Depends(get_db)):
+    pack = owned(db, user.id, id)
+    if pack.status != "ready":
+        raise HTTPException(409, "Pack is not ready")
+    sections = (
+        db.execute(
+            text("select * from pack_sections where pack_id=:p order by kind,ordinal"),
+            {"p": id},
+        )
+        .mappings()
+        .all()
+    )
+    cards = (
+        db.execute(
+            text("select * from flashcards where pack_id=:p and owner_id=:o"),
+            {"p": id, "o": user.id},
+        )
+        .mappings()
+        .all()
+    )
+    if format == "html":
+        content, media = html_export(pack, sections, cards), "text/html"
+    elif format == "md":
+        content, media = markdown_export(pack, sections, cards), "text/markdown"
+    else:
+        raise HTTPException(404, "Format unavailable")
+    return Response(
+        content,
+        media_type=media,
+        headers={
+            "Content-Disposition": f'attachment; filename="revision-{id}.{format}"',
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )

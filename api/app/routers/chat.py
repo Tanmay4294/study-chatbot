@@ -86,7 +86,7 @@ def history(id: UUID, user=Depends(current_user), db=Depends(get_db)):
     messages = (
         db.execute(
             text(
-                "select role,content,claims,debug from messages where conversation_id=:id and owner_id=:o order by id"
+                "select id,role,content,claims,debug from messages where conversation_id=:id and owner_id=:o order by id"
             ),
             dict(id=id, o=user.id),
         )
@@ -217,9 +217,9 @@ def ask(body: Ask, user=Depends(current_user), db=Depends(get_db)):
                     ("user", body.question, []),
                     ("assistant", result["text"], result["claims"]),
                 ]:
-                    session.execute(
+                    saved = session.execute(
                         text("""insert into messages(owner_id,conversation_id,role,content,claims,debug)
-                        values(:o,:id,:role,:content,cast(:claims as jsonb),cast(:debug as jsonb))"""),
+                        values(:o,:id,:role,:content,cast(:claims as jsonb),cast(:debug as jsonb)) returning id"""),
                         key
                         | dict(
                             role=role,
@@ -228,6 +228,8 @@ def ask(body: Ask, user=Depends(current_user), db=Depends(get_db)):
                             debug=json.dumps(debug, default=str),
                         ),
                     )
+                    if role == "assistant":
+                        result["message_id"] = saved.scalar_one()
                 session.execute(
                     text(
                         "update conversations set title=:title,selected_document_ids=:docs where owner_id=:o and id=:id"

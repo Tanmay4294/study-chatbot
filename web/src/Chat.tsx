@@ -12,7 +12,12 @@ type Passage = {
 };
 type Ref = { chunk_id: string; excerpt: string; title: string };
 type Claim = { text: string; supported: boolean; sources: Ref[] };
-type Message = { role: "user" | "assistant"; content: string; claims: Claim[] };
+type Message = {
+  id?: number;
+  role: "user" | "assistant";
+  content: string;
+  claims: Claim[];
+};
 type Conversation = {
   id: string;
   title: string;
@@ -64,6 +69,7 @@ async function ask(
         if (event === "final")
           final = {
             role: "assistant",
+            id: data.message_id,
             content: data.text,
             claims: data.claims,
           };
@@ -191,9 +197,44 @@ export default function Chat() {
     }
   }
   const pane = document.querySelector("#source-preview");
+  async function finish() {
+    try {
+      const pack = await api<{ id: string }>("/packs", {
+        conversation_id: id,
+        settings: {},
+      });
+      setStatus("Revision pack queued: " + pack.id);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+  async function saveAnswer(messageId: number) {
+    try {
+      const all =
+        await api<{ id: string; conversation_id: string; status: string }[]>(
+          "/packs",
+        );
+      const pack = all.find(
+        (p) => p.conversation_id === id && p.status === "ready",
+      );
+      if (!pack)
+        throw Error(
+          "Finish the session and wait for its revision pack to be ready first.",
+        );
+      await api("/packs/" + pack.id + "/answers", { message_id: messageId });
+      setStatus("Answer saved to revision pack");
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
   return (
     <section className="chat">
       <fieldset disabled={busy}>
+        {id && !search && (
+          <button type="button" onClick={finish}>
+            Finish session
+          </button>
+        )}
         <div className="tabs">
           <button
             aria-pressed={!search}
@@ -307,6 +348,11 @@ export default function Chat() {
                 ))
               ) : (
                 <p>{m.content}</p>
+              )}
+              {m.role === "assistant" && m.id && m.claims.length > 0 && (
+                <button onClick={() => saveAnswer(m.id!)}>
+                  Save to Revision Pack
+                </button>
               )}
             </article>
           ))}

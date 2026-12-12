@@ -45,6 +45,28 @@ with sync_playwright() as playwright:
     page.get_by_label("Search passages").fill("lecture")
     page.get_by_role("button", name="Search", exact=True).click()
     expect(page.get_by_role("status")).to_contain_text("1 passages")
+    page.get_by_role("button", name="Conversation", exact=True).click()
+    page.get_by_role("button", name="Finish session").click()
+    page.get_by_role("link", name="Revision", exact=True).click()
+    pack = page.locator('article').filter(has_text='lecture').first
+    expect(pack).to_contain_text('ready', timeout=90000)
+    with page.expect_download() as downloaded:
+        pack.get_by_role('link', name='Download HTML').click()
+    from pathlib import Path
+    import tempfile
+    path = Path(tempfile.gettempdir()) / 'study-revision-offline.html'
+    downloaded.value.save_as(path)
+    offline = browser.new_context(offline=True)
+    offline_page = offline.new_page()
+    requests = []
+    offline_page.on('request', lambda request: requests.append(request.url))
+    offline_page.goto(path.as_uri())
+    offline_page.locator('details summary').first.click()
+    expect(offline_page.locator('details').first).to_have_attribute('open', '')
+    offline_page.get_by_label('Search this pack').fill('absent-search-phrase')
+    expect(offline_page.locator('[data-search]').first).to_be_hidden()
+    assert not [url for url in requests if url.startswith(('http:', 'https:'))]
+    offline.close()
     browser.close()
 
 
