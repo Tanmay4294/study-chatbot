@@ -5,7 +5,7 @@ from typing import Literal
 from uuid import UUID
 
 import httpx
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, ValidationError, model_validator
 from app.settings import settings
 
 Kind = Literal["mcq", "true_false", "fill", "short", "descriptive"]
@@ -50,7 +50,7 @@ class Question(BaseModel):
 
 
 class Batch(BaseModel):
-    questions: list[Question]
+    questions: list[dict]
 
 
 class WrittenFeedback(BaseModel):
@@ -133,7 +133,7 @@ def generate(snapshot, count, difficulty):
                 "Use mcq, true_false, fill, short, descriptive; MCQ answer is one index 0–3; written rubric has at least two points. "
                 "Fill answers must appear in evidence. Do not invent facts.",
                 {
-                    "requested": min(10, count - len(produced)),
+                    "requested": count - len(produced),
                     "difficulty": difficulty,
                     "evidence": units,
                 },
@@ -141,7 +141,11 @@ def generate(snapshot, count, difficulty):
             )
         else:
             raise ValueError("Unsupported model provider")
-        for question in batch.questions:
+        for candidate in batch.questions:
+            try:
+                question = Question.model_validate(candidate)
+            except ValidationError:
+                continue
             if question.difficulty != difficulty or not set(question.chunk_ids) <= ids:
                 continue
             evidence = " ".join(

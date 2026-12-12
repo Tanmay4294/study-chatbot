@@ -356,13 +356,15 @@ export default function Practice() {
                     {x.title} · {x.location || "Source passage"}
                   </summary>
                   <p>{x.text}</p>
-                  <a
-                    href={"/api/chunks/" + x.chunk_id + "/highlight"}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Open PDF page
-                  </a>
+                  {x.location.startsWith("Page ") && (
+                    <a
+                      href={"/api/chunks/" + x.chunk_id + "/highlight"}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Open highlighted PDF page
+                    </a>
+                  )}
                 </details>
               ))}
             </article>
@@ -413,13 +415,15 @@ export default function Practice() {
                 {s.title} · {s.location || "Source passage"}
               </summary>
               <p>{s.text}</p>
-              <a
-                href={"/api/chunks/" + s.chunk_id + "/highlight"}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Open PDF page
-              </a>
+              {s.location.startsWith("Page ") && (
+                <a
+                  href={"/api/chunks/" + s.chunk_id + "/highlight"}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Open highlighted PDF page
+                </a>
+              )}
             </details>
           ))}
         </article>

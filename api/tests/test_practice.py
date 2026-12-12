@@ -6,7 +6,7 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy import text
 from app.db import Session
-from app.study import Question, generate, next_review
+from app.study import Batch, Question, generate, next_review
 from test_library import account, ready, upload
 from worker.packs import build
 
@@ -56,6 +56,23 @@ def test_validation_and_scheduling():
     ]
     questions = generate(snapshot, 50, "medium")
     assert len(questions) < 50 and all(q.chunk_ids == [uid] for q in questions)
+    invalid_fill = Batch(
+        questions=[
+            {
+                "kind": "fill",
+                "difficulty": "medium",
+                "topic": "Water",
+                "prompt": "What freezes here?",
+                "answer": "mercury",
+                "chunk_ids": [str(uid)],
+            }
+        ]
+    )
+    with (
+        patch("app.study.settings.llm_provider", "openai"),
+        patch("app.study.structured", return_value=invalid_fill),
+    ):
+        assert generate(snapshot, 10, "medium") == []
 
 
 def test_attempts_and_card_isolation():
@@ -73,6 +90,10 @@ def test_attempts_and_card_isolation():
     )
     start = client.post("/quizzes/" + quiz + "/start", json={"minutes": 5}).json()
     assert "answer_key" not in str(start) and "rubric" not in str(start)
+    assert other.get("/questions/" + start["questions"][0]["id"]).status_code == 404
+    assert (
+        "answer_key" not in client.get("/questions/" + start["questions"][0]["id"]).text
+    )
     attempt = start["attempt_id"]
     submission = {
         "submission_id": str(uuid4()),
