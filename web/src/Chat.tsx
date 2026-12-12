@@ -532,6 +532,33 @@ export default function Chat() {
                   src={"/api/chunks/" + source.id + "/highlight"}
                   alt={"Highlighted source on " + where(source)}
                 />
+                {region &&
+                  source.page_width &&
+                  source.page_height &&
+                  region.document_id === source.document_id &&
+                  region.page === source.locator.page && (
+                    <div
+                      aria-label="Selected region"
+                      style={{
+                        position: "absolute",
+                        pointerEvents: "none",
+                        border: "2px solid #3dd6c6",
+                        background: "rgba(61,214,198,.2)",
+                        left: (region.bbox[0] / source.page_width) * 100 + "%",
+                        top: (region.bbox[1] / source.page_height) * 100 + "%",
+                        width:
+                          ((region.bbox[2] - region.bbox[0]) /
+                            source.page_width) *
+                            100 +
+                          "%",
+                        height:
+                          ((region.bbox[3] - region.bbox[1]) /
+                            source.page_height) *
+                            100 +
+                          "%",
+                      }}
+                    />
+                  )}
               </div>
             )}
             <blockquote>{source.text}</blockquote>
@@ -548,10 +575,24 @@ export default function Chat() {
               <button
                 key={action}
                 onClick={() => {
-                  pin(source);
-                  setRegion(null);
+                  if (
+                    !region ||
+                    region.document_id !== source.document_id ||
+                    region.page !== source.locator.page
+                  ) {
+                    pin(source);
+                    setRegion(null);
+                  }
                   setSearch(false);
-                  setQ(action + " this passage.");
+                  const chosen = window.getSelection()?.toString().trim();
+                  setQ(
+                    action +
+                      (chosen
+                        ? " the selected text: " + chosen.slice(0, 500)
+                        : region
+                          ? " this selected region."
+                          : " this passage."),
+                  );
                 }}
               >
                 {action}

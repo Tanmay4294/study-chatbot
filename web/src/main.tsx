@@ -172,9 +172,11 @@ function Workspace() {
       <aside>
         <h2>Sources</h2>
         <div id="source-preview">
-          {selected !== "Library" && selected !== "Chat" && (
-            <p>Select a document to see its sources here.</p>
-          )}
+          {selected !== "Library" &&
+            selected !== "Chat" &&
+            selected !== "Research" && (
+              <p>Select a document to see its sources here.</p>
+            )}
         </div>
       </aside>
     </div>

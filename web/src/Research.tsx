@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { api } from "./api";
 
 type Doc = { id: string; title: string };
@@ -52,6 +53,12 @@ type Syllabus = {
 };
 type Version = { id: string; version_no: number; status: string };
 type Chunk = { id: string; text: string; locator: { page?: number } };
+type Source = Chunk & {
+  title: string;
+  mime: string;
+  section: string | null;
+  locator: { page?: number; lines?: number[] };
+};
 type Saved = {
   id: string;
   target_type: string;
@@ -130,6 +137,14 @@ export default function Research() {
     [error, setError] = useState(""),
     [status, setStatus] = useState(""),
     [busy, setBusy] = useState(false);
+  const [source, setSource] = useState<Source>();
+  async function openSource(id: string) {
+    try {
+      setSource(await api<Source>("/chunks/" + id));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
   async function load() {
     try {
       const [d, c, n, b, a] = await Promise.all([
@@ -259,14 +274,9 @@ export default function Research() {
               </strong>
               <p>{cell.finding}</p>
               {cell.chunk_ids.map((id) => (
-                <a
-                  key={id}
-                  href={"/api/chunks/" + id}
-                  target="_blank"
-                  rel="noreferrer"
-                >
+                <button key={id} onClick={() => openSource(id)}>
                   Open cited passage{" "}
-                </a>
+                </button>
               ))}
             </section>
           ))}
@@ -275,7 +285,11 @@ export default function Research() {
       <h2>Document references and versions</h2>
       <label>
         Document
-        <select value={document} onChange={(e) => setDocument(e.target.value)}>
+        <select
+          aria-label="Document"
+          value={document}
+          onChange={(e) => setDocument(e.target.value)}
+        >
           <option value="">Select a document</option>
           {docs.map((d) => (
             <option key={d.id} value={d.id}>
@@ -695,13 +709,9 @@ export default function Research() {
                     {e.title} · {Math.round(e.score * 100)}%
                   </summary>
                   <p>{e.excerpt}</p>
-                  <a
-                    href={"/api/chunks/" + e.chunk_id}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <button onClick={() => openSource(e.chunk_id)}>
                     Open passage
-                  </a>
+                  </button>
                 </details>
               ))}
             </article>
@@ -787,6 +797,7 @@ export default function Research() {
             {a.needs_review && "· date needs review"}
           </p>
           <blockquote>{a.quote}</blockquote>
+          <button onClick={() => openSource(a.chunk_id)}>Open source</button>
           <button
             onClick={() =>
               action(
@@ -799,6 +810,28 @@ export default function Research() {
           </button>
         </article>
       ))}
+      {source &&
+        globalThis.document.querySelector("#source-preview") &&
+        createPortal(
+          <section>
+            <h3>{source.title}</h3>
+            <p>
+              {source.locator.page
+                ? "Page " + source.locator.page
+                : source.locator.lines
+                  ? "Lines " + source.locator.lines.join("–")
+                  : source.section}
+            </p>
+            {source.mime === "application/pdf" && (
+              <img
+                src={"/api/chunks/" + source.id + "/highlight"}
+                alt="Highlighted source"
+              />
+            )}
+            <blockquote>{source.text}</blockquote>
+          </section>,
+          globalThis.document.querySelector("#source-preview")!,
+        )}
     </section>
   );
 }
