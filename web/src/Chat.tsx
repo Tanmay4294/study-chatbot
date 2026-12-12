@@ -97,6 +97,7 @@ export default function Chat() {
     [mode, setMode] = useState("reranked"),
     [q, setQ] = useState(""),
     [page, setPage] = useState(""),
+    [pageEnd, setPageEnd] = useState(""),
     [results, setResults] = useState<Passage[]>([]),
     [source, setSource] = useState<Passage | null>(null),
     [pinned, pin] = useState<Passage | null>(null);
@@ -143,6 +144,7 @@ export default function Chat() {
       setRegion(null);
       setQ("");
       setPage("");
+      setPageEnd("");
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -169,6 +171,7 @@ export default function Chat() {
         mode,
         question,
         page: region?.page ?? (page ? Number(page) : undefined),
+        page_end: region ? undefined : pageEnd ? Number(pageEnd) : undefined,
         bbox: region?.bbox,
         chunk_ids: pinned && !region ? [pinned.id] : undefined,
         document_ids: region ? [region.document_id] : ids,
@@ -347,6 +350,15 @@ export default function Chat() {
               onChange={(e) => setPage(e.target.value)}
             />
           </label>
+          <label>
+            Through page (optional)
+            <input
+              type="number"
+              min={1}
+              value={pageEnd}
+              onChange={(e) => setPageEnd(e.target.value)}
+            />
+          </label>
         </div>
         {pinned && (
           <button onClick={() => pin(null)}>
@@ -395,6 +407,43 @@ export default function Chat() {
                 <button onClick={() => saveAnswer(m.id!)}>
                   Save to Revision Pack
                 </button>
+              )}
+              {m.role === "assistant" && m.id && (
+                <>
+                  <button
+                    onClick={async () => {
+                      try {
+                        await api("/research/bookmarks", {
+                          target_type: "message",
+                          target_id: String(m.id),
+                        });
+                        setStatus("Answer bookmarked");
+                      } catch (e) {
+                        setError((e as Error).message);
+                      }
+                    }}
+                  >
+                    Bookmark answer
+                  </button>
+                  <button
+                    onClick={async () => {
+                      const body = window.prompt("Note for this answer");
+                      if (!body) return;
+                      try {
+                        await api("/research/notes", {
+                          target_type: "message",
+                          target_id: String(m.id),
+                          body,
+                        });
+                        setStatus("Answer note saved");
+                      } catch (e) {
+                        setError((e as Error).message);
+                      }
+                    }}
+                  >
+                    Note on answer
+                  </button>
+                </>
               )}
             </article>
           ))}

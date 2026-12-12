@@ -65,13 +65,15 @@ def retrieve(
     chunk_ids=None,
     top_k=6,
     bbox=None,
+    page_end=None,
 ):
     check_docs(db, owner, ids)
     base = BASE + " and d.id=any(cast(:ids as uuid[]))"
     args = dict(owner=owner, ids=ids, q=question)
     if page is not None:
-        base += " and cast(c.locator->>'page' as int)=:page"
+        base += " and cast(c.locator->>'page' as int) between :page and :page_end"
         args["page"] = page
+        args["page_end"] = page_end or page
     if chunk_ids is not None:
         base += " and c.id=any(cast(:chunks as uuid[]))"
         args["chunks"] = chunk_ids

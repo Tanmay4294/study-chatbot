@@ -25,11 +25,14 @@ class Search(Selection):
     ]
     mode: Mode = "reranked"
     page: int | None = Field(default=None, ge=1)
+    page_end: int | None = Field(default=None, ge=1)
     chunk_ids: list[UUID] | None = Field(default=None, max_length=100)
     bbox: tuple[float, float, float, float] | None = None
 
     @model_validator(mode="after")
     def valid_bbox(self):
+        if self.page_end and (not self.page or self.page_end < self.page):
+            raise ValueError("The ending page must follow the starting page")
         if self.bbox and (
             not self.page
             or self.bbox[0] >= self.bbox[2]
@@ -128,6 +131,7 @@ def search(body: Search, user=Depends(current_user), db=Depends(get_db)):
         body.page,
         body.chunk_ids,
         bbox=body.bbox,
+        page_end=body.page_end,
     )
 
 
@@ -228,6 +232,7 @@ def ask(body: Ask, user=Depends(current_user), db=Depends(get_db)):
                     body.page,
                     body.chunk_ids,
                     bbox=body.bbox,
+                    page_end=body.page_end,
                 )
                 yield event("status", {"step": "answering"})
                 result = answer(
@@ -240,6 +245,7 @@ def ask(body: Ask, user=Depends(current_user), db=Depends(get_db)):
                     page=body.page,
                     chunk_ids=body.chunk_ids,
                     bbox=body.bbox,
+                    page_end=body.page_end,
                     document_ids=body.document_ids,
                     retrieved=[r["id"] for r in rows],
                     abstained=result["abstained"],
