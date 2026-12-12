@@ -75,7 +75,7 @@ def dashboard(user=Depends(current_user), db=Depends(get_db)):
         workspace_id=owned_workspace(db, user).id,
         recent_uploads=library.listing(user=user, db=db)[:5],
         saved_content=packs.list_packs(user=user, db=db)[:5],
-        study_activity=[],
+        study_activity=practice.attempts(user=user, db=db)[:5],
     )
 
 
@@ -84,8 +84,9 @@ def workspace(workspace_id: UUID, user=Depends(current_user), db=Depends(get_db)
     return {"id": owned_workspace(db, user, workspace_id).id}
 
 
-from app.routers import chat, library, packs
+from app.routers import chat, library, packs, practice
 
 app.include_router(chat.router)
 app.include_router(packs.router)
+app.include_router(practice.router)
 app.include_router(library.router)

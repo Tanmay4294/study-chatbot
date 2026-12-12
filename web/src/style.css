@@ -214,3 +214,27 @@ aside a {
 .chat button:disabled {
   opacity: 0.55;
 }
+.practice {
+  display: grid;
+  gap: 0.8rem;
+}
+.practice select,
+.practice textarea {
+  display: block;
+  background: #17223a;
+  padding: 0.5rem;
+  width: 100%;
+}
+.practice input[type="radio"] {
+  display: inline;
+  width: auto;
+  margin-right: 0.5rem;
+}
+.practice button,
+.practice a {
+  color: #77e5d6;
+  padding: 0.4rem;
+}
+.practice article label {
+  display: block;
+}

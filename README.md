@@ -40,3 +40,7 @@ The Retrieval evaluation workflow indexes the three fixture PDFs and runs all 30
 ## Revision packs
 
 Finish a saved chat session or choose a conversation or collection in Revision to queue a pack. Repeating the request with the same sources, session revision and settings reuses its pack. After another chat turn, Regenerate creates a new pack while preserving the earlier one. The worker uses the configured OpenAI provider for structured generation or the default extractive provider for local source excerpts. It skips content categories the source or model did not supply. Priorities use a simple source-length and heading heuristic, so review them yourself. Download HTML for offline search and flashcards or Markdown for editing. Use the browser print command to save a PDF.
+
+## Practice and study analytics
+
+Generate a quiz from a ready revision pack in Practice. Choose 10, 20 or 50 questions, difficulty and a server-enforced time limit. A shortfall is shown if the source supports fewer questions. The default local provider produces extractive true/false questions. Configure the OpenAI provider to generate MCQ, true/false, fill-in and written questions with rubrics. Written feedback from the local provider uses literal rubric matching and is an approximate aid. Review model-graded answers against the cited evidence. Due cards can be rated difficult, medium or easy. Topic accuracy, weak topics, attempts and review history appear in Practice, and generated questions appear in the pack exports.

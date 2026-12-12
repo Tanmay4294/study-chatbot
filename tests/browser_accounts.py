@@ -67,6 +67,16 @@ with sync_playwright() as playwright:
     expect(offline_page.locator('[data-search]').first).to_be_hidden()
     assert not [url for url in requests if url.startswith(('http:', 'https:'))]
     offline.close()
+    page.get_by_role('link', name='Practice', exact=True).click()
+    page.get_by_label('Revision pack').select_option(index=1)
+    page.get_by_role('button', name='Generate questions').click()
+    expect(page.get_by_role('status')).to_contain_text('distinct questions', timeout=90000)
+    page.get_by_role('button', name='Start timed test').first.click()
+    expect(page.get_by_role('timer')).to_be_visible()
+    page.get_by_role('button', name='Submit test').click()
+    expect(page.get_by_role('heading', name='Score 0 / 1')).to_be_visible()
+    page.get_by_role('button', name='difficult', exact=True).first.click()
+    expect(page.get_by_role('status')).to_contain_text('Next review')
     browser.close()
 
 

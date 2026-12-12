@@ -21,6 +21,7 @@ import "./style.css";
 import Library from "./Library";
 import Chat from "./Chat";
 import Revision from "./Revision";
+import Practice from "./Practice";
 
 type User = { id: string; email: string };
 type Dashboard = {
@@ -140,6 +141,8 @@ function Workspace() {
         {error && <p role="alert">{error}</p>}
         {selected === "Library" ? (
           <Library />
+        ) : selected === "Practice" ? (
+          <Practice />
         ) : selected === "Revision" ? (
           <Revision />
         ) : selected === "Chat" ? (

@@ -1,0 +1,139 @@
+from datetime import datetime, timedelta, timezone
+from uuid import uuid4
+from unittest.mock import patch
+
+import pytest
+from pydantic import ValidationError
+from sqlalchemy import text
+from app.db import Session
+from app.study import Question, generate, next_review
+from test_library import account, ready, upload
+from worker.packs import build
+
+
+def make_pack():
+    client, owner = account()
+    document = upload(
+        client,
+        "science.txt",
+        b"Water freezes at zero degrees Celsius. Water boils at one hundred degrees Celsius.",
+    ).json()["document_id"]
+    ready(client, document)
+    conversation = client.post(
+        "/conversations", json={"document_ids": [document]}
+    ).json()["id"]
+    with patch("app.routers.packs.queue"):
+        pack = client.post("/packs", json={"conversation_id": conversation}).json()[
+            "id"
+        ]
+    build(owner, pack)
+    return client, pack
+
+
+def test_validation_and_scheduling():
+    uid = uuid4()
+    with pytest.raises(ValidationError):
+        Question(
+            kind="mcq",
+            difficulty="easy",
+            topic="T",
+            prompt="Which is correct?",
+            options=["A", "A", "B", "C"],
+            answer="0",
+            chunk_ids=[uid],
+        )
+    now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    assert next_review(now, "difficult", 10) == (now + timedelta(minutes=10), 0)
+    assert next_review(now, "medium", 10) == (now + timedelta(days=1), 1)
+    assert next_review(now, "easy", 0) == (now + timedelta(days=3), 3)
+    assert next_review(now, "easy", 4) == (now + timedelta(days=8), 8)
+    snapshot = [
+        {
+            "id": str(uid),
+            "text": "Water freezes at zero degrees.",
+            "document_title": "Water",
+        }
+    ]
+    questions = generate(snapshot, 50, "medium")
+    assert len(questions) < 50 and all(q.chunk_ids == [uid] for q in questions)
+
+
+def test_attempts_and_card_isolation():
+    client, pack = make_pack()
+    other, _ = account()
+    created = client.post(
+        "/quizzes", json={"pack_id": pack, "count": 50, "difficulty": "easy"}
+    )
+    assert created.status_code == 201, created.text
+    quiz = created.json()["id"]
+    assert created.json()["count"] < 50 and created.json()["shortfall"]
+    assert (
+        other.post("/quizzes/" + quiz + "/start", json={"minutes": 5}).status_code
+        == 404
+    )
+    start = client.post("/quizzes/" + quiz + "/start", json={"minutes": 5}).json()
+    assert "answer_key" not in str(start) and "rubric" not in str(start)
+    attempt = start["attempt_id"]
+    submission = {
+        "submission_id": str(uuid4()),
+        "answers": [
+            {"question_id": q["id"], "response": "false"} for q in start["questions"]
+        ],
+    }
+    assert (
+        other.post("/attempts/" + attempt + "/submit", json=submission).status_code
+        == 404
+    )
+    first = client.post("/attempts/" + attempt + "/submit", json=submission)
+    assert first.status_code == 200, first.text
+    assert first.json()["score"] == 0 and first.json()["answers"][0]["excerpts"]
+    assert (
+        client.post("/attempts/" + attempt + "/submit", json=submission).json()
+        == first.json()
+    )
+    with Session() as db:
+        assert db.scalar(
+            text("select count(*) from attempt_answers where attempt_id=:id"),
+            {"id": attempt},
+        ) == len(start["questions"])
+    later = client.post("/quizzes/" + quiz + "/start", json={"minutes": 5}).json()[
+        "attempt_id"
+    ]
+    fixed = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    with Session() as db:
+        db.execute(
+            text("update attempts set deadline_at=:deadline where id=:id"),
+            {"deadline": fixed, "id": later},
+        )
+        db.commit()
+    with patch(
+        "app.routers.practice.clock", return_value=fixed + timedelta(seconds=11)
+    ):
+        assert (
+            client.post(
+                "/attempts/" + later + "/submit",
+                json={"submission_id": str(uuid4()), "answers": []},
+            ).status_code
+            == 409
+        )
+    card = client.get("/cards/due").json()[0]["id"]
+    review = {"submission_id": str(uuid4()), "rating": "difficult"}
+    assert other.post("/cards/" + card + "/review", json=review).status_code == 404
+    with patch("app.routers.practice.clock", return_value=fixed):
+        r = client.post("/cards/" + card + "/review", json=review)
+        assert r.status_code == 200 and datetime.fromisoformat(
+            r.json()["due_at"].replace("Z", "+00:00")
+        ) == fixed + timedelta(minutes=10)
+        assert client.post("/cards/" + card + "/review", json=review).json() == r.json()
+    with Session() as db:
+        assert (
+            db.scalar(
+                text("select count(*) from review_events where submission_id=:id"),
+                {"id": review["submission_id"]},
+            )
+            == 1
+        )
+    assert (
+        client.get("/packs/" + pack + "/download/html").text.count("Show answer") >= 1
+    )
+    assert client.get("/analytics").json()["topics"][0]["accuracy"] == 0

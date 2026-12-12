@@ -339,10 +339,23 @@ def download(id: UUID, format: str, user=Depends(current_user), db=Depends(get_d
         .mappings()
         .all()
     )
+    questions = []
+    for q in db.execute(
+        text("""select q.prompt,q.kind,q.options,q.answer_key,q.excerpts from questions q
+        join quizzes z on z.id=q.quiz_id and z.owner_id=q.owner_id where z.pack_id=:p and z.owner_id=:o order by z.created_at,q.id"""),
+        {"p": id, "o": user.id},
+    ).mappings():
+        answer = q.answer_key["answer"]
+        if q.kind == "mcq":
+            answer = q.options[int(answer)]
+        questions.append(dict(q) | {"display_answer": answer})
     if format == "html":
-        content, media = html_export(pack, sections, cards), "text/html"
+        content, media = html_export(pack, sections, cards, questions), "text/html"
     elif format == "md":
-        content, media = markdown_export(pack, sections, cards), "text/markdown"
+        content, media = (
+            markdown_export(pack, sections, cards, questions),
+            "text/markdown",
+        )
     else:
         raise HTTPException(404, "Format unavailable")
     return Response(
