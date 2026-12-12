@@ -97,6 +97,7 @@ export default function Chat() {
     [results, setResults] = useState<Passage[]>([]),
     [source, setSource] = useState<Passage | null>(null),
     [pinned, pin] = useState<Passage | null>(null);
+  const [learningMode, setLearningMode] = useState("technical");
   const [busy, setBusy] = useState(false),
     [status, setStatus] = useState(""),
     [partial, setPartial] = useState(""),
@@ -175,7 +176,11 @@ export default function Chat() {
           setConvos((old) => [c, ...old]);
         }
         const answer = await ask(
-          { ...params, conversation_id: conversation },
+          {
+            ...params,
+            conversation_id: conversation,
+            learning_mode: learningMode,
+          },
           setStatus,
           (t) => setPartial((v) => v + t),
         );
@@ -291,6 +296,28 @@ export default function Chat() {
           {!docs.length && <p>Upload a document in Library to start.</p>}
         </fieldset>
         <div className="filters">
+          {!search && (
+            <label>
+              Learning mode
+              <select
+                value={learningMode}
+                onChange={(e) => setLearningMode(e.target.value)}
+              >
+                {[
+                  "beginner",
+                  "technical",
+                  "teacher",
+                  "examples",
+                  "exam",
+                  "revision",
+                  "socratic",
+                  "interview",
+                ].map((m) => (
+                  <option key={m}>{m}</option>
+                ))}
+              </select>
+            </label>
+          )}
           <label>
             Retrieval mode
             <select value={mode} onChange={(e) => setMode(e.target.value)}>
@@ -401,6 +428,113 @@ export default function Chat() {
             <blockquote>{source.text}</blockquote>
             <button disabled={busy} onClick={() => pin(source)}>
               Search within this passage
+            </button>
+            {["Explain", "Summarize", "Derive"].map((action) => (
+              <button
+                key={action}
+                onClick={() => {
+                  pin(source);
+                  setSearch(false);
+                  setQ(action + " this passage.");
+                }}
+              >
+                {action}
+              </button>
+            ))}
+            <button
+              onClick={async () => {
+                try {
+                  await api("/research/bookmarks", {
+                    target_type: "chunk",
+                    target_id: source.id,
+                  });
+                  setStatus("Passage bookmarked");
+                } catch (e) {
+                  setError((e as Error).message);
+                }
+              }}
+            >
+              Bookmark passage
+            </button>
+            <button
+              onClick={async () => {
+                const body = window.prompt("Note for this passage");
+                if (!body) return;
+                try {
+                  await api("/research/notes", {
+                    target_type: "chunk",
+                    target_id: source.id,
+                    body,
+                  });
+                  setStatus("Note saved");
+                } catch (e) {
+                  setError((e as Error).message);
+                }
+              }}
+            >
+              Add note
+            </button>
+            <button
+              onClick={async () => {
+                try {
+                  const result = await api<{
+                    items: {
+                      text: string;
+                      quote: string;
+                      date_text: string | null;
+                      chunk_id: string;
+                    }[];
+                  }>("/research/chunks/" + source.id + "/extract-actions", {});
+                  if (!result.items.length) {
+                    setStatus("No action items found");
+                    return;
+                  }
+                  for (const item of result.items)
+                    await api("/research/actions", item);
+                  setStatus("Action items saved");
+                } catch (e) {
+                  setError((e as Error).message);
+                }
+              }}
+            >
+              Extract action items
+            </button>
+            <button
+              onClick={async () => {
+                try {
+                  const packs =
+                    await api<{ id: string; title: string; status: string }[]>(
+                      "/packs",
+                    );
+                  const ready = packs.filter((p) => p.status === "ready");
+                  const choice = window.prompt(
+                    "Enter pack number: " +
+                      ready.map((p, i) => i + 1 + ". " + p.title).join("  "),
+                  );
+                  if (!choice) return;
+                  const pack = ready[Number(choice) - 1];
+                  if (!pack) throw Error("Choose a valid pack");
+                  const question = window.prompt("Flashcard question");
+                  if (!question) return;
+                  const selectedText = window.getSelection()?.toString().trim();
+                  const answer = window.prompt(
+                    "Flashcard answer",
+                    selectedText || source.text.slice(0, 600),
+                  );
+                  if (!answer) return;
+                  await api("/research/selection/cards", {
+                    pack_id: pack.id,
+                    chunk_id: source.id,
+                    question,
+                    answer,
+                  });
+                  setStatus("Card saved");
+                } catch (e) {
+                  setError((e as Error).message);
+                }
+              }}
+            >
+              Make card
             </button>
           </section>,
           pane,

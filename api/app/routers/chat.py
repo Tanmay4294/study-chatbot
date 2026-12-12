@@ -1,5 +1,5 @@
 import json
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 import pymupdf
 from fastapi import APIRouter, Depends, HTTPException, Response
@@ -30,6 +30,16 @@ class Search(Selection):
 
 class Ask(Search):
     conversation_id: UUID
+    learning_mode: Literal[
+        "beginner",
+        "technical",
+        "teacher",
+        "examples",
+        "exam",
+        "revision",
+        "socratic",
+        "interview",
+    ] = "technical"
 
 
 def owned(db, owner, id, lock=False):
@@ -203,10 +213,13 @@ def ask(body: Ask, user=Depends(current_user), db=Depends(get_db)):
                     body.chunk_ids,
                 )
                 yield event("status", {"step": "answering"})
-                result = answer(llm, q, rows, settings.abstain_threshold)
+                result = answer(
+                    llm, q, rows, settings.abstain_threshold, body.learning_mode
+                )
                 debug = dict(
                     query=q,
                     mode=body.mode,
+                    learning_mode=body.learning_mode,
                     page=body.page,
                     chunk_ids=body.chunk_ids,
                     document_ids=body.document_ids,

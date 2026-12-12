@@ -80,6 +80,12 @@ with sync_playwright() as playwright:
     expect(page.get_by_role('heading', name='Score 0 / 1')).to_be_visible()
     page.get_by_role('button', name='difficult', exact=True).first.click()
     expect(page.get_by_role('status')).to_contain_text('Next review')
+    page.get_by_role('link', name='Research', exact=True).click()
+    page.get_by_label('Document', exact=True).select_option(index=1)
+    expect(page.get_by_text('Needs review: authors, year')).to_be_visible()
+    page.get_by_label('Note on selected document').fill('Review this passage')
+    page.get_by_role('button', name='Save note').click()
+    expect(page.get_by_text('Review this passage', exact=True)).to_be_visible()
     browser.close()
 
 

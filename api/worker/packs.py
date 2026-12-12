@@ -140,11 +140,39 @@ def build(owner, pack_id):
                             )
                     db.commit()
                     priorities = []
+                    measured = []
+                    if pack.collection_id:
+                        measured = (
+                            db.execute(
+                                text("""select t.name,count(distinct q.paper_id) as papers,
+                            (select count(*) from papers p where p.owner_id=t.owner_id and p.collection_id=t.collection_id) as total
+                            from topics t left join paper_questions q on q.topic_id=t.id and q.owner_id=t.owner_id
+                            where t.owner_id=:o and t.collection_id=:c group by t.id"""),
+                                {"o": owner, "c": pack.collection_id},
+                            )
+                            .mappings()
+                            .all()
+                        )
                     for title, units, result, section_id in generated:
+                        matched = [
+                            m
+                            for m in measured
+                            if m["name"].casefold() in title.casefold()
+                        ]
                         explicit = any(
                             u.get("chapter") or u.get("section") for u in units
                         )
-                        if len(units) >= 3:
+                        if matched and matched[0]["total"]:
+                            count, total = matched[0]["papers"], matched[0]["total"]
+                            level = (
+                                "High"
+                                if count >= 3 and count / total >= 0.75
+                                else "Medium"
+                                if count >= 2
+                                else "Low"
+                            )
+                            reason = f"This topic appeared in {count} of {total} recorded papers."
+                        elif len(units) >= 3:
                             level, reason = (
                                 "High",
                                 "This topic spans at least three source passages.",

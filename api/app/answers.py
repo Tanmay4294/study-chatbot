@@ -96,7 +96,7 @@ def parse_claims(raw, evidence):
     return claims
 
 
-def answer(provider, q, rows, threshold):
+def answer(provider, q, rows, threshold, mode=None):
     empty = dict(
         text="I could not find this in the selected documents.",
         claims=[],
@@ -116,8 +116,10 @@ def answer(provider, q, rows, threshold):
         used += cost
     if not evidence:
         return empty
+    from app.research import MODES
+
     raw = provider.complete(
-        SYSTEM,
+        SYSTEM + ("\n" + MODES[mode] if mode in MODES else ""),
         dict(
             question=q,
             evidence=[

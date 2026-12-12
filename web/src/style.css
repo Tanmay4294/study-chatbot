@@ -238,3 +238,27 @@ aside a {
 .practice article label {
   display: block;
 }
+.research {
+  display: grid;
+  gap: 0.8rem;
+}
+.research select,
+.research textarea {
+  display: block;
+  width: 100%;
+  background: #17223a;
+  padding: 0.5rem;
+}
+.research input[type="checkbox"] {
+  display: inline;
+  width: auto;
+  margin-right: 0.5rem;
+}
+.research button,
+.research a {
+  color: #77e5d6;
+  padding: 0.4rem;
+}
+.research fieldset label {
+  display: block;
+}

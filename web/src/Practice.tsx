@@ -14,6 +14,7 @@ type Question = {
   kind: string;
   topic: string;
   difficulty: string;
+  marks: number | null;
   options: string[];
 };
 type Ref = { chunk_id: string; title: string; location: string; text: string };
@@ -309,7 +310,8 @@ export default function Practice() {
                 {i + 1}. {q.prompt}
               </p>
               <small>
-                {q.topic} · {q.difficulty}
+                {q.topic} · {q.difficulty}{" "}
+                {q.marks !== null && `· ${q.marks} marks`}
               </small>
               {q.kind === "mcq" ? (
                 q.options.map((o, n) => (

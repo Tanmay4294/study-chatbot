@@ -143,7 +143,7 @@ def question(id: UUID, user=Depends(current_user), db=Depends(get_db)):
     row = (
         query(
             db,
-            "select id,kind,difficulty,topic,prompt,options from questions where id=:id and owner_id=:o",
+            "select id,kind,difficulty,topic,prompt,options,marks from questions where id=:id and owner_id=:o",
             id=id,
             o=user.id,
         )
@@ -161,7 +161,7 @@ def start(id: UUID, body: Start, user=Depends(current_user), db=Depends(get_db))
     questions = (
         query(
             db,
-            "select id,kind,difficulty,topic,prompt,options from questions where owner_id=:o and quiz_id=:id order by id",
+            "select id,kind,difficulty,topic,prompt,options,marks from questions where owner_id=:o and quiz_id=:id order by id",
             o=user.id,
             id=id,
         )
@@ -298,7 +298,7 @@ def attempt_result(id: UUID, user=Depends(current_user), db=Depends(get_db)):
         questions = (
             query(
                 db,
-                "select id,kind,difficulty,topic,prompt,options from questions where owner_id=:o and quiz_id=:id order by id",
+                "select id,kind,difficulty,topic,prompt,options,marks from questions where owner_id=:o and quiz_id=:id order by id",
                 o=user.id,
                 id=attempt.quiz_id,
             )

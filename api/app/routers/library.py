@@ -179,9 +179,10 @@ def download(id: UUID, user=Depends(current_user), db=Depends(get_db)):
     doc = require(db, "documents", id, user)
     path = execute(
         db,
-        "select storage_path from document_versions where document_id=:d and owner_id=:o order by version_no desc limit 1",
+        "select storage_path from document_versions where document_id=:d and owner_id=:o order by (id=:current) desc, version_no desc limit 1",
         d=id,
         o=user.id,
+        current=doc.current_version_id,
     ).scalar_one()
     return FileResponse(
         path,

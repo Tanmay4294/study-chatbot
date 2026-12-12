@@ -17,3 +17,4 @@ python-docx>=1.2
 tiktoken
 fastembed
 jinja2
+dateparser
