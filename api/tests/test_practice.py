@@ -6,7 +6,7 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy import text
 from app.db import Session
-from app.study import Batch, Question, generate, next_review
+from app.study import Batch, Question, generate, grade, next_review
 from test_library import account, ready, upload
 from worker.packs import build
 
@@ -73,6 +73,37 @@ def test_validation_and_scheduling():
         patch("app.study.structured", return_value=invalid_fill),
     ):
         assert generate(snapshot, 10, "medium") == []
+    mcq = {
+        "kind": "mcq",
+        "answer_key": {"answer": "2"},
+        "rubric": [],
+        "excerpts": [],
+        "chunk_ids": [uid],
+    }
+    assert grade(mcq, "2")[0] and not grade(mcq, "1")[0]
+    fill = {
+        "kind": "fill",
+        "answer_key": {"answer": "zero", "accepted": ["0"]},
+        "rubric": [],
+        "excerpts": [],
+        "chunk_ids": [uid],
+    }
+    assert (
+        grade(fill, " ZERO ")[0] and grade(fill, "0")[0] and not grade(fill, "one")[0]
+    )
+    written = {
+        "kind": "short",
+        "answer_key": {"answer": "Water freezes at zero."},
+        "rubric": ["water", "zero"],
+        "excerpts": [],
+        "chunk_ids": [uid],
+    }
+    correct, feedback = grade(written, "water")
+    assert (
+        not correct
+        and feedback["accuracy"] == 50
+        and feedback["missing_concepts"] == ["zero"]
+    )
 
 
 def test_attempts_and_card_isolation():
@@ -112,6 +143,23 @@ def test_attempts_and_card_isolation():
         client.post("/attempts/" + attempt + "/submit", json=submission).json()
         == first.json()
     )
+    for _ in range(2):
+        extra = client.post("/quizzes/" + quiz + "/start", json={"minutes": 5}).json()
+        payload = {
+            "submission_id": str(uuid4()),
+            "answers": [
+                {"question_id": q["id"], "response": "false"}
+                for q in extra["questions"]
+            ],
+        }
+        assert (
+            client.post(
+                "/attempts/" + extra["attempt_id"] + "/submit", json=payload
+            ).status_code
+            == 200
+        )
+    topic = client.get("/analytics").json()["topics"][0]
+    assert topic["weak"] and topic["answered"] >= 3 and topic["sources"][0]["chunk_id"]
     with Session() as db:
         assert db.scalar(
             text("select count(*) from attempt_answers where attempt_id=:id"),
