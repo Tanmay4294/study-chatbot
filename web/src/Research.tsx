@@ -455,17 +455,89 @@ export default function Research() {
             <div>
               <h3>Added</h3>
               {diff.added.map((c) => (
-                <p key={c.id}>{c.text}</p>
+                <p key={c.id}>
+                  {c.text}{" "}
+                  <a
+                    href={
+                      "/api/research/documents/" +
+                      document +
+                      "/versions/" +
+                      newVersion +
+                      "/file" +
+                      (c.locator.page ? "#page=" + c.locator.page : "")
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Open new source
+                  </a>
+                </p>
               ))}
               <h3>Removed</h3>
               {diff.removed.map((c) => (
-                <p key={c.id}>{c.text}</p>
+                <p key={c.id}>
+                  {c.text}{" "}
+                  <a
+                    href={
+                      "/api/research/documents/" +
+                      document +
+                      "/versions/" +
+                      oldVersion +
+                      "/file" +
+                      (c.locator.page ? "#page=" + c.locator.page : "")
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Open old source
+                  </a>
+                </p>
               ))}
               <h3>Changed</h3>
               {diff.changed.map((c) => (
                 <div key={c.old.id}>
-                  <p>{c.old.text}</p>
-                  <p>{c.new.text}</p>
+                  <div className="version-comparison">
+                    <section>
+                      <h4>Old passage</h4>
+                      <p>{c.old.text}</p>
+                      <a
+                        href={
+                          "/api/research/documents/" +
+                          document +
+                          "/versions/" +
+                          oldVersion +
+                          "/file" +
+                          (c.old.locator.page
+                            ? "#page=" + c.old.locator.page
+                            : "")
+                        }
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Open old source
+                      </a>
+                    </section>
+                    <section>
+                      <h4>New passage</h4>
+                      <p>{c.new.text}</p>
+                      <a
+                        href={
+                          "/api/research/documents/" +
+                          document +
+                          "/versions/" +
+                          newVersion +
+                          "/file" +
+                          (c.new.locator.page
+                            ? "#page=" + c.new.locator.page
+                            : "")
+                        }
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Open new source
+                      </a>
+                    </section>
+                  </div>
                   <p>{c.diff.join(" ")}</p>
                 </div>
               ))}
