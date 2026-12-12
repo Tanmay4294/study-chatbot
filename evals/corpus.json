@@ -1,0 +1,32 @@
+{
+  "Water handbook": [
+    "At Kestrel station the condensate tank holds 840 liters.",
+    "The carbon cartridge removes dissolved odors from drinking water.",
+    "Before restarting the transfer pump, prime the inlet with clean water.",
+    "The conductivity alarm trips at 950 microsiemens per centimeter.",
+    "The WQR indicator means Water Quality Review.",
+    "Water samples are collected every Tuesday at the north tap.",
+    "The water team records outages in the blue incident ledger.",
+    "During a power loss the water pump uses battery bank Alder for 45 minutes."
+  ],
+  "Energy handbook": [
+    "The solar array faces south at a fixed tilt of 32 degrees.",
+    "The battery enclosure uses a ceramic thermal barrier to slow heat transfer.",
+    "The inverter must cool for twelve minutes before restart.",
+    "The PCS label stands for Power Conversion System.",
+    "The reserve generator consumes 4.8 liters of fuel per hour.",
+    "Energy technicians collect meter readings every Thursday.",
+    "The energy team records outages in the amber incident ledger.",
+    "During a power loss the radio uses battery bank Birch for 90 minutes."
+  ],
+  "Field handbook": [
+    "The east gate opens at six in the morning.",
+    "A raised boardwalk protects the marsh from trampling.",
+    "Seal each soil specimen in a numbered glass vial.",
+    "The trail marker QX-17 identifies the basalt overlook.",
+    "The field crew measures rainfall using a tipping bucket gauge.",
+    "The emergency assembly point is the old lime kiln.",
+    "Field teams record outages in the green incident ledger.",
+    "Patrols leave from the east gate every Friday."
+  ]
+}

@@ -1,0 +1,21 @@
+name: Retrieval evaluation
+on:
+  workflow_dispatch:
+  push:
+    paths: ['api/app/retrieval.py','api/app/answers.py','evals/*.py','evals/*.json*','.github/workflows/retrieval.yml']
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: sed "s/^JWT_SECRET=.*/JWT_SECRET=$(openssl rand -hex 32)/" .env.example > .env
+      - run: docker compose up -d --build api
+      - run: curl --retry 40 --retry-all-errors --retry-delay 2 -fsS http://localhost:8000/openapi.json > /dev/null
+      - run: docker compose cp evals api:/tmp/evals
+      - run: docker compose exec -T -e PYTHONPATH=/srv -e EVAL_COMMIT="$GITHUB_SHA" api python /tmp/evals/run_eval.py
+      - run: docker compose cp api:/tmp/evals/results ./benchmark-results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retrieval-results
+          path: benchmark-results/benchmark.json

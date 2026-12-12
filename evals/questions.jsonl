@@ -1,0 +1,30 @@
+{"id":"q01","split":"dev","type":"direct","question":"How much water does the condensate tank hold?","expected":[["Water handbook",1]],"answerable":true}
+{"id":"q02","split":"test","type":"direct","question":"When are water samples collected?","expected":[["Water handbook",6]],"answerable":true}
+{"id":"q03","split":"dev","type":"direct","question":"Where does the solar array face?","expected":[["Energy handbook",1]],"answerable":true}
+{"id":"q04","split":"test","type":"direct","question":"What is the inverter restart delay?","expected":[["Energy handbook",3]],"answerable":true}
+{"id":"q05","split":"test","type":"direct","question":"Where is the emergency assembly point?","expected":[["Field handbook",6]],"answerable":true}
+{"id":"q06","split":"test","type":"direct","question":"How are soil specimens sealed?","expected":[["Field handbook",3]],"answerable":true}
+{"id":"q07","split":"test","type":"direct","question":"What day are meter readings collected?","expected":[["Energy handbook",6]],"answerable":true}
+{"id":"q08","split":"test","type":"direct","question":"What measures rainfall?","expected":[["Field handbook",5]],"answerable":true}
+{"id":"q09","split":"dev","type":"paraphrase","question":"How are smells taken out of the drinking supply?","expected":[["Water handbook",2]],"answerable":true}
+{"id":"q10","split":"dev","type":"paraphrase","question":"What must be filled before moving water again?","expected":[["Water handbook",3]],"answerable":true}
+{"id":"q11","split":"test","type":"paraphrase","question":"What prevents heat spreading through the battery housing?","expected":[["Energy handbook",2]],"answerable":true}
+{"id":"q12","split":"test","type":"paraphrase","question":"How do walkers avoid damaging wet ground?","expected":[["Field handbook",2]],"answerable":true}
+{"id":"q13","split":"test","type":"paraphrase","question":"When can visitors first enter through the eastern entrance?","expected":[["Field handbook",1]],"answerable":true}
+{"id":"q14","split":"test","type":"paraphrase","question":"Where do rangers begin their weekly rounds?","expected":[["Field handbook",8]],"answerable":true}
+{"id":"q15","split":"dev","type":"exact","question":"What does WQR mean?","expected":[["Water handbook",5]],"answerable":true}
+{"id":"q16","split":"dev","type":"exact","question":"At what conductivity does the alarm trip?","expected":[["Water handbook",4]],"answerable":true}
+{"id":"q17","split":"test","type":"exact","question":"What is the PCS expansion?","expected":[["Energy handbook",4]],"answerable":true}
+{"id":"q18","split":"test","type":"exact","question":"What is the hourly fuel consumption of the reserve generator?","expected":[["Energy handbook",5]],"answerable":true}
+{"id":"q19","split":"test","type":"exact","question":"What does QX-17 identify?","expected":[["Field handbook",4]],"answerable":true}
+{"id":"q20","split":"test","type":"exact","question":"Which bank supplies the radio for 90 minutes?","expected":[["Energy handbook",8]],"answerable":true}
+{"id":"q21","split":"dev","type":"multi-source","question":"Compare the water and energy outage ledger colors.","expected":[["Water handbook",7],["Energy handbook",7]],"answerable":true}
+{"id":"q22","split":"dev","type":"multi-source","question":"Which banks back up the pump and the radio?","expected":[["Water handbook",8],["Energy handbook",8]],"answerable":true}
+{"id":"q23","split":"test","type":"multi-source","question":"On which days do water sampling and energy meter readings take place?","expected":[["Water handbook",6],["Energy handbook",6]],"answerable":true}
+{"id":"q24","split":"test","type":"multi-source","question":"Compare the energy and field outage ledger colors.","expected":[["Energy handbook",7],["Field handbook",7]],"answerable":true}
+{"id":"q25","split":"test","type":"multi-source","question":"What must happen before restarting the transfer pump and the inverter?","expected":[["Water handbook",3],["Energy handbook",3]],"answerable":true}
+{"id":"q26","split":"dev","type":"unanswerable","question":"Who founded Kestrel station?","expected":[],"answerable":false}
+{"id":"q27","split":"test","type":"unanswerable","question":"What is the price of a rain gauge?","expected":[],"answerable":false}
+{"id":"q28","split":"test","type":"unanswerable","question":"How many employees work at the east gate?","expected":[],"answerable":false}
+{"id":"q29","split":"test","type":"unanswerable","question":"What is the radio operating frequency?","expected":[],"answerable":false}
+{"id":"q30","split":"dev","type":"unanswerable","question":"Which airline serves the nearest airport?","expected":[],"answerable":false}

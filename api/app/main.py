@@ -64,6 +64,8 @@ def dashboard(user=Depends(current_user), db=Depends(get_db)):
 def workspace(workspace_id: UUID, user=Depends(current_user), db=Depends(get_db)):
     return {"id": owned_workspace(db, user, workspace_id).id}
 
-from app.routers import library
+from app.routers import chat, library
+app.include_router(chat.router)
 app.include_router(library.router)
+
 
