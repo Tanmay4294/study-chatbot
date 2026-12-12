@@ -133,6 +133,7 @@ export default function Research() {
     [bookmarks, setBookmarks] = useState<Saved[]>([]),
     [actions, setActions] = useState<ActionItem[]>([]),
     [questions, setQuestions] = useState<Record<string, PaperQuestion[]>>({}),
+    [topicMatches, setTopicMatches] = useState<Record<string, Source[]>>({}),
     [note, setNote] = useState(""),
     [error, setError] = useState(""),
     [status, setStatus] = useState(""),
@@ -148,7 +149,7 @@ export default function Research() {
   async function load() {
     try {
       const [d, c, n, b, a] = await Promise.all([
-        api<Doc[]>("/documents?status=ready"),
+        api<Doc[]>("/documents"),
         api<Group[]>("/collections"),
         api<Saved[]>("/research/notes"),
         api<Saved[]>("/research/bookmarks"),
@@ -208,6 +209,19 @@ export default function Research() {
   useEffect(() => {
     loadDocument(document);
   }, [document]);
+  useEffect(() => {
+    if (
+      !document ||
+      !versions.some((v) => v.status === "queued" || v.status === "processing")
+    )
+      return;
+    const timer = setInterval(() => {
+      api<Version[]>("/research/documents/" + document + "/versions")
+        .then(setVersions)
+        .catch((e) => setError(e.message));
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [document, versions]);
   async function action(fn: () => Promise<unknown>, message: string) {
     setBusy(true);
     setError("");
@@ -300,6 +314,29 @@ export default function Research() {
       </label>
       {metadata && (
         <article>
+          {versions.some(
+            (v) =>
+              v.status === "queued" ||
+              v.status === "processing" ||
+              v.status === "failed",
+          ) && (
+            <p>
+              Version status:{" "}
+              {versions.map((v) => `v${v.version_no} ${v.status}`).join(" · ")}
+            </p>
+          )}
+          {versions.some((v) => v.status === "failed") && (
+            <button
+              onClick={() =>
+                action(
+                  () => api("/documents/" + document + "/retry", {}),
+                  "Version requeued",
+                )
+              }
+            >
+              Retry failed version
+            </button>
+          )}
           <label>
             Title
             <input
@@ -705,12 +742,13 @@ export default function Research() {
               <button
                 onClick={() =>
                   action(async () => {
-                    const x = await api<
-                      { title: string; text: string; id: string }[]
-                    >("/research/topics/" + f.id + "/sources");
+                    const x = await api<Source[]>(
+                      "/research/topics/" + f.id + "/sources",
+                    );
+                    setTopicMatches((v) => ({ ...v, [f.id]: x }));
                     setStatus(
                       x.length
-                        ? x.map((r) => r.title + ": " + r.text).join("\n")
+                        ? "Textbook passages found"
                         : "No textbook passages found",
                     );
                   }, "")
@@ -718,6 +756,15 @@ export default function Research() {
               >
                 Find textbook passages
               </button>
+              {topicMatches[f.id]?.map((x) => (
+                <details key={x.id}>
+                  <summary>
+                    {x.title} {x.locator.page && "· Page " + x.locator.page}
+                  </summary>
+                  <p>{x.text}</p>
+                  <button onClick={() => openSource(x.id)}>Open source</button>
+                </details>
+              ))}
             </article>
           ))}
           <label>

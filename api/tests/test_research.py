@@ -163,7 +163,19 @@ def test_version_upload_diff_and_comparison():
     from uuid import UUID
 
     ids = [UUID(doc), UUID(second)]
-    chunks = [uuid4(), uuid4()]
+    from app.db import Session
+    from sqlalchemy import text
+
+    with Session() as db:
+        chunks = [
+            db.scalar(
+                text(
+                    "select c.id from chunks c join documents d on d.current_version_id=c.version_id where d.id=:id"
+                ),
+                {"id": document},
+            )
+            for document in ids
+        ]
     dimensions = ["methods", "assumptions", "results", "limitations"]
 
     def fake_retrieve(db, owner, documents, question, *args, **kwargs):
@@ -195,6 +207,9 @@ def test_version_upload_diff_and_comparison():
         )
         assert response.status_code == 200, response.text
         assert response.json()["rows"][0]["relation"] == "different_conditions"
+        for cell in response.json()["rows"][0]["cells"]:
+            source = client.get("/chunks/" + cell["chunk_ids"][0]).json()
+            assert source["document_id"] == cell["document_id"]
         rows[0]["cells"][0]["chunk_ids"] = [chunks[1]]
         with patch(
             "app.routers.research.structured",
