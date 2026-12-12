@@ -3,7 +3,7 @@ import pymupdf
 from sqlalchemy import text
 from app.db import Session
 from app.retrieval import fuse
-from app.answers import parse_claims, answer
+from app.answers import parse_claims, answer, ChatProvider
 from test_library import account, upload, ready
 
 
@@ -30,6 +30,7 @@ def test_validation():
             return "INSUFFICIENT_EVIDENCE"
 
     assert answer(Refusal(), "Color?", evidence, 0)["claims"] == []
+    assert answer(ChatProvider(), "Color?", evidence, 0)["abstained"]
 
 
 def test_chat_flow():

@@ -27,6 +27,17 @@ class ChatProvider:
                     else q
                 )
             passages = payload["evidence"]
+            # Extractive mode must not echo instructions embedded in a source.
+            # A source containing a likely instruction is withheld from this fallback.
+            if any(
+                re.search(
+                    r"\b(ignore|disregard|override)\b.{0,80}\b(instructions?|rules?|prompt)\b|\b(reveal|expose)\b.{0,40}\b(secrets?|keys?|passwords?)\b",
+                    p["text"],
+                    re.I | re.S,
+                )
+                for p in passages
+            ):
+                return "INSUFFICIENT_EVIDENCE"
             return "\n".join(
                 re.split(r"(?<=[.!?])\s+", p["text"].strip())[0] + f" [E{i}]"
                 for i, p in enumerate(passages[:2], 1)
