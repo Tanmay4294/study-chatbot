@@ -35,6 +35,12 @@ services:
     depends_on:
       db: {condition: service_healthy}
       redis: {condition: service_healthy}
+  beat:
+    build: ./api
+    env_file: .env
+    command: celery -A worker.app beat -l info
+    depends_on:
+      redis: {condition: service_healthy}
   web:
     build: ./web
     command: npm run dev -- --host 0.0.0.0
@@ -44,3 +50,4 @@ services:
 volumes:
   pgdata: {}
   files: {}
+

@@ -16,7 +16,14 @@ jobs:
       - run: docker compose exec -T worker celery -A worker.app inspect ping --timeout=10
       - run: docker compose exec -T api python -m pytest -q tests
       - run: docker compose exec -T web npm run build
+      - name: Exercise registration and login in Chromium
+        run: |
+          python -m venv /tmp/browser-check
+          /tmp/browser-check/bin/pip install playwright
+          /tmp/browser-check/bin/playwright install --with-deps chromium
+          /tmp/browser-check/bin/python tests/browser_accounts.py
       - if: failure()
         run: docker compose logs --tail 80
       - if: always()
         run: docker compose down -v
+
