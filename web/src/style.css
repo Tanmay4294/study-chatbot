@@ -111,3 +111,66 @@ aside p {
     padding: 18px;
   }
 }
+.library {
+  display: grid;
+  gap: 1rem;
+}
+.drop {
+  border: 1px dashed #4a8c91;
+  padding: 1rem;
+  border-radius: 10px;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+.library label {
+  font-size: 0.9rem;
+}
+.library select {
+  display: block;
+  width: 100%;
+  background: #17223a;
+  color: inherit;
+  padding: 0.5rem;
+  border-radius: 5px;
+}
+.library table {
+  width: 100%;
+  text-align: left;
+}
+.library td,
+.library th {
+  padding: 0.55rem;
+  border-bottom: 1px solid #29344d;
+}
+.library button,
+.library summary,
+aside a {
+  color: #77e5d6;
+  cursor: pointer;
+}
+.library button {
+  padding: 0.4rem;
+}
+.library input[type="checkbox"] {
+  width: auto;
+  display: inline;
+  margin-right: 0.5em;
+}
+.chip {
+  background: #203247;
+  border-radius: 12px;
+  padding: 0.15rem 0.45rem;
+  margin: 0.15rem;
+}
+#source-preview iframe {
+  width: 100%;
+  height: 65vh;
+  border: 0;
+}
+#source-preview {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

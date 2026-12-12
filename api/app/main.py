@@ -58,8 +58,12 @@ def logout(response: Response, user=Depends(current_user), csrf=Depends(csrf_gua
 
 @app.get("/me/dashboard")
 def dashboard(user=Depends(current_user), db=Depends(get_db)):
-    return dict(workspace_id=owned_workspace(db, user).id, recent_uploads=[], saved_content=[], study_activity=[])
+    return dict(workspace_id=owned_workspace(db, user).id, recent_uploads=library.listing(user=user, db=db)[:5], saved_content=[], study_activity=[])
 
 @app.get("/workspaces/{workspace_id}")
 def workspace(workspace_id: UUID, user=Depends(current_user), db=Depends(get_db)):
     return {"id": owned_workspace(db, user, workspace_id).id}
+
+from app.routers import library
+app.include_router(library.router)
+

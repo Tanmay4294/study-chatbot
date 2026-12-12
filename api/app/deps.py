@@ -15,7 +15,10 @@ def current_user(request: Request, db=Depends(get_db)):
     return user
 
 def csrf_guard(request: Request):
+    if request.method in ("GET", "HEAD", "OPTIONS"):
+        return
     cookie = request.cookies.get("csrf", "")
     header = request.headers.get("x-csrf-token", "")
     if not cookie or not hmac.compare_digest(cookie.encode(), header.encode()):
         raise HTTPException(403, "CSRF check failed")
+

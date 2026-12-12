@@ -24,4 +24,15 @@ with sync_playwright() as playwright:
     page.get_by_label("Password", exact=True).fill(password)
     page.get_by_role("button", name="Sign in").click()
     expect(page.get_by_role("heading", name="Your dashboard")).to_be_visible()
+    page.get_by_role("link", name="Library", exact=True).click()
+    page.locator('input[type="file"]').set_input_files({
+        "name": "Lecture.txt", "mimeType": "text/plain", "buffer": b"Evidence from a lecture."
+    })
+    row = page.get_by_role("row").filter(has_text="Lecture")
+    expect(row).to_contain_text("ready", timeout=90000)
+    row.get_by_role("button", name="Lecture").click()
+    expect(page.get_by_title("Document preview")).to_be_visible()
+    page.get_by_label("Search titles").fill("nothing-matches")
+    expect(page.get_by_text("No documents match this view.")).to_be_visible()
     browser.close()
+
