@@ -174,3 +174,43 @@ aside a {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.chat {
+  display: grid;
+  gap: 1rem;
+}
+.chat > fieldset,
+.chat fieldset fieldset {
+  display: grid;
+  gap: 0.65rem;
+}
+.chat form {
+  width: 100%;
+}
+.chat select,
+.chat textarea {
+  display: block;
+  background: #17223a;
+  padding: 0.5rem;
+  width: 100%;
+}
+.chat input[type="checkbox"] {
+  display: inline;
+  width: auto;
+  margin-right: 0.5rem;
+}
+.chat button,
+#source-preview button {
+  color: #77e5d6;
+  padding: 0.3rem;
+}
+.tabs button[aria-pressed="true"] {
+  border-bottom: 2px solid;
+}
+.chat blockquote,
+#source-preview blockquote {
+  white-space: pre-wrap;
+  padding: 1rem 0;
+}
+.chat button:disabled {
+  opacity: 0.55;
+}

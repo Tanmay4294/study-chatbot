@@ -19,6 +19,7 @@ import { api } from "./api";
 import { Button } from "./components/Button";
 import "./style.css";
 import Library from "./Library";
+import Chat from "./Chat";
 
 type User = { id: string; email: string };
 type Dashboard = {
@@ -138,6 +139,8 @@ function Workspace() {
         {error && <p role="alert">{error}</p>}
         {selected === "Library" ? (
           <Library />
+        ) : selected === "Chat" ? (
+          <Chat />
         ) : selected ? (
           <article>{empty[sections.indexOf(selected)]}</article>
         ) : data ? (
@@ -160,7 +163,7 @@ function Workspace() {
       <aside>
         <h2>Sources</h2>
         <div id="source-preview">
-          {selected !== "Library" && (
+          {selected !== "Library" && selected !== "Chat" && (
             <p>Select a document to see its sources here.</p>
           )}
         </div>

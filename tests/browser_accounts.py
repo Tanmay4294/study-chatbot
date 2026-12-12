@@ -34,5 +34,17 @@ with sync_playwright() as playwright:
     expect(page.get_by_title("Document preview")).to_be_visible()
     page.get_by_label("Search titles").fill("nothing-matches")
     expect(page.get_by_text("No documents match this view.")).to_be_visible()
+    page.get_by_role("link", name="Chat", exact=True).click()
+    page.get_by_label("Lecture", exact=True).check()
+    page.get_by_label("Retrieval mode").select_option("keyword")
+    page.get_by_label("Ask a question").fill("lecture")
+    page.get_by_role("button", name="Send", exact=True).click()
+    page.get_by_role("button", name="Lecture [1]", exact=True).click()
+    expect(page.locator("#source-preview blockquote")).to_contain_text("Evidence from a lecture.")
+    page.get_by_role("button", name="Semantic search").click()
+    page.get_by_label("Search passages").fill("lecture")
+    page.get_by_role("button", name="Search", exact=True).click()
+    expect(page.get_by_role("status")).to_contain_text("1 passages")
     browser.close()
+
 
