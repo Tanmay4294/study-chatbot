@@ -131,7 +131,8 @@ def create(body: RequestPack, user=Depends(current_user), db=Depends(get_db)):
         frequency = [
             dict(row)
             for row in db.execute(
-                text("""select t.id,t.name,count(distinct q.paper_id) as papers,count(distinct q.id) as questions
+                text("""select t.id,t.name,count(distinct q.paper_id) as papers,count(distinct q.id) as questions,
+            (select count(*) from papers p join documents d on d.id=p.document_id and d.owner_id=p.owner_id and d.deleted_at is null where p.owner_id=t.owner_id and p.collection_id=t.collection_id) as total_papers
             from topics t left join paper_questions q on q.topic_id=t.id and q.owner_id=t.owner_id
             where t.owner_id=:o and t.collection_id=:c group by t.id order by t.id"""),
                 {"o": owner, "c": body.collection_id},

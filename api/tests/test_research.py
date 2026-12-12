@@ -63,6 +63,15 @@ def test_owner_research_and_frequency():
         assert response.status_code == 200, response.text
     freq = client.get("/research/collections/" + collection + "/frequency").json()[0]
     assert freq["papers"] == 2 and freq["questions"] == 3
+    assert client.delete("/documents/" + docs[1]).status_code == 204
+    remaining = client.get("/research/collections/" + collection + "/frequency").json()[
+        0
+    ]
+    assert (
+        remaining["papers"] == 1
+        and remaining["questions"] == 2
+        and remaining["total_papers"] == 1
+    )
     assert (
         other.get("/research/collections/" + collection + "/frequency").status_code
         == 404
