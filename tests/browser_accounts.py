@@ -88,7 +88,7 @@ with sync_playwright() as playwright:
     expect(page.get_by_text('Needs review: authors, year')).to_be_visible()
     page.get_by_label('Note on selected document').fill('Review this passage')
     page.get_by_role('button', name='Save note').click()
-    expect(page.get_by_text('Review this passage', exact=True)).to_be_visible()
+    expect(page.locator('article').filter(has_text='Review this passage')).to_be_visible()
     browser.close()
 
 
