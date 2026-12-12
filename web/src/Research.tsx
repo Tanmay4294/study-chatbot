@@ -141,7 +141,7 @@ export default function Research() {
   const [source, setSource] = useState<Source>();
   async function openSource(id: string) {
     try {
-      setSource(await api<Source>("/chunks/" + id));
+      setSource(await api<Source>("/research/chunks/" + id));
     } catch (e) {
       setError((e as Error).message);
     }
@@ -710,13 +710,7 @@ export default function Research() {
                 <span key={q.id} style={{ display: "block" }}>
                   {q.text} · {q.topic}{" "}
                   {q.marks !== null && `· ${q.marks} marks`}{" "}
-                  <a
-                    href={"/api/chunks/" + q.chunk_id}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Source
-                  </a>{" "}
+                  <button onClick={() => openSource(q.chunk_id)}>Source</button>{" "}
                   <button
                     onClick={() =>
                       action(
@@ -943,7 +937,7 @@ export default function Research() {
             </p>
             {source.mime === "application/pdf" && (
               <img
-                src={"/api/chunks/" + source.id + "/highlight"}
+                src={"/api/research/chunks/" + source.id + "/highlight"}
                 alt="Highlighted source"
               />
             )}

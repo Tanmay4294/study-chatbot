@@ -7,7 +7,7 @@ import re
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import text
@@ -593,6 +593,60 @@ def chunk(db, user, id):
     if not row:
         raise HTTPException(404, "Passage unavailable")
     return row
+
+
+@router.get("/chunks/{id}")
+def historical_chunk(id: UUID, user=Depends(current_user), db=Depends(get_db)):
+    chunk(db, user, id)
+    return (
+        query(
+            db,
+            """select c.id,c.text,c.locator,c.section,c.document_id,d.title,d.mime,c.version_id
+        from chunks c join documents d on d.id=c.document_id and d.owner_id=c.owner_id
+        where c.id=:id and c.owner_id=:o and d.deleted_at is null""",
+            id=id,
+            o=user.id,
+        )
+        .mappings()
+        .one()
+    )
+
+
+@router.get("/chunks/{id}/highlight")
+def historical_highlight(id: UUID, user=Depends(current_user), db=Depends(get_db)):
+    import pymupdf
+
+    chunk(db, user, id)
+    row = (
+        query(
+            db,
+            """select c.locator,d.mime,v.storage_path from chunks c join documents d on d.id=c.document_id
+        and d.owner_id=c.owner_id join document_versions v on v.id=c.version_id and v.owner_id=c.owner_id
+        where c.id=:id and c.owner_id=:o and d.deleted_at is null and v.status='ready' """,
+            id=id,
+            o=user.id,
+        )
+        .mappings()
+        .first()
+    )
+    if not row or row.mime != "application/pdf" or not row.locator.get("page"):
+        raise HTTPException(404, "PDF unavailable")
+    with pymupdf.open(row.storage_path) as pdf:
+        page = pdf[row.locator["page"] - 1]
+        for box in row.locator.get("bboxes", []):
+            page.draw_rect(
+                pymupdf.Rect(box),
+                color=None,
+                fill=(1, 0.8, 0),
+                fill_opacity=0.35,
+                overlay=True,
+            )
+        scale = min(1.5, 1200 / max(page.rect.width, page.rect.height))
+        return Response(
+            page.get_pixmap(matrix=pymupdf.Matrix(scale, scale)).tobytes("png"),
+            media_type="image/png",
+            headers={"Cache-Control": "private,no-store"},
+        )
 
 
 @router.post("/collections/{id}/papers", status_code=201)

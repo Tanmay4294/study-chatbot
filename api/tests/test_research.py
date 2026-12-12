@@ -155,6 +155,9 @@ def test_version_upload_diff_and_comparison():
         "/research/documents/" + doc + "/diff", json={"old": old, "new": new_id}
     )
     assert result.status_code == 200 and result.json()["changed"]
+    historical = result.json()["changed"][0]["old"]["id"]
+    assert client.get("/research/chunks/" + historical).status_code == 200
+    assert other.get("/research/chunks/" + historical).status_code == 404
     assert (
         other.post(
             "/research/documents/" + doc + "/diff", json={"old": old, "new": new_id}
