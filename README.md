@@ -28,3 +28,11 @@ The API applies the Alembic migration on startup. Each registration creates one 
 Open Library to drop PDF, DOCX or UTF-8 TXT files, track indexing, preview originals or extracted DOCX text, and organize documents. The default worker downloads BAAI/bge-small-en-v1.5 on first use and stores 384-dimensional embeddings. Set EMBED_MODEL=fake for deterministic offline embedding tests. The tokenizer fetches its vocabulary on first use. PDF pages with fewer than 30 extracted characters are marked for OCR.
 
 Each account has private content-addressed file storage. UI and API reads use the published version. A failed version can be retried from its library row. Beat checks once per minute for abandoned jobs. Rebuild the Compose services after pulling this phase; the API automatically applies migration 0002. Run the integration tests against a disposable Compose stack with EMBED_MODEL=fake.
+
+## Cited chat and passage search
+
+In Chat, select ready documents, enter a question, and choose Send. Use Saved conversation to reopen a thread. Click a citation to inspect the original page with highlighted PDF blocks, a DOCX section, or numbered TXT lines. Select **Search within this passage** or enter a PDF page to narrow subsequent requests. Semantic search returns passages directly and supports keyword, vector, hybrid and cross-encoder reranked modes.
+
+By default the server generates extractive answers without an API key. The legacy LLM_PROVIDER=fake setting selects this deterministic mode. For model-generated answers and follow-up rewrites, set LLM_PROVIDER=openai, LLM_MODEL to a chat-completions model available to your account, and LLM_API_KEY in the backend environment. That provider receives the question, selected evidence, and limited history for rewriting. The first neural search downloads model weights into the shared model volume. Run docker compose up --build -d after updating to apply migration 0003.
+
+The Retrieval evaluation workflow indexes the three fixture PDFs and runs all 30 labeled questions. Re-run it from GitHub Actions to obtain a fresh benchmark artifact. See [measured results and failure analysis](evals/results/observations.md) and the [citation review worksheet](evals/results/citation-review.csv).
