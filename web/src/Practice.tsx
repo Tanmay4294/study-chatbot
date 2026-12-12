@@ -44,6 +44,7 @@ type Attempt = {
   id: string;
   title: string;
   started_at: string;
+  deadline_at: string;
   submitted_at: string | null;
   score: number | null;
   total: number;
