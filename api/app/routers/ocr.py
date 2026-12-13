@@ -50,7 +50,14 @@ def pages(id: UUID, user=Depends(current_user), db=Depends(get_db)):
             .mappings()
             .all()
         )
-        result.append(dict(p) | {"words": words})
+        result.append(
+            dict(p)
+            | {
+                "words": [
+                    dict(word) | {"uncertain": word.confidence < 0.6} for word in words
+                ]
+            }
+        )
     return {"version_id": version.id, "pages": result}
 
 

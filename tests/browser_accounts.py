@@ -103,6 +103,80 @@ with sync_playwright() as playwright:
     page.get_by_label('Note on selected document').fill('Review this passage')
     page.get_by_role('button', name='Save note').click()
     expect(page.locator('article').filter(has_text='Review this passage')).to_be_visible()
+    page.get_by_role('link', name='Library', exact=True).click()
+    import base64
+    encoded=page.evaluate('''() => {const c=document.createElement('canvas');c.width=600;c.height=150;
+      const x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,c.width,c.height);
+      x.fillStyle='black';x.font='italic 75px Arial';x.fillText('watre',30,100);return c.toDataURL('image/png').split(',')[1]}''')
+    page.locator('input[type="file"]').set_input_files({'name':'Scan.png','mimeType':'image/png','buffer':base64.b64decode(encoded)})
+    scan=page.get_by_role('row').filter(has_text='Scan')
+    expect(scan).to_contain_text('needs_review',timeout=90000)
+    scan.get_by_role('button',name='Review OCR').click()
+    review=page.locator('section').filter(has=page.get_by_role('heading',name='Review recognized text'))
+    expect(review.get_by_role('heading',name='Page 1')).to_be_visible()
+    words=review.locator('input')
+    if words.count():
+        words.first.fill('water')
+    else:
+        review.locator('textarea').fill('water')
+        review.get_by_role('button',name='Save transcription').click()
+    review.get_by_role('button',name='Confirm and index').click()
+    expect(scan).to_contain_text('ready',timeout=90000)
+    page.get_by_role('link',name='Chat',exact=True).click()
+    page.get_by_label('Scan',exact=True).check()
+    page.get_by_role('button',name='Semantic search').click()
+    page.get_by_label('Retrieval mode').select_option('keyword')
+    page.get_by_label('Search passages').fill('water')
+    page.get_by_role('button',name='Search',exact=True).click()
+    expect(page.get_by_role('status')).to_contain_text('1 passages')
+    setup=page.evaluate('''async () => {
+      const token=document.cookie.split('; ').find(x=>x.startsWith('csrf=')).slice(5);
+      const headers={'Content-Type':'application/json','X-CSRF-Token':token};
+      const request=async(path,method,body)=>{const r=await fetch('/api'+path,{method,headers,body:JSON.stringify(body)});if(!r.ok)throw Error(await r.text());return r.status===204?null:r.json()};
+      const docs=await (await fetch('/api/documents?status=ready')).json();
+      const ids=docs.filter(d=>['Lecture','Second'].includes(d.title)).map(d=>d.id);
+      const collection=await request('/collections','POST',{name:'Browser graph'});
+      await request('/collections/'+collection.id+'/documents','PUT',{document_ids:ids});
+      const pack=await request('/packs','POST',{collection_id:collection.id,settings:{}});
+      return {collection:collection.id,pack:pack.id};
+    }''')
+    import time
+    for _ in range(90):
+        status=page.request.get('/api/packs/'+setup['pack']).json()['status']
+        if status=='ready':break
+        assert status!='failed'
+        time.sleep(1)
+    assert status=='ready'
+    page.get_by_role('link',name='Research',exact=True).click()
+    visual=page.locator('section.visual')
+    visual.get_by_label('Graph collection').select_option(setup['collection'])
+    visual.get_by_label('Lecture',exact=True).check()
+    visual.get_by_label('Second',exact=True).check()
+    visual.get_by_label('Include in revision pack').select_option(setup['pack'])
+    visual.get_by_role('button',name='Generate diagram').click()
+    expect(visual.get_by_role('status')).to_contain_text('Diagram generated',timeout=90000)
+    expect(visual.locator('.react-flow__node').first).to_be_visible()
+    edge_count=visual.locator('.react-flow__edge').count()
+    visual.locator('.react-flow__node').first.dblclick()
+    assert visual.locator('.react-flow__edge').count()<edge_count
+    visual.locator('.react-flow__node').first.dblclick()
+    assert visual.locator('.react-flow__edge').count()==edge_count
+    edge=visual.locator('.react-flow__edge').first
+    edge.click(force=True)
+    expect(page.locator('#source-preview blockquote')).to_be_visible()
+    with page.expect_download() as downloaded:
+        page.evaluate('(id)=>{const a=document.createElement("a");a.href="/api/packs/"+id+"/download/html";a.click()}',setup['pack'])
+    graph_path=Path(tempfile.gettempdir())/'study-graph-offline.html'
+    downloaded.value.save_as(graph_path)
+    graph_context=browser.new_context(offline=True)
+    graph_page=graph_context.new_page();graph_requests=[]
+    graph_page.on('request',lambda request:graph_requests.append(request.url))
+    graph_page.goto(graph_path.as_uri())
+    graph_image=graph_page.locator('img[src^="data:image/svg+xml;base64,"]')
+    expect(graph_image).to_be_visible()
+    assert graph_image.evaluate('(img)=>img.complete && img.naturalWidth>0')
+    assert not [url for url in graph_requests if url.startswith(('http:','https:'))]
+    graph_context.close()
     browser.close()
 
 

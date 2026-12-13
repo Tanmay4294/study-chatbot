@@ -225,6 +225,7 @@ export default function Visual() {
       <label>
         Collection
         <select
+          aria-label="Graph collection"
           value={collection}
           onChange={(e) => setCollection(e.target.value)}
         >
@@ -288,7 +289,11 @@ export default function Visual() {
           </label>
           <label>
             Include in revision pack
-            <select value={pack} onChange={(e) => setPack(e.target.value)}>
+            <select
+              aria-label="Include in revision pack"
+              value={pack}
+              onChange={(e) => setPack(e.target.value)}
+            >
               <option value="">No pack</option>
               {packs.map((p) => (
                 <option key={p.id} value={p.id}>

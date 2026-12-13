@@ -3,12 +3,12 @@ from unittest.mock import patch
 from uuid import UUID, uuid4
 
 import pymupdf
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 from sqlalchemy import text
 
 from app.db import Session
 from app.ocr import render_page
-from app.providers.ocr import FakeOCR
+from app.providers.ocr import FakeOCR, TesseractOCR
 from app.visual import (
     Edge,
     Graph,
@@ -21,6 +21,16 @@ from app.visual import (
 from test_library import account, upload, ready
 from worker.ingest import run
 from worker.packs import build
+
+
+def test_real_tesseract():
+    image = Image.new("RGB", (500, 120), "white")
+    ImageDraw.Draw(image).text(
+        (20, 20), "Study notes", font=ImageFont.load_default(size=50), fill="black"
+    )
+    assert (
+        "study" in " ".join(w["text"] for w in TesseractOCR().words(image)).casefold()
+    )
 
 
 def test_ocr_coordinates(tmp_path):
@@ -54,7 +64,9 @@ def test_corrected_ocr_becomes_searchable():
     assert client.get("/documents/" + doc).json()["status"] == "needs_review"
     review = client.get("/documents/" + doc + "/ocr").json()
     word = review["pages"][0]["words"][0]
-    assert word["confidence"] < 0.6 and word["original"] == "watre"
+    assert (
+        word["uncertain"] and word["confidence"] < 0.6 and word["original"] == "watre"
+    )
     assert other.get("/documents/" + doc + "/ocr").status_code == 404
     assert (
         client.post(
