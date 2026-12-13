@@ -115,6 +115,16 @@ def test_graph_validation_and_rendering():
     assert "Alpha" in to_svg(graph) and "Beta" in to_svg(graph)
     assert "Alpha → Beta (uses)" in text_outline(graph)
     assert normalize("Databases!") == "database"
+    unsafe = Graph(
+        kind="flowchart",
+        nodes=[
+            Node(id="a", label="<script>alert(1)</script>"),
+            Node(id="b", label="Beta"),
+        ],
+        edges=[Edge(source="a", target="b", chunk_id=good)],
+    )
+    svg = to_svg(unsafe)
+    assert "<script>alert(1)</script>" not in svg and "&lt;script&gt;" in svg
 
 
 def test_collection_graph_covers_all_chunks_and_is_idempotent():

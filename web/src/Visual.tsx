@@ -437,6 +437,19 @@ export default function Visual() {
               {focused && (
                 <section>
                   <h3>{graph.nodes.find((n) => n.id === focused)?.label}</h3>
+                  <button
+                    onClick={() =>
+                      setCollapsed((old) => {
+                        const next = new Set(old);
+                        next.has(focused)
+                          ? next.delete(focused)
+                          : next.add(focused);
+                        return next;
+                      })
+                    }
+                  >
+                    {collapsed.has(focused) ? "Expand" : "Collapse"} connections
+                  </button>
                   {graph.edges
                     .filter((e) => e.source === focused || e.target === focused)
                     .map((e, i) => (
