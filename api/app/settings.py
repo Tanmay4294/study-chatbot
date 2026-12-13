@@ -20,6 +20,17 @@ class Settings(BaseSettings):
     llm_provider: str = "fake"
     llm_model: str = ""
     llm_api_key: SecretStr = SecretStr("")
+    @property
+    def uses_remote_llm(self):
+        return self.llm_provider in ("openai", "gemini")
+
+    @property
+    def chat_endpoint(self):
+        return {
+            "gemini": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+            "openai": "https://api.openai.com/v1/chat/completions",
+        }[self.llm_provider]
+
     stt_provider: str = "pocketsphinx"
     tts_provider: str = "espeak"
     daily_tts_chars: int = Field(default=50000, ge=0)

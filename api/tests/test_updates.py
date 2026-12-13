@@ -164,7 +164,7 @@ def test_llm_quota_before_provider(monkeypatch):
             pytest.raises(HTTPException) as error,
         ):
             llm_post(
-                "unused", json={"messages": [{"role": "user", "content": "hello"}]}
+                json={"messages": [{"role": "user", "content": "hello"}]}
             )
         assert error.value.status_code == 429 and not remote.called
     finally:

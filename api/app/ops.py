@@ -42,7 +42,7 @@ def reserve(db, owner, kind, amount, day=None):
         raise HTTPException(429, "Daily " + kind + " limit reached")
 
 
-def llm_post(url, *, json, **kwargs):
+def llm_post(*, json, timeout=60):
     owner = actor.get()
     if owner is None:
         raise RuntimeError("Missing generation owner")
@@ -55,7 +55,10 @@ def llm_post(url, *, json, **kwargs):
     with Session() as db:
         reserve(db, owner, "llm_tokens", estimate, day)
         db.commit()
-    response = httpx.post(url, json=json | {"max_tokens": output}, **kwargs)
+    response = httpx.post(
+        settings.chat_endpoint, json=json | {"max_tokens": output}, timeout=timeout,
+        headers={"Authorization": "Bearer " + settings.llm_api_key.get_secret_value()},
+    )
     used = (
         response.json().get("usage", {}).get("total_tokens")
         if response.is_success

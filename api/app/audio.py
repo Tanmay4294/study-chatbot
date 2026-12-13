@@ -37,7 +37,7 @@ def phrases(body):
 
 
 def podcast(title, rows):
-    if settings.llm_provider == "openai":
+    if settings.uses_remote_llm:
         evidence = {str(row.id): row.text[:1800] for row in rows}
         script = structured(
             "Write a spoken research discussion as JSON with a turns array. Alternate host questions "

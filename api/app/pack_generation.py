@@ -58,7 +58,7 @@ def generate_unit(chapter, units):
                 }
             ],
         )
-    if settings.llm_provider != "openai":
+    if not settings.uses_remote_llm:
         raise ValueError("Unsupported generation provider")
     system = (
         "Generate a JSON revision record with keys summary, definitions, formulas, examples, "
@@ -73,11 +73,7 @@ def generate_unit(chapter, units):
             payload if not error else payload | {"validation_error": error}
         )
         response = llm_post(
-            "https://api.openai.com/v1/chat/completions",
             timeout=120,
-            headers={
-                "Authorization": "Bearer " + settings.llm_api_key.get_secret_value()
-            },
             json={
                 "model": settings.llm_model,
                 "response_format": {"type": "json_object"},

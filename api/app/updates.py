@@ -19,7 +19,7 @@ def model_version():
     return (
         settings.llm_provider
         + "/"
-        + (settings.llm_model if settings.llm_provider == "openai" else "extractive-v1")
+        + (settings.llm_model if settings.uses_remote_llm else "extractive-v1")
     )
 
 

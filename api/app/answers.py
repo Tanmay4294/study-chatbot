@@ -42,13 +42,9 @@ class ChatProvider:
                 re.split(r"(?<=[.!?])\s+", p["text"].strip())[0] + f" [E{i}]"
                 for i, p in enumerate(passages[:2], 1)
             )
-        if settings.llm_provider != "openai":
+        if not settings.uses_remote_llm:
             raise ValueError("Unsupported chat provider")
         resp = llm_post(
-            "https://api.openai.com/v1/chat/completions",
-            headers={
-                "Authorization": "Bearer " + settings.llm_api_key.get_secret_value()
-            },
             json={
                 "model": settings.llm_model,
                 "messages": [

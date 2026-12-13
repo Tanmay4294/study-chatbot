@@ -76,3 +76,7 @@ Research stores whole-document comparisons with their source version IDs. Open *
 ## Production and recovery
 
 The [deployment runbook](ops/deployment.md) covers configuration, HTTPS, quotas, monitoring, backups and scratch restores. The production rehearsal runs in an isolated GitHub Actions runner. Portfolio recordings are attached to the Workspace and library run, and the retrieval evaluation publishes the measured JSON and held-out results recording.
+
+## Gemini
+
+Set `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-flash-latest` and `LLM_API_KEY` in the private backend environment file. Recreate the API and worker after changing providers. Gemini receives the prompts and selected document excerpts used for chat and study generation. The browser uses the workspace API. Public example files contain configuration names only.
