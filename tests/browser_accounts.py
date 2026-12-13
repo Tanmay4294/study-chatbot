@@ -142,7 +142,7 @@ with sync_playwright() as playwright:
     }''')
     import time
     for _ in range(90):
-        status=page.request.get('/api/packs/'+setup['pack']).json()['status']
+        status=page.request.get('http://localhost:5173/api/packs/'+setup['pack']).json()['status']
         if status=='ready':break
         assert status!='failed'
         time.sleep(1)
