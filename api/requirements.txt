@@ -21,4 +21,4 @@ dateparser
 pytesseract
 Pillow
 graphviz
-pocketsphinx>=5,<6
+pocketsphinx==5.0.4
