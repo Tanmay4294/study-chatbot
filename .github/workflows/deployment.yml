@@ -25,6 +25,22 @@ jobs:
           test "$(curl --cacert /tmp/workspace-root.crt -s -o /dev/null -w '%{http_code}' https://localhost/api/metrics)" = 404
           "${dc[@]}" exec -T api alembic current | grep '0010 (head)'
           "${dc[@]}" exec -T prometheus promtool check rules /etc/prometheus/alerts.yml
+      - name: Recover an in-flight update after a worker container restart
+        timeout-minutes: 7
+        run: |
+          dc=(docker compose --env-file .env.prod -f docker-compose.prod.yml)
+          "${dc[@]}" exec -T api python - < ops/rehearse_worker.py &
+          probe=$!
+          for i in {1..120}; do
+            "${dc[@]}" exec -T api test -e /tmp/rehearsal-blocked && break
+            kill -0 "$probe" || { wait "$probe"; exit 1; }
+            sleep 1
+          done
+          "${dc[@]}" exec -T api test -e /tmp/rehearsal-blocked
+          "${dc[@]}" kill -s SIGKILL worker
+          "${dc[@]}" start worker
+          "${dc[@]}" exec -T api touch /tmp/rehearsal-restarted
+          wait "$probe"
       - name: Back up a real upload and restore the database and files
         env:
           BACKUP_REMOTE: /tmp/disposable-backup-store

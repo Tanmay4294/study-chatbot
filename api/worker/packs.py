@@ -427,9 +427,9 @@ def build_pack(owner, pack_id):
 def reconcile_packs():
     with Session() as db:
         rows = db.execute(
-            text(
-                "select owner_id,id from packs where (status='queued' and updated_at<now()-interval '2 minutes') or (status='running' and updated_at<now()-interval '15 minutes')"
-            )
-        )
-        for owner, pack_id in rows:
-            build_pack.delay(str(owner), str(pack_id))
+            text("""select owner_id,id from packs where
+            (status='queued' and updated_at < now()-interval '1 minute' or status='running')
+            and pg_try_advisory_xact_lock(hashtextextended(id::text,1))""")
+        ).all()
+    for owner, pack_id in rows:
+        build_pack.delay(str(owner), str(pack_id))

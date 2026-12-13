@@ -233,3 +233,8 @@ def test_version_upload_diff_and_comparison():
                 ).status_code
                 == 502
             )
+
+    assert other.get("/research/comparisons").json() == []
+    assert client.get("/research/comparisons").json()[0]["out_of_date"] is False
+    assert client.delete("/documents/" + second).status_code == 204
+    assert client.get("/research/comparisons").json()[0]["out_of_date"] is True

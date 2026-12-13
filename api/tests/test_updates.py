@@ -149,3 +149,23 @@ packs.build(sys.argv[1],sys.argv[2])
             )
             == child
         )
+
+
+def test_llm_quota_before_provider(monkeypatch):
+    from app.ops import actor, llm_post
+    from fastapi import HTTPException
+
+    _, owner = account()
+    ctx = actor.set(owner)
+    try:
+        monkeypatch.setattr(settings, "daily_llm_token_budget", 10)
+        with (
+            patch("app.ops.httpx.post") as remote,
+            pytest.raises(HTTPException) as error,
+        ):
+            llm_post(
+                "unused", json={"messages": [{"role": "user", "content": "hello"}]}
+            )
+        assert error.value.status_code == 429 and not remote.called
+    finally:
+        actor.reset(ctx)
