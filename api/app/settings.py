@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr = SecretStr("")
     stt_provider: str = "fake"
     tts_provider: str = "fake"
+    ocr_provider: str = "tesseract"
     daily_llm_token_budget: int = 200000
 
 settings = Settings()

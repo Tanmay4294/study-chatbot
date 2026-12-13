@@ -156,6 +156,12 @@ def passage(id: UUID, user=Depends(current_user), db=Depends(get_db)):
         with pymupdf.open(row["storage_path"]) as pdf:
             rect = pdf[row["locator"]["page"] - 1].rect
             row["page_width"], row["page_height"] = rect.width, rect.height
+    elif row["mime"].startswith("image/"):
+        from PIL import Image, ImageOps
+
+        with Image.open(row["storage_path"]) as image:
+            image = ImageOps.exif_transpose(image)
+            row["page_width"], row["page_height"] = image.size
     row.pop("storage_path")
     return row
 
@@ -163,6 +169,14 @@ def passage(id: UUID, user=Depends(current_user), db=Depends(get_db)):
 @router.get("/chunks/{id}/highlight")
 def highlight(id: UUID, user=Depends(current_user), db=Depends(get_db)):
     row = source(db, user, id)
+    if row["mime"].startswith("image/"):
+        from app.ocr import highlighted_image
+
+        return Response(
+            highlighted_image(row["storage_path"], row["locator"].get("bboxes", [])),
+            media_type="image/png",
+            headers={"Cache-Control": "private,no-store"},
+        )
     if row["mime"] != "application/pdf":
         raise HTTPException(404, "PDF unavailable")
     with pymupdf.open(row["storage_path"]) as pdf:

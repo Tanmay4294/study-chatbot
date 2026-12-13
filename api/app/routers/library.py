@@ -2,6 +2,7 @@ import hashlib
 import io
 import os
 import zipfile
+from PIL import Image, UnidentifiedImageError
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Literal
@@ -22,6 +23,9 @@ types = {
     ".pdf": "application/pdf",
     ".txt": "text/plain",
     ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
 }
 links = {
     "tags": ("document_tags", "tag_id"),
@@ -69,6 +73,17 @@ def validate(data, ext):
         try:
             return "\0" not in data.decode("utf-8-sig")
         except UnicodeError:
+            return False
+    if ext in (".png", ".jpg", ".jpeg"):
+        try:
+            with Image.open(io.BytesIO(data)) as image:
+                if image.width * image.height > 40000000 or image.format != (
+                    "PNG" if ext == ".png" else "JPEG"
+                ):
+                    return False
+                image.verify()
+                return True
+        except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
             return False
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
@@ -138,7 +153,8 @@ def listing(
     folder_id: UUID | None = None,
     tag: UUID | None = None,
     collection_id: UUID | None = None,
-    status: Literal["queued", "processing", "ready", "failed"] | None = None,
+    status: Literal["queued", "processing", "ready", "failed", "needs_review"]
+    | None = None,
     user=Depends(current_user),
     db=Depends(get_db),
 ):
@@ -242,6 +258,12 @@ def remove(id: UUID, user=Depends(current_user), db=Depends(get_db)):
     )
     execute(
         db, "delete from chunks where document_id=:d and owner_id=:o", d=id, o=user.id
+    )
+    execute(
+        db,
+        "delete from ocr_pages where owner_id=:o and version_id in (select id from document_versions where document_id=:d and owner_id=:o)",
+        o=user.id,
+        d=id,
     )
     paths = (
         execute(

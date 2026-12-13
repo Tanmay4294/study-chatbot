@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { api } from "./api";
+import Visual from "./Visual";
 
 type Doc = { id: string; title: string };
 type Group = { id: string; name: string };
@@ -831,6 +832,7 @@ export default function Research() {
           ))}
         </>
       )}
+      <Visual />
       <h2>Research notes</h2>
       {document && (
         <>

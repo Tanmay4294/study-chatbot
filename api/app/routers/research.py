@@ -629,6 +629,14 @@ def historical_highlight(id: UUID, user=Depends(current_user), db=Depends(get_db
         .mappings()
         .first()
     )
+    if row and row.mime.startswith("image/"):
+        from app.ocr import highlighted_image
+
+        return Response(
+            highlighted_image(row.storage_path, row.locator.get("bboxes", [])),
+            media_type="image/png",
+            headers={"Cache-Control": "private,no-store"},
+        )
     if not row or row.mime != "application/pdf" or not row.locator.get("page"):
         raise HTTPException(404, "PDF unavailable")
     with pymupdf.open(row.storage_path) as pdf:

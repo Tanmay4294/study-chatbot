@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, DragEvent } from "react";
 import { createPortal } from "react-dom";
+import OcrReview from "./OcrReview";
 
 const kinds = ["folders", "tags", "collections"] as const;
 type Kind = (typeof kinds)[number];
@@ -120,6 +121,7 @@ export default function Library() {
     [name, setName] = useState(""),
     [edit, setEdit] = useState(""),
     [parent, setParent] = useState("");
+  const [review, setReview] = useState("");
   const doc = docs.find((d) => d.id === selected);
   const reload = useCallback(() => refresh((n) => n + 1), []);
   useEffect(() => {
@@ -191,11 +193,11 @@ export default function Library() {
         onDragOver={(e) => e.preventDefault()}
         onDrop={drop}
       >
-        Drop PDF, DOCX or TXT files here
+        Drop PDF, DOCX, TXT, PNG or JPEG files here
         <input
           type="file"
           multiple
-          accept=".pdf,.docx,.txt"
+          accept=".pdf,.docx,.txt,.png,.jpg,.jpeg"
           onChange={(e) => {
             void upload(e.target.files);
             e.target.value = "";
@@ -206,6 +208,16 @@ export default function Library() {
         <p key={i}>{n} · Uploading</p>
       ))}
       {notice && <p role="alert">{notice}</p>}
+      {review && (
+        <OcrReview
+          key={review}
+          documentId={review}
+          onDone={() => {
+            setReview("");
+            reload();
+          }}
+        />
+      )}
       <div className="filters">
         <label>
           Search titles
@@ -237,7 +249,14 @@ export default function Library() {
           );
         })}
         {Object.entries({
-          status: ["", "queued", "processing", "ready", "failed"],
+          status: [
+            "",
+            "queued",
+            "processing",
+            "needs_review",
+            "ready",
+            "failed",
+          ],
           sort: ["date", "title"],
           order: ["asc", "desc"],
         }).map(([k, values]) => (
@@ -277,6 +296,9 @@ export default function Library() {
               </td>
               <td>
                 <span className="chip">{d.status}</span>
+                {d.status === "needs_review" && (
+                  <button onClick={() => setReview(d.id)}>Review OCR</button>
+                )}
                 {d.error && <p>{d.error}</p>}
                 {d.status === "failed" && (
                   <button

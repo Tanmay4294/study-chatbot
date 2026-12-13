@@ -364,7 +364,25 @@ def download(id: UUID, format: str, user=Depends(current_user), db=Depends(get_d
             answer = q.options[int(answer)]
         questions.append(dict(q) | {"display_answer": answer})
     if format == "html":
-        content, media = html_export(pack, sections, cards, questions), "text/html"
+        import base64
+
+        diagrams = [
+            {
+                "title": d.title,
+                "outline": d.outline,
+                "svg_base64": base64.b64encode(d.svg.encode()).decode(),
+            }
+            for d in db.execute(
+                text(
+                    "select title,outline,svg from diagrams where pack_id=:p and owner_id=:o order by created_at"
+                ),
+                {"p": id, "o": user.id},
+            ).mappings()
+        ]
+        content, media = (
+            html_export(pack, sections, cards, questions, diagrams),
+            "text/html",
+        )
     elif format == "md":
         content, media = (
             markdown_export(pack, sections, cards, questions),

@@ -483,7 +483,8 @@ export default function Chat() {
           <section>
             <h2>{source.title}</h2>
             <small>{where(source)}</small>
-            {source.mime === "application/pdf" && (
+            {(source.mime === "application/pdf" ||
+              source.mime.startsWith("image/")) && (
               <div
                 style={{ position: "relative", touchAction: "none" }}
                 onPointerDown={(e) => {

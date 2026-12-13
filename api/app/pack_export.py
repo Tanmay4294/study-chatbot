@@ -13,15 +13,20 @@ section{white-space:pre-wrap} @media print{nav,#q{display:none}details{break-ins
 {% for ex in s.excerpts %}<blockquote>{{ ex }}</blockquote>{% endfor %}</section>{% endfor %}
 <h2>Flashcards</h2>{% for c in cards %}<details data-search><summary>{{ c.question }}</summary><p>{{ c.answer }}</p></details>{% endfor %}
 {% if questions %}<h2>Practice</h2>{% for q in questions %}<section data-search><h3>{{ q.prompt }}</h3>{% if q.options %}<ol>{% for o in q.options %}<li>{{ o }}</li>{% endfor %}</ol>{% endif %}<details><summary>Show answer</summary><p>{{ q.display_answer }}</p>{% for ex in q.excerpts %}<blockquote>{{ ex.title }} — {{ ex.location }}: {{ ex.text }}</blockquote>{% endfor %}</details></section>{% endfor %}{% endif %}
+{% if diagrams %}<h2>Diagrams</h2>{% for d in diagrams %}<section data-search><h3>{{ d.title }}</h3><img style="max-width:100%" src="data:image/svg+xml;base64,{{ d.svg_base64 }}" alt="{{ d.title }}"><pre>{{ d.outline }}</pre></section>{% endfor %}{% endif %}
 <script>document.getElementById('q').addEventListener('input',function(e){const q=e.target.value.toLowerCase();document.querySelectorAll('[data-search]').forEach(function(el){el.hidden=!el.textContent.toLowerCase().includes(q)})});window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(el){el.dataset.wasOpen=el.open?'yes':'no';el.open=true})});window.addEventListener('afterprint',function(){document.querySelectorAll('details').forEach(function(el){el.open=el.dataset.wasOpen==='yes'})});</script>
 </body></html>"""
 
 env = Environment(loader=BaseLoader(), autoescape=select_autoescape(default=True))
 
 
-def html_export(pack, sections, cards, questions=()):
+def html_export(pack, sections, cards, questions=(), diagrams=()):
     return env.from_string(TEMPLATE).render(
-        pack=pack, sections=sections, cards=cards, questions=questions
+        pack=pack,
+        sections=sections,
+        cards=cards,
+        questions=questions,
+        diagrams=diagrams,
     )
 
 
