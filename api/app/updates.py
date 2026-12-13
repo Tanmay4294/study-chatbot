@@ -139,8 +139,11 @@ def review(db, pack):
     changed = set()
     for k, v in before.items():
         nxt = pairs.get(k)
-        delta = diff_versions(v, after.get(nxt, []))
-        if any(delta.values()) or nxt != k:
+        current = after.get(nxt, [])
+        if k == nxt and [u["text"] for u in v] == [u["text"] for u in current]:
+            continue
+        delta = diff_versions(v, current)
+        if any(delta.values()) or nxt != k or v != current:
             changes.append(
                 {
                     "chapter": k[1],
@@ -150,7 +153,8 @@ def review(db, pack):
                     "diff": delta,
                 }
             )
-            changed.update(digest(u["text"]) for u in v)
+            changed.update(digest(u["text"]) for u in delta["removed"])
+            changed.update(digest(item["old"]["text"]) for item in delta["changed"])
     for k in sorted(unmatched):
         changes.append(
             {
@@ -162,7 +166,7 @@ def review(db, pack):
         )
     sections = (
         db.execute(
-            text("""select s.id,s.kind,s.title,array(select chunk_fingerprint from section_deps where section_id=s.id) as deps
+            text("""select s.id,s.kind,s.title,s.chunk_ids,array(select chunk_fingerprint from section_deps where section_id=s.id) as deps
         from revision_sections s where pack_id=:p order by kind,ordinal"""),
             {"p": pack.id},
         )
@@ -175,7 +179,23 @@ def review(db, pack):
         changed,
         {s.id: derived for s in sections if s.kind == "chapter_summary"},
     )
-    if changes:
+
+    def unit_signatures(units):
+        return [
+            (signature(t, us, pack.settings), tuple(u["id"] for u in us))
+            for t, us in groups(units)
+        ]
+
+    old_groups, new_groups = unit_signatures(old), unit_signatures(new)
+    new_keys = {key for key, _ in new_groups}
+    unchanged = {ids for key, ids in old_groups if key in new_keys}
+    for s in sections:
+        if s.kind not in DERIVED and s.kind != "saved_answer":
+            if tuple(map(str, s.chunk_ids)) in unchanged:
+                stale.discard(s.id)
+            else:
+                stale.add(s.id)
+    if [key for key, _ in old_groups] != [key for key, _ in new_groups]:
         stale.update(derived)
     if pack.model_version != model_version():
         stale.update(s.id for s in sections)

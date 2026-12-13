@@ -10,8 +10,17 @@ remote=${BACKUP_REMOTE:-$(sed -n 's/^BACKUP_REMOTE=//p' "$envfile" | tail -1)}
 stamp=$(date -u +%F)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+# Hold a session lock while taking both snapshots. Library transactions that
+# publish or unlink source blobs share the other side of this lock.
+coproc GUARD { "${dc[@]}" exec -T db sh -ec 'psql -X -qAt -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'; }
+guard_pid=$GUARD_PID
+printf '%s\n' "select pg_advisory_lock(9081701);" "select 'locked';" >&"${GUARD[1]}"
+while IFS= read -r line <&"${GUARD[0]}"; do [[ $line == locked ]] && break; done
+[[ ${line:-} == locked ]]
 "${dc[@]}" exec -T db sh -ec 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > "$tmp/database.dump"
 "${dc[@]}" exec -T api tar -czf - -C /data/files . > "$tmp/files.tar.gz"
+printf '%s\n' '\q' >&"${GUARD[1]}"
+wait "$guard_pid"
 (cd "$tmp" && sha256sum database.dump files.tar.gz > SHA256SUMS)
 publish() {
     local prefix=$1 keep=$2

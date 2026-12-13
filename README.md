@@ -66,3 +66,13 @@ In **Audio**, select a paper for a host-and-analyst podcast or a ready revision 
 For an existing installation, set `STT_PROVIDER=pocketsphinx` and `TTS_PROVIDER=espeak` in `.env` and run `docker compose up --build -d`. These English speech providers run locally. The fake providers return a fixed transcript and silent audio for testing. The default podcast script pairs questions with paper excerpts. The configured OpenAI chat provider can generate a dialogue from those excerpts.
 
 `DAILY_TTS_CHARS` defaults to 50,000 per account per UTC day. Cached segments cost no additional characters. `AUDIO_MAX_SEGMENTS` defaults to 60 and `AUDIO_MAX_SECONDS` to 600 per recording. Microphone input is limited to two minutes and 12 MB.
+
+## Updating revision packs
+
+In **Revision**, choose **Review source updates** on the currently published pack. Open a chapter to inspect added passages, deletions and replacements, then choose **Approve update**. The worker checkpoints each chapter, reuses source-independent sections by reference, and switches the published revision only after a successful build. Historical packs and downloads stay available. A saved answer whose evidence was removed remains in the historical pack. Packs created before migration 0010 undergo one full regeneration because their generation model was not recorded.
+
+Research stores whole-document comparisons with their source version IDs. Open **Saved comparison** to inspect the results. **Out of date** means a source has been replaced or deleted.
+
+## Production and recovery
+
+The [deployment runbook](ops/deployment.md) covers configuration, HTTPS, quotas, monitoring, backups and scratch restores. The production rehearsal runs in an isolated GitHub Actions runner. Portfolio recordings are attached to the Workspace and library run, and the retrieval evaluation publishes the measured JSON and held-out results recording.

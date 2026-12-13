@@ -134,6 +134,8 @@ def compare(body: Docs, user=Depends(current_user), db=Depends(get_db)):
                     if not set(cell.chunk_ids) <= allowed:
                         raise ValueError("Invalid citation")
             return save(comparison.model_dump(mode="json")["rows"])
+        except HTTPException:
+            raise
         except Exception as exc:
             raise HTTPException(502, "Comparison generation failed validation") from exc
     rows = []
@@ -567,6 +569,8 @@ def extract_paper(id: UUID, user=Depends(current_user), db=Depends(get_db)):
                     PaperBatch,
                 )
                 candidates = batch.questions
+            except HTTPException:
+                raise
             except Exception as exc:
                 raise HTTPException(502, "Paper extraction failed validation") from exc
         else:
@@ -850,6 +854,8 @@ def exam_practice(id: UUID, user=Depends(current_user), db=Depends(get_db)):
             ).casefold()
         ):
             raise ValueError("Unsupported fill answer")
+    except HTTPException:
+        raise
     except Exception as exc:
         raise HTTPException(502, "Practice question failed validation") from exc
     source = {r["id"]: r for r in evidence}
@@ -1068,6 +1074,8 @@ def extract_actions(id: UUID, user=Depends(current_user), db=Depends(get_db)):
                 ActionBatch,
             )
             items = [x.model_dump(mode="json") for x in batch.items]
+        except HTTPException:
+            raise
         except Exception as exc:
             raise HTTPException(502, "Action extraction failed validation") from exc
     else:

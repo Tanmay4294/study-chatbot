@@ -42,6 +42,9 @@ def upgrade():
             runs=worker_metrics.runs+1,seconds=worker_metrics.seconds+excluded.seconds;
         end if;
         return new; end $$""")
+    op.execute(
+        "insert into worker_metrics(kind) values('packs'),('document_versions'),('audio_jobs')"
+    )
     for table in ("packs", "document_versions", "audio_jobs"):
         op.execute(
             f"create trigger measure_jobs after update of status on {table} for each row execute function collect_job_metrics()"

@@ -159,6 +159,8 @@ def create_diagram(
             )
             if graph.kind != body.kind:
                 raise ValueError("Wrong diagram kind")
+        except HTTPException:
+            raise
         except Exception as exc:
             raise HTTPException(502, "Diagram generation failed validation") from exc
     else:
@@ -260,6 +262,8 @@ def create_diagram(
         import re
 
         svg = re.sub(r"<\?xml[^>]*\?>|<!DOCTYPE[^>]*>", "", svg, flags=re.S).strip()
+    except HTTPException:
+        raise
     except Exception as exc:
         raise HTTPException(500, "Diagram rendering failed") from exc
     outline = text_outline(graph)
@@ -440,6 +444,8 @@ def extract_collection(
                     },
                     ExtractedConcepts,
                 )
+            except HTTPException:
+                raise
             except Exception as exc:
                 raise HTTPException(502, "Graph extraction failed validation") from exc
             valid = supported_edges(

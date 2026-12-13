@@ -296,6 +296,8 @@ def ask(body: Ask, user=Depends(current_user), db=Depends(get_db)):
                 for start in range(0, len(token), 16):
                     yield event("token", {"t": token[start : start + 16]})
             yield event("final", result)
+        except HTTPException as exc:
+            yield event("error",{"message":str(exc.detail)})
         except Exception:
             import logging
 

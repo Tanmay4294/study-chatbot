@@ -27,7 +27,7 @@ x-app: &app
     redis: {condition: service_healthy}
 services:
   db:
-    image: pgvector/pgvector:0.8.1-pg16
+    image: pgvector/pgvector:0.8.1-pg16@sha256:33198da2828a14c30348d2ccb4750833d5ed9a44c88d840a0e523d7417120337
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-app}
@@ -40,7 +40,7 @@ services:
       retries: 30
       timeout: 3s
   redis:
-    image: redis:7.4.2-alpine
+    image: redis:7.4.2-alpine@sha256:02419de7eddf55aa5bcf49efb74e88fa8d931b4d77c07eff8a6b2144472b6952
     restart: unless-stopped
     healthcheck:
       test: ["CMD","redis-cli","ping"]
@@ -71,7 +71,7 @@ services:
     build: {context: ./web, dockerfile: Dockerfile.prod}
     restart: unless-stopped
   caddy:
-    image: caddy:2.10.2-alpine
+    image: caddy:2.10.2-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
     restart: unless-stopped
     ports: ["80:80","443:443"]
     environment:
@@ -80,7 +80,7 @@ services:
     volumes: [./Caddyfile:/etc/caddy/Caddyfile:ro,caddy_data:/data,caddy_config:/config]
     depends_on: {api: {condition: service_healthy}, web: {condition: service_started}}
   prometheus:
-    image: prom/prometheus:v3.4.1
+    image: prom/prometheus:v3.4.1@sha256:9abc6cf6aea7710d163dbb28d8eeb7dc5baef01e38fa4cd146a406dd9f07f70d
     restart: unless-stopped
     volumes: [./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro,./ops/alerts.yml:/etc/prometheus/alerts.yml:ro,metrics:/prometheus]
 volumes: {pgdata: {},files: {},models: {},beat: {},caddy_data: {},caddy_config: {},metrics: {}}

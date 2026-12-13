@@ -113,6 +113,8 @@ def generate(body: Generate, user=Depends(current_user), db=Depends(get_db)):
             raise HTTPException(422, "No indexed passages available")
         try:
             turns = podcast(title, rows)
+        except HTTPException:
+            raise
         except Exception as exc:
             raise HTTPException(
                 502, "Podcast script could not be generated with valid citations"

@@ -223,7 +223,20 @@ def get_pack(id: UUID, user=Depends(current_user), db=Depends(get_db)):
 
 @router.post("/{id}/retry", status_code=202)
 def retry(id: UUID, user=Depends(current_user), db=Depends(get_db)):
-    owned(db, user.id, id)
+    pack = owned(db, user.id, id)
+    if pack.parent_id:
+        current = db.scalar(
+            text(
+                "select current_revision_id from packs where id=:root and owner_id=:o for update"
+            ),
+            {"root": pack.root_id, "o": user.id},
+        )
+        active = db.scalar(
+            text("select id from packs where parent_id=:p and status<>'failed'"),
+            {"p": pack.parent_id},
+        )
+        if current != pack.parent_id or active:
+            raise HTTPException(409, "A later update superseded this revision")
     changed = db.execute(
         text(
             "update packs set status='queued',updated_at=now(),error=null where id=:p and owner_id=:o and status='failed'"
@@ -302,9 +315,9 @@ def save_answer(
         ),
         {"p": id},
     )
-    db.execute(
+    sid = db.scalar(
         text("""insert into pack_sections(pack_id,kind,ordinal,title,body,chunk_ids,source_fingerprint,prompt_version,excerpts)
-        values(:p,'saved_answer',:n,'Saved chat answer',:body,:ids,:fingerprint,'phase4-v1',cast(:excerpts as jsonb))"""),
+        values(:p,'saved_answer',:n,'Saved chat answer',:body,:ids,:fingerprint,'saved-answer-v1',cast(:excerpts as jsonb)) returning id"""),
         {
             "p": id,
             "n": ordinal,
@@ -312,6 +325,24 @@ def save_answer(
             "ids": ids,
             "fingerprint": hashlib.sha256(json.dumps(excerpts).encode()).hexdigest(),
             "excerpts": json.dumps(excerpts),
+        },
+    )
+    db.execute(
+        text(
+            "update pack_sections set model_version=:m,generation_settings=cast(:opts as jsonb) where id=:s"
+        ),
+        {"s": sid, "m": "saved-chat-answer", "opts": json.dumps(pack.settings)},
+    )
+    db.execute(
+        text(
+            "insert into section_deps select :s,unnest(cast(:hashes as text[])) on conflict do nothing"
+        ),
+        {
+            "s": sid,
+            "hashes": [
+                hashlib.sha256(snapshot[str(i)]["text"].encode()).hexdigest()
+                for i in ids
+            ],
         },
     )
     db.commit()

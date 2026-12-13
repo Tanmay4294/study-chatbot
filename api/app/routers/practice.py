@@ -74,6 +74,8 @@ def create_quiz(body: QuizRequest, user=Depends(current_user), db=Depends(get_db
     snapshot = pack.source_snapshot
     try:
         questions = generate(snapshot, body.count, body.difficulty)
+    except HTTPException:
+        raise
     except Exception as exc:
         raise HTTPException(
             502, "Question generation failed. Check the provider configuration."

@@ -5,7 +5,7 @@ from app.db import engine, Session
 from app.pack_generation import fingerprint, generate_unit, groups, validated_section
 from app.pack_schemas import Flashcard
 from app.pack_generation import Generated
-from app.updates import digest, signature, model_version, DERIVED
+from app.updates import digest, signature, model_version
 from app.ops import actor
 from worker.app import app
 
@@ -60,7 +60,18 @@ def build(owner, pack_id):
                         if pack.parent_id
                         else []
                     )
-                    reused_units = set()
+                    parent_snapshot = (
+                        db.scalar(
+                            text("select source_snapshot from packs where id=:id"),
+                            {"id": pack.parent_id},
+                        )
+                        or []
+                    )
+                    prior_units = {
+                        signature(t, us, pack.settings): [UUID(u["id"]) for u in us]
+                        for t, us in groups(parent_snapshot)
+                    }
+                    reused_units = {}
 
                     def save(kind, title, body, units):
                         record = validated_section(title, body, units)
@@ -74,36 +85,34 @@ def build(owner, pack_id):
                             + u["text"]
                             for u in units
                         ]
-                        if (
-                            kind in DERIVED and not pack.parent_id
-                        ) or kind not in DERIVED:
-                            if tuple(u["id"] for u in units) in reused_units:
-                                prior = next(
-                                    (
-                                        s
-                                        for s in previous
-                                        if s.kind == kind
-                                        and s.title == title
-                                        and s.body == record.body
-                                        and s.id not in used_refs
-                                    ),
-                                    None,
-                                )
-                                if prior:
-                                    used_refs.add(prior.id)
-                                    db.execute(
-                                        text(
-                                            "insert into section_refs values(:p,:s,:n,:ids,cast(:e as jsonb))"
-                                        ),
-                                        {
-                                            "p": pack_id,
-                                            "s": prior.id,
-                                            "n": n,
-                                            "ids": record.chunk_ids,
-                                            "e": json.dumps(excerpts),
-                                        },
-                                    )
-                                    return str(prior.id)
+                        parent_ids = reused_units.get(tuple(u["id"] for u in units))
+                        prior = next(
+                            (
+                                s
+                                for s in previous
+                                if s.kind == kind
+                                and s.title == title
+                                and s.body == record.body
+                                and s.chunk_ids == parent_ids
+                                and s.id not in used_refs
+                            ),
+                            None,
+                        )
+                        if prior:
+                            used_refs.add(prior.id)
+                            db.execute(
+                                text(
+                                    "insert into section_refs values(:p,:s,:n,:ids,cast(:e as jsonb))"
+                                ),
+                                {
+                                    "p": pack_id,
+                                    "s": prior.id,
+                                    "n": n,
+                                    "ids": record.chunk_ids,
+                                    "e": json.dumps(excerpts),
+                                },
+                            )
+                            return str(prior.id)
                         section_id = db.execute(
                             text("""insert into pack_sections(pack_id,kind,ordinal,title,body,chunk_ids,source_fingerprint,prompt_version,excerpts)
                             values(:p,:kind,:n,:title,:body,:ids,:fingerprint,'phase4-v1',cast(:excerpts as jsonb)) returning id"""),
@@ -150,7 +159,10 @@ def build(owner, pack_id):
                         )
                         if cached:
                             result = Generated.model_validate(cached)
-                            reused_units.add(tuple(u["id"] for u in units))
+                            if sig in prior_units:
+                                reused_units[tuple(u["id"] for u in units)] = (
+                                    prior_units[sig]
+                                )
                         else:
                             result = generate_unit(title, units)
                         db.execute(
@@ -168,6 +180,13 @@ def build(owner, pack_id):
                         raise ValueError("No indexed source passages")
                     # Reduce chapter summaries in bounded groups, with the original citations retained.
                     all_units = [u for _, units, _, _ in generated for u in units]
+                    ordered = [
+                        tuple(u["id"] for u in units) for _, units, _, _ in generated
+                    ]
+                    if all(key in reused_units for key in ordered):
+                        reused_units[tuple(u["id"] for u in all_units)] = [
+                            i for key in ordered for i in reused_units[key]
+                        ]
                     summaries = "\n\n".join(
                         title + ": " + result.summary
                         for title, _, result, _ in generated

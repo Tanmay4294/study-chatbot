@@ -39,6 +39,7 @@ def execute(db, sql, **params):
 
 
 def locked(db, user):
+    execute(db, "select pg_advisory_xact_lock_shared(9081701)")
     execute(db, "select id from users where id=:o for update", o=user.id)
 
 
