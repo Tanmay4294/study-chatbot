@@ -385,9 +385,8 @@ export default function Visual() {
           {graph.nodes.length > 0 && (
             <>
               <p>
-                Click a node to view its sources. Double-click a node to expand
-                or collapse its outgoing connections. Click an edge to open its
-                source.
+                Select a node to view its sources and expand or collapse its
+                connections. Click an edge to open its source.
               </p>
               <div
                 style={{
@@ -401,13 +400,6 @@ export default function Visual() {
                   edges={edges}
                   fitView
                   onNodeClick={(_, n) => setFocused(n.id)}
-                  onNodeDoubleClick={(_, n) =>
-                    setCollapsed((old) => {
-                      const next = new Set(old);
-                      next.has(n.id) ? next.delete(n.id) : next.add(n.id);
-                      return next;
-                    })
-                  }
                   onEdgeClick={(_, edge) => {
                     const id = edge.data?.chunk_id;
                     if (typeof id === "string") openSource(id);

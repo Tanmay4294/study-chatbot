@@ -158,9 +158,10 @@ with sync_playwright() as playwright:
     expect(visual.locator('.react-flow__node').first).to_be_visible()
     page.wait_for_function('document.querySelectorAll(".visual .react-flow__edge").length>0')
     edge_count=visual.locator('.react-flow__edge').count()
-    visual.locator('.react-flow__node').first.dblclick()
+    visual.locator('.react-flow__node').first.click()
+    visual.get_by_role('button',name='Collapse connections').click()
     page.wait_for_function('(n)=>document.querySelectorAll(".visual .react-flow__edge").length<n',arg=edge_count)
-    visual.locator('.react-flow__node').first.dblclick()
+    visual.get_by_role('button',name='Expand connections').click()
     expect(visual.locator('.react-flow__edge')).to_have_count(edge_count)
     edge=visual.locator('.react-flow__edge').first
     edge.click(force=True)
