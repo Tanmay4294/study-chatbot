@@ -276,3 +276,4 @@ aside a {
   display: block;
   width: 100%;
 }
+.audio-lines li { padding: .55rem; } .audio-lines li[aria-current="true"] { border-left: .25rem solid currentColor; background: rgba(61,214,198,.15); } audio { display: block; max-width: 100%; }

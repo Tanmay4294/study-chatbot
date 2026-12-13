@@ -1,7 +1,8 @@
 export async function api<T>(path: string, body?: object): Promise<T> {
   const headers = new Headers();
   if (body) {
-    headers.set("Content-Type", "application/json");
+    if (!(body instanceof FormData))
+      headers.set("Content-Type", "application/json");
     headers.set(
       "X-CSRF-Token",
       document.cookie
@@ -14,7 +15,7 @@ export async function api<T>(path: string, body?: object): Promise<T> {
     method: body ? "POST" : "GET",
     credentials: "same-origin",
     headers,
-    body: JSON.stringify(body),
+    body: body instanceof FormData ? body : JSON.stringify(body),
     cache: "no-store",
   });
   if (!res.ok) {

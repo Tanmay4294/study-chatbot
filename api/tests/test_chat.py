@@ -90,7 +90,8 @@ def test_chat_flow():
         return events[-1][1]
 
     assert ask("tank")["claims"][0]["chunk_ids"] == [chunk]
-    ask("What about its capacity?")
+    transcript = c.post("/voice/transcribe", files={"audio":("question.wav",b"fake recording","audio/wav")}).json()["transcript"]
+    assert ask(transcript.replace("the lecture","its capacity"))["claims"]
     assert ask("penguin")["abstained"]
     history = c.get("/conversations/" + convo).json()["messages"]
     assert len(history) == 6 and "tank" in history[3]["debug"]["query"]

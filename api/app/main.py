@@ -86,7 +86,7 @@ def workspace(workspace_id: UUID, user=Depends(current_user), db=Depends(get_db)
     return {"id": owned_workspace(db, user, workspace_id).id}
 
 
-from app.routers import chat, library, ocr, packs, practice, research, visual
+from app.routers import chat, library, ocr, packs, practice, research, visual, voice
 
 app.include_router(chat.router)
 app.include_router(packs.router)
@@ -94,4 +94,5 @@ app.include_router(practice.router)
 app.include_router(research.router)
 app.include_router(ocr.router)
 app.include_router(visual.router)
+app.include_router(voice.router)
 app.include_router(library.router)

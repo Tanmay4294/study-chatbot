@@ -19,8 +19,11 @@ class Settings(BaseSettings):
     llm_provider: str = "fake"
     llm_model: str = ""
     llm_api_key: SecretStr = SecretStr("")
-    stt_provider: str = "fake"
-    tts_provider: str = "fake"
+    stt_provider: str = "pocketsphinx"
+    tts_provider: str = "espeak"
+    daily_tts_chars: int = Field(default=50000, ge=0)
+    audio_max_seconds: int = Field(default=600, gt=0, le=3600)
+    audio_max_segments: int = Field(default=60, ge=4, le=60)
     ocr_provider: str = "tesseract"
     daily_llm_token_budget: int = 200000
 

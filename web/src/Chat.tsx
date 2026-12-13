@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { Recorder } from "./components/Recorder";
+import { ReadAloud } from "./Audio";
 import { api } from "./api";
 
 type Passage = {
@@ -410,6 +412,7 @@ export default function Chat() {
               )}
               {m.role === "assistant" && m.id && (
                 <>
+                  <ReadAloud message={m.id} />
                   <button
                     onClick={async () => {
                       try {
@@ -463,7 +466,8 @@ export default function Chat() {
             onChange={(e) => setQ(e.target.value)}
           />
         </label>
-        <button disabled={busy || !ids.length || !q.trim()}>
+        {!search && <Recorder key={id} disabled={busy} onTranscript={setQ} />}
+        <button disabled={busy || !ids.length || !q.trim() || q.length > 2000}>
           {search ? "Search" : "Send"}
         </button>
       </form>

@@ -3,7 +3,7 @@ from uuid import uuid4
 from playwright.sync_api import expect, sync_playwright
 
 with sync_playwright() as playwright:
-    browser = playwright.chromium.launch()
+    browser = playwright.chromium.launch(args=["--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream"])
     page = browser.new_page()
     email = f"{uuid4().hex}@example.org"
     password = "browser account password"
@@ -37,12 +37,26 @@ with sync_playwright() as playwright:
     page.get_by_role("link", name="Chat", exact=True).click()
     page.get_by_label("Lecture", exact=True).check()
     page.get_by_label("Retrieval mode").select_option("keyword")
+    page.evaluate("""() => {window.originalMic=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Denied','NotAllowedError')};}""")
+    page.get_by_role("button",name="Ask by voice").click()
+    expect(page.get_by_text("Microphone unavailable. You can still type your question.")).to_be_visible()
     page.get_by_label("Ask a question").fill("lecture")
     page.get_by_role("button", name="Send", exact=True).click()
     page.get_by_role("button", name="Lecture [1]", exact=True).click()
     expect(page.locator("#source-preview blockquote")).to_contain_text("Evidence from a lecture.")
+    page.evaluate("() => {navigator.mediaDevices.getUserMedia=window.originalMic}")
+    page.get_by_role("button",name="Ask by voice").click()
+    page.wait_for_timeout(700)
+    page.get_by_role("button",name="Stop recording").click()
+    expect(page.get_by_label("Ask a question")).to_have_value("What about the lecture?")
+    expect(page.get_by_role("button",name="Lecture [1]",exact=True)).to_have_count(1)
+    page.get_by_label("Ask a question").fill("its evidence")
+    page.get_by_role("button",name="Send",exact=True).click()
+    expect(page.get_by_role("button",name="Lecture [1]",exact=True)).to_have_count(2)
+    page.get_by_role("button",name="Read aloud").last.click()
+    expect(page.locator("audio")).to_be_visible(timeout=60000)
     page.get_by_role('button', name='Bookmark passage').click()
-    expect(page.get_by_role('status')).to_contain_text('Passage bookmarked')
+    expect(page.get_by_text('Passage bookmarked',exact=True)).to_be_visible()
     page.get_by_role("button", name="Semantic search").click()
     page.get_by_label("Search passages").fill("lecture")
     page.get_by_role("button", name="Search", exact=True).click()
@@ -69,6 +83,19 @@ with sync_playwright() as playwright:
     expect(offline_page.locator('[data-search]').first).to_be_hidden()
     assert not [url for url in requests if url.startswith(('http:', 'https:'))]
     offline.close()
+    page.get_by_role("link",name="Audio",exact=True).click()
+    for kind,label in [("podcast","Paper"),("summary","Revision pack")]:
+        page.get_by_label("Audio format").select_option(kind)
+        page.get_by_label(label,exact=True).select_option(index=1)
+        page.get_by_role("button",name="Generate audio").click()
+        recording = page.locator('audio')
+        expect(page.get_by_role("link",name="Download WAV")).to_be_visible(timeout=60000)
+        expect(recording).to_be_visible()
+        page.get_by_role("button",name="Source 1",exact=True).first.click()
+        expect(page.locator("blockquote")).to_contain_text("Evidence from a lecture")
+        if kind=="podcast":
+            expect(page.get_by_text("host",exact=True).first).to_be_visible()
+            expect(page.get_by_text("analyst",exact=True).first).to_be_visible()
     page.get_by_role('link', name='Practice', exact=True).click()
     page.get_by_label('Revision pack').select_option(index=1)
     page.get_by_role('button', name='Generate questions').click()
