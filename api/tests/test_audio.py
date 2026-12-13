@@ -1,10 +1,12 @@
 import io
 import wave
+from types import SimpleNamespace
+from uuid import uuid4
 
 import pytest
 from pydantic import ValidationError
 
-from app.audio import Script, audio_key, directory
+from app.audio import podcast, Script, audio_key, directory
 from app.providers.speech import Espeak, FakeSpeech, PocketSphinx, SpeechError, wav
 from app.routers import voice
 from app.settings import settings
@@ -23,6 +25,26 @@ def test_script_and_cache_identity():
     invalid = {"speaker": "host", "text": "Which paper?", "chunk_ids": []}
     with pytest.raises(ValidationError):
         Script(turns=[invalid] * 4)
+
+
+def test_generated_podcast_evidence(monkeypatch):
+    row = SimpleNamespace(id=uuid4(), text="The lecture covers energy.")
+    monkeypatch.setattr(settings, "llm_provider", "openai")
+
+    def generated(system, payload, schema):
+        return schema(
+            turns=[
+                {"speaker": speaker, "text": row.text, "chunk_ids": [source]}
+                for speaker in ("host", "analyst", "host", "analyst")
+            ]
+        )
+
+    source = row.id
+    monkeypatch.setattr("app.audio.structured", generated)
+    assert len(podcast("Lecture", [row])) == 4
+    source = uuid4()
+    with pytest.raises(ValueError, match="evidence"):
+        podcast("Lecture", [row])
 
 
 def test_real_local_providers():

@@ -111,7 +111,12 @@ def generate(body: Generate, user=Depends(current_user), db=Depends(get_db)):
         ).all()
         if not rows:
             raise HTTPException(422, "No indexed passages available")
-        turns = podcast(title, rows)
+        try:
+            turns = podcast(title, rows)
+        except Exception as exc:
+            raise HTTPException(
+                502, "Podcast script could not be generated with valid citations"
+            ) from exc
     else:
         title = db.scalar(
             text(

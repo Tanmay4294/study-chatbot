@@ -56,3 +56,13 @@ Configure the OpenAI provider to generate structured comparison interpretations,
 Upload a PNG, JPEG, or scanned PDF in Library. Pages with recognized OCR words wait for review before indexing. Review the highlighted uncertain words, edit as needed, then confirm or skip corrections. Pages with no recognized words allow manual transcription. Graph tools are in Research under Diagrams and knowledge graph. Select a collection and source documents, choose a diagram type, and optionally attach it to a ready collection revision pack for offline export. Nodes can be expanded or collapsed, and edges open the cited passage. Concept merges preserve aliases and can be undone while the graph remains unchanged.
 
 Tesseract runs locally in the worker. OCR confidence is an estimate and handwriting can be inaccurate, so review the transcription. With the default local provider, diagrams show document-to-passage and shared-word links. Configure the OpenAI provider for model-generated relationships and diagrams. The model-generated graph is validated for source IDs and endpoints, but the cited passages still need human review for support.
+
+## Voice tutor and research audio
+
+In Chat, select your documents and click **Ask by voice**. Stop recording, review the transcript in the question field, then press **Send**. Use **Read aloud** on a reply to hear it while inspecting its citations. Microphone access requires localhost or HTTPS.
+
+In **Audio**, select a paper for a host-and-analyst podcast or a ready revision pack for a spoken chapter summary. Each transcript line opens its source passage. The player highlights the current line and offers a WAV download. Cancel a running job or retry a failed or cancelled job to reuse completed segments.
+
+For an existing installation, set `STT_PROVIDER=pocketsphinx` and `TTS_PROVIDER=espeak` in `.env` and run `docker compose up --build -d`. These English speech providers run locally. The fake providers return a fixed transcript and silent audio for testing. The default podcast script pairs questions with paper excerpts. The configured OpenAI chat provider can generate a dialogue from those excerpts.
+
+`DAILY_TTS_CHARS` defaults to 50,000 per account per UTC day. Cached segments cost no additional characters. `AUDIO_MAX_SEGMENTS` defaults to 60 and `AUDIO_MAX_SECONDS` to 600 per recording. Microphone input is limited to two minutes and 12 MB.
