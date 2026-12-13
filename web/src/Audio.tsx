@@ -196,7 +196,11 @@ export default function Audio() {
       </label>
       <label>
         {kind === "podcast" ? "Paper" : "Revision pack"}
-        <select value={source} onChange={(e) => setSource(e.target.value)}>
+        <select
+          aria-label={kind === "podcast" ? "Paper" : "Revision pack"}
+          value={source}
+          onChange={(e) => setSource(e.target.value)}
+        >
           <option value="">Choose a source</option>
           {(kind === "podcast" ? docs : packs).map((x) => (
             <option key={x.id} value={x.id}>

@@ -87,10 +87,17 @@ with sync_playwright() as playwright:
     for kind,label in [("podcast","Paper"),("summary","Revision pack")]:
         page.get_by_label("Audio format").select_option(kind)
         page.get_by_label(label,exact=True).select_option(index=1)
-        page.get_by_role("button",name="Generate audio").click()
-        recording = page.locator('audio')
+        with page.expect_response(lambda r:r.request.method=="POST" and r.url.endswith("/voice/jobs")) as generated:
+            page.get_by_role("button",name="Generate audio").click()
+        job_id=generated.value.json()["id"]
+        recording = page.locator(f'audio[src="/api/voice/jobs/{job_id}/audio.wav"]')
         expect(page.get_by_role("link",name="Download WAV")).to_be_visible(timeout=60000)
-        expect(recording).to_be_visible()
+        expect(recording).to_be_visible(timeout=60000)
+        recording.evaluate("async el=>{await el.play(); el.pause();}")
+        expect(page.locator(".audio-lines [aria-current=true]")).to_have_count(1)
+        with page.expect_download() as audio_download:
+            page.get_by_role("link",name="Download WAV").click()
+        assert Path(audio_download.value.path()).read_bytes()[:4]==b"RIFF"
         page.get_by_role("button",name="Source 1",exact=True).first.click()
         expect(page.locator("blockquote")).to_contain_text("Evidence from a lecture")
         if kind=="podcast":
