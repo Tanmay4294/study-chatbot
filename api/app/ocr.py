@@ -98,6 +98,7 @@ def lines_from_words(words):
                     max(b[2] for b in boxes),
                     max(b[3] for b in boxes),
                 ],
+                "word_bboxes": boxes,
             }
         )
     return out

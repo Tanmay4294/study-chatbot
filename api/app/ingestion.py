@@ -81,7 +81,11 @@ def chunks(units, budget=400, overlap=60):
             ]
             first, last = members[0], members[-1]
             locator = {k: first[k] for k in ("page", "needs_ocr") if k in first}
-            locator["bboxes"] = [u["bbox"] for u in members if "bbox" in u]
+            locator["bboxes"] = [
+                box
+                for u in members
+                for box in u.get("word_bboxes", [u["bbox"]] if "bbox" in u else [])
+            ]
             locator["units"] = [
                 {k: u[k] for k in ("para", "table", "row", "lines") if k in u}
                 for u in members

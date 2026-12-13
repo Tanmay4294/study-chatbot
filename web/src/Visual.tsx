@@ -195,7 +195,7 @@ export default function Visual() {
     setError("");
     try {
       await fn();
-      setNotice(message);
+      if (message) setNotice(message);
       await load();
     } catch (e) {
       setError((e as Error).message);
@@ -307,6 +307,26 @@ export default function Visual() {
             onClick={create}
           >
             Generate diagram
+          </button>
+          <button
+            disabled={busy || !selected.length}
+            onClick={() =>
+              action(async () => {
+                const result = await api<{
+                  passages_processed: number;
+                  relationships_added: number;
+                }>("/visual/collections/" + collection + "/extract", {
+                  document_ids: selected,
+                });
+                setMode("concepts");
+                setCollapsed(new Set());
+                setNotice(
+                  `Processed ${result.passages_processed} passages and added ${result.relationships_added} relationships`,
+                );
+              }, "")
+            }
+          >
+            Build knowledge graph
           </button>
           <div>
             <button

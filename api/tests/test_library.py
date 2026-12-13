@@ -39,6 +39,13 @@ def ready(c, id):
     for _ in range(180):
         row = c.get("/documents/" + id).json()
         assert row["status"] != "failed", row
+        if row["status"] == "needs_review":
+            assert (
+                c.post(
+                    "/documents/" + id + "/ocr/confirm", json={"skip": True}
+                ).status_code
+                == 202
+            )
         if row["status"] == "ready":
             return row
         time.sleep(0.5)

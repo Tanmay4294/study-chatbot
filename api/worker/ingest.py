@@ -74,7 +74,6 @@ def run(owner, version):
                             ),
                             key,
                         )
-                        any_words = False
                         for page_number in pages:
                             image, width, height, words = render_page(
                                 row.storage_path, page_number, provider()
@@ -104,8 +103,7 @@ def run(owner, version):
                                         "confidence": word["confidence"],
                                     },
                                 )
-                            any_words |= bool(words)
-                        if any_words or is_image:
+                        if pages:
                             live = db.execute(
                                 text(
                                     "select id from documents where id=:d and owner_id=:o and deleted_at is null for update"

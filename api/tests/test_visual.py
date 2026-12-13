@@ -117,6 +117,32 @@ def test_graph_validation_and_rendering():
     assert normalize("Databases!") == "database"
 
 
+def test_collection_graph_covers_all_chunks_and_is_idempotent():
+    client, _ = account()
+    text = (
+        "Database index performance changes with selective queries and storage design. "
+        * 600
+    ).encode()
+    doc = upload(client, "large.txt", text).json()["document_id"]
+    ready(client, doc)
+    collection = client.post("/collections", json={"name": "All passages"}).json()["id"]
+    assert (
+        client.put(
+            "/collections/" + collection + "/documents", json={"document_ids": [doc]}
+        ).status_code
+        == 200
+    )
+    first = client.post(
+        "/visual/collections/" + collection + "/extract", json={"document_ids": [doc]}
+    )
+    assert first.status_code == 200, first.text
+    assert first.json()["passages_processed"] > 4
+    second = client.post(
+        "/visual/collections/" + collection + "/extract", json={"document_ids": [doc]}
+    )
+    assert second.status_code == 200 and second.json()["relationships_added"] == 0
+
+
 def test_diagram_graph_merge_and_offline_export():
     client, owner = account()
     other, _ = account()
