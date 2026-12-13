@@ -156,6 +156,7 @@ with sync_playwright() as playwright:
     visual.get_by_role('button',name='Generate diagram').click()
     expect(visual.get_by_role('status')).to_contain_text('Diagram generated',timeout=90000)
     expect(visual.locator('.react-flow__node').first).to_be_visible()
+    page.wait_for_function('document.querySelectorAll(".visual .react-flow__edge").length>0')
     edge_count=visual.locator('.react-flow__edge').count()
     visual.locator('.react-flow__node').first.dblclick()
     page.wait_for_function('(n)=>document.querySelectorAll(".visual .react-flow__edge").length<n',arg=edge_count)

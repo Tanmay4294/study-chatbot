@@ -97,6 +97,38 @@ def test_corrected_ocr_becomes_searchable():
     assert client.post("/documents/" + doc + "/ocr/confirm", json={}).status_code == 409
 
 
+def test_pdf_ocr_corrected_highlight_uses_pdf_points():
+    client, owner = account()
+    with pymupdf.open() as pdf:
+        pdf.new_page(width=72, height=72)
+        data = pdf.tobytes()
+    with patch("app.routers.library.enqueue"):
+        result = upload(client, "scan.pdf", data).json()
+    doc, version = result["document_id"], result["version_id"]
+    fake = FakeOCR([{"text": "watre", "confidence": 0.4, "bbox": [25, 50, 100, 150]}])
+    with patch("worker.ingest.provider", return_value=fake):
+        run(owner, version)
+    page = client.get("/documents/" + doc + "/ocr").json()["pages"][0]
+    assert page["words"][0]["uncertain"]
+    with patch("app.routers.ocr.enqueue"):
+        assert (
+            client.post(
+                "/documents/" + doc + "/ocr/confirm",
+                json={"corrections": [{"id": page["words"][0]["id"], "text": "water"}]},
+            ).status_code
+            == 202
+        )
+    run(owner, version)
+    result = client.post(
+        "/search", json={"document_ids": [doc], "question": "water", "mode": "keyword"}
+    ).json()[0]
+    assert abs(result["locator"]["bboxes"][0][0] - 7.2) < 0.01
+    image = Image.open(
+        io.BytesIO(client.get("/chunks/" + result["id"] + "/highlight").content)
+    ).convert("RGB")
+    assert image.getpixel((20, 30))[2] < image.getpixel((0, 0))[2]
+
+
 def test_graph_validation_and_rendering():
     good = uuid4()
     bad = uuid4()
