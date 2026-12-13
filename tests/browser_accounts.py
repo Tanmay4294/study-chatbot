@@ -158,9 +158,9 @@ with sync_playwright() as playwright:
     expect(visual.locator('.react-flow__node').first).to_be_visible()
     edge_count=visual.locator('.react-flow__edge').count()
     visual.locator('.react-flow__node').first.dblclick()
-    assert visual.locator('.react-flow__edge').count()<edge_count
+    page.wait_for_function('(n)=>document.querySelectorAll(".visual .react-flow__edge").length<n',arg=edge_count)
     visual.locator('.react-flow__node').first.dblclick()
-    assert visual.locator('.react-flow__edge').count()==edge_count
+    expect(visual.locator('.react-flow__edge')).to_have_count(edge_count)
     edge=visual.locator('.react-flow__edge').first
     edge.click(force=True)
     expect(page.locator('#source-preview blockquote')).to_be_visible()
