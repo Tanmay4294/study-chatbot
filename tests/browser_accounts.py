@@ -1,10 +1,14 @@
 """Exercise the Phase 1 workspace in the running Compose stack."""
 from uuid import uuid4
 from playwright.sync_api import expect, sync_playwright
+import os
+from pathlib import Path
+demo=os.environ.get("DEMO_DIR")
+video_options={"record_video_dir":demo} if demo else {}
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(args=["--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream"])
-    page = browser.new_page()
+    page = browser.new_page(**video_options)
     email = f"{uuid4().hex}@example.org"
     password = "browser account password"
     page.goto("http://localhost:5173/library")
@@ -72,7 +76,7 @@ with sync_playwright() as playwright:
     import tempfile
     path = Path(tempfile.gettempdir()) / 'study-revision-offline.html'
     downloaded.value.save_as(path)
-    offline = browser.new_context(offline=True)
+    offline = browser.new_context(offline=True,**video_options)
     offline_page = offline.new_page()
     requests = []
     offline_page.on('request', lambda request: requests.append(request.url))
@@ -82,7 +86,9 @@ with sync_playwright() as playwright:
     offline_page.get_by_label('Search this pack').fill('absent-search-phrase')
     expect(offline_page.locator('[data-search]').first).to_be_hidden()
     assert not [url for url in requests if url.startswith(('http:', 'https:'))]
+    if demo: offline_page.wait_for_timeout(1500)
     offline.close()
+    if demo: offline_page.video.path().rename(Path(demo)/"offline-revision-pack.webm")
     page.get_by_role("link",name="Audio",exact=True).click()
     for kind,label in [("podcast","Paper"),("summary","Revision pack")]:
         page.get_by_label("Audio format").select_option(kind)
@@ -213,6 +219,8 @@ with sync_playwright() as playwright:
     assert graph_image.evaluate('(img)=>img.complete && img.naturalWidth>0')
     assert not [url for url in graph_requests if url.startswith(('http:','https:'))]
     graph_context.close()
+    page.context.close()
+    if demo: page.video.path().rename(Path(demo)/"workspace-and-cited-comparison.webm")
     browser.close()
 
 

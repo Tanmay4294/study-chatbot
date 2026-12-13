@@ -127,7 +127,7 @@ def generate(body: Generate, user=Depends(current_user), db=Depends(get_db)):
         if title is None:
             raise HTTPException(404, "Ready revision pack unavailable")
         rows = db.execute(
-            text("""select s.body,s.chunk_ids from pack_sections s
+            text("""select s.body,s.chunk_ids from revision_sections s
             where s.pack_id=:id and s.kind='chapter_summary' order by s.ordinal"""),
             args,
         ).all()

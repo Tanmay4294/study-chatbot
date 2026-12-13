@@ -1,0 +1,86 @@
+name: research-workspace
+x-app: &app
+  image: research-workspace-api:local
+  build: {context: ./api, dockerfile: Dockerfile.prod}
+  environment: &environment
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?Set a URL-safe database password}@db:5432/${POSTGRES_DB:-app}
+    JWT_SECRET: ${JWT_SECRET:?Set a JWT secret}
+    COOKIE_SECURE: "true"
+    REDIS_URL: redis://redis:6379/0
+    FILE_ROOT: /data/files
+    DAILY_UPLOADS: ${DAILY_UPLOADS:-30}
+    MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-25}
+    DAILY_LLM_TOKEN_BUDGET: ${DAILY_LLM_TOKEN_BUDGET:-200000}
+    DAILY_TTS_CHARS: ${DAILY_TTS_CHARS:-50000}
+    EMBED_MODEL: ${EMBED_MODEL:-BAAI/bge-small-en-v1.5}
+    RERANK_MODEL: ${RERANK_MODEL:-Xenova/ms-marco-MiniLM-L-6-v2}
+    LLM_PROVIDER: ${LLM_PROVIDER:-extractive}
+    LLM_MODEL: ${LLM_MODEL:-}
+    LLM_API_KEY: ${LLM_API_KEY:-}
+    STT_PROVIDER: ${STT_PROVIDER:-pocketsphinx}
+    TTS_PROVIDER: ${TTS_PROVIDER:-espeak}
+    OCR_PROVIDER: ${OCR_PROVIDER:-tesseract}
+  volumes: [files:/data/files, models:/data/models]
+  restart: unless-stopped
+  depends_on:
+    migrate: {condition: service_completed_successfully}
+    redis: {condition: service_healthy}
+services:
+  db:
+    image: pgvector/pgvector:0.8.1-pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a database password}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      retries: 30
+      timeout: 3s
+  redis:
+    image: redis:7.4.2-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 3s
+      retries: 20
+      timeout: 3s
+  migrate:
+    <<: *app
+    restart: "no"
+    depends_on: {db: {condition: service_healthy}}
+    command: alembic upgrade head
+  api:
+    <<: *app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/health',timeout=3)"]
+      interval: 3s
+      timeout: 4s
+      retries: 40
+  worker:
+    <<: *app
+    command: celery -A worker.app worker -l INFO --concurrency 2 --soft-time-limit 600 --time-limit 660
+  beat:
+    <<: *app
+    volumes: [beat:/data/beat]
+    command: celery -A worker.app beat -l INFO --schedule /data/beat/schedule
+  web:
+    build: {context: ./web, dockerfile: Dockerfile.prod}
+    restart: unless-stopped
+  caddy:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    ports: ["80:80","443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?Set a domain}
+      TLS_DIRECTIVE: ${TLS_DIRECTIVE:-}
+    volumes: [./Caddyfile:/etc/caddy/Caddyfile:ro,caddy_data:/data,caddy_config:/config]
+    depends_on: {api: {condition: service_healthy}, web: {condition: service_started}}
+  prometheus:
+    image: prom/prometheus:v3.4.1
+    restart: unless-stopped
+    volumes: [./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro,./ops/alerts.yml:/etc/prometheus/alerts.yml:ro,metrics:/prometheus]
+volumes: {pgdata: {},files: {},models: {},beat: {},caddy_data: {},caddy_config: {},metrics: {}}

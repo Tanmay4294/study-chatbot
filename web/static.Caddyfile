@@ -1,0 +1,9 @@
+{
+    admin off
+    persist_config off
+}
+:8080 {
+    root * /www
+    try_files {path} /index.html
+    file_server
+}

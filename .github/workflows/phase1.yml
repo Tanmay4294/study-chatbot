@@ -26,7 +26,9 @@ jobs:
           python -m venv /tmp/browser-check
           /tmp/browser-check/bin/pip install playwright
           /tmp/browser-check/bin/playwright install --with-deps chromium
-          /tmp/browser-check/bin/python tests/browser_accounts.py
+          DEMO_DIR=artifacts/demo /tmp/browser-check/bin/python tests/browser_accounts.py
+      - uses: actions/upload-artifact@v4
+        with: {name: portfolio-demo, path: artifacts/demo/}
       - if: failure()
         run: docker compose logs --tail 80
       - if: always()

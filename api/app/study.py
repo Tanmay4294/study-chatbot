@@ -4,7 +4,7 @@ from datetime import timedelta
 from typing import Literal
 from uuid import UUID
 
-import httpx
+from app.ops import llm_post
 from pydantic import BaseModel, Field, ValidationError, model_validator
 from app.settings import settings
 
@@ -66,7 +66,7 @@ class WrittenFeedback(BaseModel):
 def structured(system, payload, schema):
     error = None
     for _ in range(2):
-        result = httpx.post(
+        result = llm_post(
             "https://api.openai.com/v1/chat/completions",
             timeout=120,
             headers={

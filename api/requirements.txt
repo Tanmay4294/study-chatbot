@@ -22,3 +22,4 @@ pytesseract
 Pillow
 graphviz
 pocketsphinx==5.0.4
+prometheus-client==0.22.1

@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     redis_url: str = "redis://redis:6379/0"
     file_root: str = "/data/files"
+    daily_uploads: int = Field(default=30,ge=0)
     max_upload_mb: int = 25
     embed_model: str = "BAAI/bge-small-en-v1.5"
     embed_dim: int = Field(default=384, ge=384, le=384)

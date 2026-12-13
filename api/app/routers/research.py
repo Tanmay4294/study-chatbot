@@ -76,6 +76,26 @@ def compare(body: Docs, user=Depends(current_user), db=Depends(get_db)):
     if len(ids) < 2:
         raise HTTPException(422, "Choose at least two distinct documents")
     check_docs(db, user.id, ids)
+    versions = {
+        str(r.id): str(r.current_version_id)
+        for r in db.execute(
+            text(
+                "select id,current_version_id from documents where owner_id=:o and id=any(:ids) order by id for share"
+            ),
+            {"o": user.id, "ids": ids},
+        )
+    }
+
+    def save(rows):
+        key = db.scalar(
+            text(
+                "insert into comparisons(owner_id,versions,result) values(:o,cast(:v as jsonb),cast(:s as jsonb)) returning id"
+            ),
+            {"o": user.id, "v": json.dumps(versions), "s": json.dumps(rows)},
+        )
+        db.commit()
+        return {"id": key, "rows": rows, "out_of_date": False}
+
     dimensions = ["methods", "assumptions", "results", "limitations"]
     evidence = {}
     for dimension in dimensions:
@@ -113,7 +133,7 @@ def compare(body: Docs, user=Depends(current_user), db=Depends(get_db)):
                     }
                     if not set(cell.chunk_ids) <= allowed:
                         raise ValueError("Invalid citation")
-            return comparison.model_dump(mode="json")
+            return save(comparison.model_dump(mode="json")["rows"])
         except Exception as exc:
             raise HTTPException(502, "Comparison generation failed validation") from exc
     rows = []
@@ -146,7 +166,22 @@ def compare(body: Docs, user=Depends(current_user), db=Depends(get_db)):
                 "explanation": "Review the passages to assess agreement and study conditions.",
             }
         )
-    return {"rows": rows}
+    return save(rows)
+
+
+@router.get("/comparisons")
+def comparisons(user=Depends(current_user), db=Depends(get_db)):
+    return (
+        db.execute(
+            text("""select c.id,c.result as rows,c.created_at,exists(select 1 from jsonb_each_text(c.versions) v
+        left join documents d on d.id=v.key::uuid and d.owner_id=c.owner_id and d.deleted_at is null
+        where d.current_version_id is distinct from v.value::uuid) as out_of_date
+        from comparisons c where c.owner_id=:o order by c.created_at desc"""),
+            {"o": user.id},
+        )
+        .mappings()
+        .all()
+    )
 
 
 class Author(BaseModel):
@@ -258,6 +293,9 @@ def replace_document(
         raise HTTPException(415, "File content does not match its type")
     sha = hashlib.sha256(data).hexdigest()
     path = Path(settings.file_root) / str(user.id) / (sha + ext)
+    from app.ops import reserve
+
+    reserve(db, user.id, "uploads", 1)
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists():
         with NamedTemporaryFile(dir=path.parent, delete=False) as tmp:

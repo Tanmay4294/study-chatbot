@@ -11,7 +11,9 @@ from .models.user import User, Workspace
 from .security import hasher, issue, matches
 from .settings import settings
 
+from app.ops import configure
 app = FastAPI(title="Study Chatbot")
+configure(app)
 
 
 class Credentials(BaseModel):

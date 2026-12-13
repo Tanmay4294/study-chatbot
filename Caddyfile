@@ -1,0 +1,18 @@
+{$DOMAIN} {
+    {$TLS_DIRECTIVE}
+    encode gzip
+    request_body {
+        max_size 30MB
+    }
+    @private path /metrics /api/metrics /api/metrics/*
+    respond @private 404
+    handle_path /api/* {
+        reverse_proxy api:8000
+    }
+    handle /health {
+        reverse_proxy api:8000
+    }
+    handle {
+        reverse_proxy web:8080
+    }
+}

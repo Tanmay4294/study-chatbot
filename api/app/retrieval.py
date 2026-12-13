@@ -55,6 +55,9 @@ def check_docs(db, owner, ids):
         raise HTTPException(404, "Document unavailable")
 
 
+from app.ops import timed_retrieval
+
+@timed_retrieval
 def retrieve(
     db,
     owner,

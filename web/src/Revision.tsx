@@ -10,6 +10,9 @@ type Pack = {
   conversation_id: string | null;
   collection_id: string | null;
   settings: object;
+  revision_no: number;
+  current_revision_id: string;
+  root_id: string | null;
 };
 type Section = {
   id: string;
@@ -38,6 +41,23 @@ export default function Revision() {
     [error, setError] = useState(""),
     [difficulty, setDifficulty] = useState("all"),
     [busy, setBusy] = useState(false);
+  const [review, setReview] = useState<{
+    id: string;
+    token: string;
+    available: boolean;
+    changes: {
+      chapter: string;
+      document: string;
+      status: string;
+      diff: {
+        added: { text: string }[];
+        removed: { text: string }[];
+        changed: { old: { text: string }; new: { text: string } }[];
+      };
+    }[];
+    rebuild: string[];
+    reuse: string[];
+  } | null>(null);
   async function load() {
     try {
       const [p, c, g] = await Promise.all([
@@ -125,7 +145,75 @@ export default function Revision() {
       {packs.map((p) => (
         <article key={p.id}>
           <button onClick={() => setSelected(p.id)}>{p.title}</button> ·{" "}
-          {p.status}
+          {p.status} · Revision {p.revision_no}
+          {p.status === "ready" &&
+            packs.find((x) => x.id === (p.root_id || p.id))
+              ?.current_revision_id === p.id && (
+              <button
+                onClick={async () => {
+                  try {
+                    const r = await api<NonNullable<typeof review>>(
+                      "/packs/" + p.id + "/updates",
+                    );
+                    setReview({ ...r, id: p.id });
+                    setError("");
+                  } catch (e) {
+                    setError((e as Error).message);
+                  }
+                }}
+              >
+                Review source updates
+              </button>
+            )}
+          {review?.id === p.id && (
+            <section>
+              <h3>Source changes</h3>
+              {!review.available && <p>No publishable update.</p>}
+              {review.changes.map((c, i) => (
+                <details key={i}>
+                  <summary>
+                    {c.document} · {c.chapter} · {c.status}
+                  </summary>
+                  {c.diff.added.map((u, j) => (
+                    <p key={"a" + j}>Added · {u.text}</p>
+                  ))}
+                  {c.diff.removed.map((u, j) => (
+                    <p key={"r" + j}>Removed · {u.text}</p>
+                  ))}
+                  {c.diff.changed.map((u, j) => (
+                    <p key={j}>
+                      <del>{u.old.text}</del> <ins>{u.new.text}</ins>
+                    </p>
+                  ))}
+                </details>
+              ))}
+              <p>Rebuild · {review.rebuild.join(", ") || "None"}</p>
+              <p>Reuse · {review.reuse.join(", ") || "None"}</p>
+              {review.available && (
+                <button
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    try {
+                      const r = await api<{ id: string }>(
+                        "/packs/" + p.id + "/updates",
+                        { token: review.token },
+                      );
+                      setSelected(r.id);
+                      setReview(null);
+                      await load();
+                    } catch (e) {
+                      setError((e as Error).message);
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  Approve update
+                </button>
+              )}
+            </section>
+          )}
           {p.error && <p>{p.error}</p>}
           {p.status === "failed" && (
             <button onClick={() => retry(p.id)}>Retry</button>

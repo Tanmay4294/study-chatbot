@@ -1,0 +1,7 @@
+[Unit]
+Description=Back up the research workspace
+After=docker.service
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/research-workspace
+ExecStart=/usr/bin/bash /opt/research-workspace/ops/backup.sh

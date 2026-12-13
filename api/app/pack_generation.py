@@ -4,7 +4,7 @@ import re
 from collections import defaultdict
 from uuid import UUID
 
-import httpx
+from app.ops import llm_post
 from pydantic import BaseModel, Field, ValidationError
 
 from app.pack_schemas import Flashcard, Section
@@ -72,7 +72,7 @@ def generate_unit(chapter, units):
         prompt = json.dumps(
             payload if not error else payload | {"validation_error": error}
         )
-        response = httpx.post(
+        response = llm_post(
             "https://api.openai.com/v1/chat/completions",
             timeout=120,
             headers={
@@ -108,11 +108,11 @@ def groups(snapshot):
     for unit in snapshot:
         chapters[
             (
-                unit["document_title"],
+                unit.get("document_id",unit["document_title"]),unit["document_title"],
                 unit.get("chapter") or unit.get("section") or "Document",
             )
         ].append(unit)
-    for (document, chapter), units in chapters.items():
+    for (_, document, chapter), units in chapters.items():
         # Keep each generation request bounded and retain all source material.
         for i in range(0, len(units), 6):
             title = document + " — " + chapter

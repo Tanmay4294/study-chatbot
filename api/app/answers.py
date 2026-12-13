@@ -1,6 +1,6 @@
 import json
 import re
-import httpx
+from app.ops import llm_post
 from .settings import settings
 from .ingestion import encoding
 
@@ -44,7 +44,7 @@ class ChatProvider:
             )
         if settings.llm_provider != "openai":
             raise ValueError("Unsupported chat provider")
-        resp = httpx.post(
+        resp = llm_post(
             "https://api.openai.com/v1/chat/completions",
             headers={
                 "Authorization": "Bearer " + settings.llm_api_key.get_secret_value()

@@ -4,10 +4,14 @@ from sqlalchemy import text
 from app.db import engine, Session
 from app.pack_generation import fingerprint, generate_unit, groups, validated_section
 from app.pack_schemas import Flashcard
+from app.pack_generation import Generated
+from app.updates import digest, signature, model_version, DERIVED
+from app.ops import actor
 from worker.app import app
 
 
 def build(owner, pack_id):
+    actor.set(owner)
     args = {"o": owner, "p": pack_id}
     with engine.connect() as conn:
         if not conn.scalar(
@@ -38,10 +42,25 @@ def build(owner, pack_id):
                     args,
                 )
                 db.execute(text("delete from pack_sections where pack_id=:p"), args)
+                db.execute(text("delete from section_refs where pack_id=:p"), args)
                 db.commit()
                 try:
                     generated = []
                     ordinals = {}
+
+                    previous = (
+                        db.execute(
+                            text(
+                                "select * from revision_sections where pack_id=:parent"
+                            ),
+                            {"parent": pack.parent_id},
+                        )
+                        .mappings()
+                        .all()
+                        if pack.parent_id
+                        else []
+                    )
+                    reused_units = set()
 
                     def save(kind, title, body, units):
                         record = validated_section(title, body, units)
@@ -55,6 +74,36 @@ def build(owner, pack_id):
                             + u["text"]
                             for u in units
                         ]
+                        if (
+                            kind in DERIVED and not pack.parent_id
+                        ) or kind not in DERIVED:
+                            if tuple(u["id"] for u in units) in reused_units:
+                                prior = next(
+                                    (
+                                        s
+                                        for s in previous
+                                        if s.kind == kind
+                                        and s.title == title
+                                        and s.body == record.body
+                                        and s.id not in used_refs
+                                    ),
+                                    None,
+                                )
+                                if prior:
+                                    used_refs.add(prior.id)
+                                    db.execute(
+                                        text(
+                                            "insert into section_refs values(:p,:s,:n,:ids,cast(:e as jsonb))"
+                                        ),
+                                        {
+                                            "p": pack_id,
+                                            "s": prior.id,
+                                            "n": n,
+                                            "ids": record.chunk_ids,
+                                            "e": json.dumps(excerpts),
+                                        },
+                                    )
+                                    return str(prior.id)
                         section_id = db.execute(
                             text("""insert into pack_sections(pack_id,kind,ordinal,title,body,chunk_ids,source_fingerprint,prompt_version,excerpts)
                             values(:p,:kind,:n,:title,:body,:ids,:fingerprint,'phase4-v1',cast(:excerpts as jsonb)) returning id"""),
@@ -69,10 +118,47 @@ def build(owner, pack_id):
                                 "excerpts": json.dumps(excerpts),
                             },
                         ).scalar_one()
+                        db.execute(
+                            text(
+                                "update pack_sections set model_version=:m,generation_settings=cast(:opts as jsonb) where id=:s"
+                            ),
+                            {
+                                "m": model_version(),
+                                "opts": json.dumps(pack.settings),
+                                "s": section_id,
+                            },
+                        )
+                        db.execute(
+                            text(
+                                "insert into section_deps select :s,unnest(cast(:hashes as text[])) on conflict do nothing"
+                            ),
+                            {
+                                "s": section_id,
+                                "hashes": [digest(u["text"]) for u in units],
+                            },
+                        )
                         return str(section_id)
 
+                    used_refs = set()
                     for title, units in groups(snapshot):
-                        result = generate_unit(title, units)
+                        sig = signature(title, units, pack.settings)
+                        cached = db.scalar(
+                            text(
+                                "select result from chapter_outputs where signature=:sig and pack_id in (:p,:parent) limit 1"
+                            ),
+                            args | {"sig": sig, "parent": pack.parent_id},
+                        )
+                        if cached:
+                            result = Generated.model_validate(cached)
+                            reused_units.add(tuple(u["id"] for u in units))
+                        else:
+                            result = generate_unit(title, units)
+                        db.execute(
+                            text(
+                                "insert into chapter_outputs values(:p,:sig,cast(:r as jsonb)) on conflict do nothing"
+                            ),
+                            args | {"sig": sig, "r": result.model_dump_json()},
+                        )
                         section_id = save(
                             "chapter_summary", title, result.summary, units
                         )
@@ -217,9 +303,19 @@ def build(owner, pack_id):
                             body,
                             all_units,
                         )
+                    if pack.parent_id:
+                        copy_annotations(db, pack, previous)
+                        flipped = db.execute(
+                            text(
+                                "update packs set current_revision_id=:p where id=:root and current_revision_id=:parent"
+                            ),
+                            args | {"root": pack.root_id, "parent": pack.parent_id},
+                        )
+                        if not flipped.rowcount:
+                            raise ValueError("Another revision was published first")
                     db.execute(
                         text(
-                            "update packs set status='ready',updated_at=now() where id=:p and owner_id=:o"
+                            "update packs set current_revision_id=:p,status='ready',updated_at=now() where id=:p and owner_id=:o"
                         ),
                         args,
                     )
@@ -239,6 +335,68 @@ def build(owner, pack_id):
                 text("select pg_advisory_unlock(hashtextextended(:p,1))"), args
             )
             conn.commit()
+
+
+def copy_annotations(db, pack, previous):
+    parent = db.execute(
+        text("select source_snapshot from packs where id=:id"), {"id": pack.parent_id}
+    ).scalar_one()
+    by_text = {
+        (u.get("document_id") or u["document_title"], u["text"]): u
+        for u in pack.source_snapshot
+    }
+    mapped = {
+        u["id"]: by_text.get((u.get("document_id") or u["document_title"], u["text"]))
+        for u in parent
+    }
+
+    def remap(ids):
+        units = [mapped.get(str(i)) for i in ids]
+        return [UUID(u["id"]) for u in units] if all(units) else []
+
+    for s in previous:
+        if s.kind == "saved_answer" and (ids := remap(s.chunk_ids)):
+            db.execute(
+                text(
+                    "insert into section_refs values(:p,:s,:n,:ids,cast(:e as jsonb))"
+                ),
+                {
+                    "p": pack.id,
+                    "s": s.id,
+                    "n": s.ordinal,
+                    "ids": ids,
+                    "e": json.dumps(s.excerpts),
+                },
+            )
+    for c in db.execute(
+        text("select * from flashcards where pack_id=:p and owner_id=:o"),
+        {"p": pack.parent_id, "o": pack.owner_id},
+    ).mappings():
+        ids = remap(c.chunk_ids)
+        if ids:
+            params = dict(
+                p=pack.id,
+                o=pack.owner_id,
+                q=c.question,
+                a=c.answer,
+                ids=ids,
+                state=c.state,
+                d=c.difficulty,
+                e=json.dumps(c.excerpts),
+            )
+            updated = db.execute(
+                text(
+                    "update flashcards set state=:state where pack_id=:p and owner_id=:o and question=:q and answer=:a and chunk_ids=:ids"
+                ),
+                params,
+            )
+            if not updated.rowcount:
+                db.execute(
+                    text(
+                        "insert into flashcards(pack_id,owner_id,question,answer,chunk_ids,state,difficulty,excerpts) values(:p,:o,:q,:a,:ids,:state,:d,cast(:e as jsonb))"
+                    ),
+                    params,
+                )
 
 
 @app.task(acks_late=True)

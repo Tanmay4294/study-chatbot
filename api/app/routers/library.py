@@ -112,6 +112,8 @@ def upload(file: UploadFile, user=Depends(current_user), db=Depends(get_db)):
     sha = hashlib.sha256(data).hexdigest()
     path = Path(settings.file_root) / str(user.id) / (sha + ext)
     locked(db, user)
+    from app.ops import reserve
+    reserve(db,user.id,"uploads",1)
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists():
         with NamedTemporaryFile(dir=path.parent, delete=False) as tmp:

@@ -1,0 +1,14 @@
+FROM python:3.12-slim AS wheels
+WORKDIR /build
+COPY requirements.txt requirements.prod.lock ./
+RUN pip wheel --wheel-dir /wheels -c requirements.prod.lock -r requirements.txt
+
+FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr graphviz ffmpeg espeak-ng && rm -rf /var/lib/apt/lists/*
+WORKDIR /srv
+COPY --from=wheels /wheels /wheels
+COPY requirements.txt requirements.prod.lock ./
+RUN pip install --no-index --find-links=/wheels -c requirements.prod.lock -r requirements.txt && rm -rf /wheels && useradd --create-home -u 10001 workspace && mkdir -p /data/files /data/models /data/beat && chown -R workspace:workspace /data
+COPY . .
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+USER workspace

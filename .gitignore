@@ -1,4 +1,6 @@
 .env
+.env.prod
+artifacts/
 .venv/
 __pycache__/
 .pytest_cache/

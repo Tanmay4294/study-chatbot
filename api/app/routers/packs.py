@@ -1,3 +1,8 @@
+from app.updates import snapshot as source_snapshot, model_version, review
+from app.settings import settings
+from pathlib import Path
+import os
+from tempfile import NamedTemporaryFile
 import hashlib
 import json
 from uuid import UUID
@@ -93,39 +98,9 @@ def create(body: RequestPack, user=Depends(current_user), db=Depends(get_db)):
         ).all()
         revision = 0
         title = collection.name
-    rows = (
-        db.execute(
-            text("""select c.id,c.text,c.chapter,c.section,c.locator,d.title as document_title,c.version_id
-        from chunks c join documents d on d.id=c.document_id and d.owner_id=c.owner_id and d.current_version_id=c.version_id
-        where c.owner_id=:o and d.id=any(cast(:ids as uuid[])) and d.deleted_at is null order by d.id,c.ordinal"""),
-            {"o": owner, "ids": ids},
-        )
-        .mappings()
-        .all()
-    )
-    if not rows:
+    snapshot = source_snapshot(db, owner, ids)
+    if not snapshot:
         raise HTTPException(422, "No ready document passages found")
-    snapshot = []
-    for row in rows:
-        locator = row.locator or {}
-        location = (
-            ("Page " + str(locator["page"]))
-            if locator.get("page")
-            else ("Lines " + "-".join(map(str, locator["lines"])))
-            if locator.get("lines")
-            else row.section or ""
-        )
-        snapshot.append(
-            {
-                "id": str(row.id),
-                "text": row.text,
-                "chapter": row.chapter,
-                "section": row.section,
-                "document_title": row.document_title,
-                "location": location,
-                "version_id": str(row.version_id),
-            }
-        )
     frequency = []
     if body.collection_id:
         frequency = [
@@ -148,6 +123,7 @@ def create(body: RequestPack, user=Depends(current_user), db=Depends(get_db)):
                 body.settings,
                 snapshot,
                 frequency,
+                model_version(),
             ],
             sort_keys=True,
             ensure_ascii=False,
@@ -162,11 +138,12 @@ def create(body: RequestPack, user=Depends(current_user), db=Depends(get_db)):
         "key": key,
         "settings": json.dumps(body.settings, sort_keys=True),
         "snapshot": json.dumps(snapshot),
+        "model": model_version(),
     }
     row = (
         db.execute(
-            text("""insert into packs(owner_id,conversation_id,collection_id,title,job_key,status,settings,source_snapshot)
-        values(:o,:conversation,:collection,:title,:key,'queued',cast(:settings as jsonb),cast(:snapshot as jsonb))
+            text("""insert into packs(owner_id,conversation_id,collection_id,title,job_key,status,settings,source_snapshot,model_version)
+        values(:o,:conversation,:collection,:title,:key,'queued',cast(:settings as jsonb),cast(:snapshot as jsonb),:model)
         on conflict(job_key) do nothing returning id,status"""),
             params,
         )
@@ -193,7 +170,7 @@ def list_packs(user=Depends(current_user), db=Depends(get_db)):
     return (
         db.execute(
             text(
-                "select id,title,status,error,conversation_id,collection_id,created_at,settings from packs where owner_id=:o order by created_at desc"
+                "select id,title,status,error,conversation_id,collection_id,created_at,settings,revision_no,current_revision_id,root_id from packs where owner_id=:o order by created_at desc"
             ),
             {"o": user.id},
         )
@@ -205,10 +182,19 @@ def list_packs(user=Depends(current_user), db=Depends(get_db)):
 @router.get("/{id}")
 def get_pack(id: UUID, user=Depends(current_user), db=Depends(get_db)):
     pack = owned(db, user.id, id)
+    if pack.status != "ready":
+        return dict(
+            id=pack.id,
+            title=pack.title,
+            status=pack.status,
+            error=pack.error,
+            sections=[],
+            cards=[],
+        )
     sections = (
         db.execute(
             text(
-                "select id,kind,title,body,chunk_ids,excerpts from pack_sections where pack_id=:p order by kind,ordinal"
+                "select id,kind,title,body,chunk_ids,excerpts from revision_sections where pack_id=:p order by kind,ordinal"
             ),
             {"p": id},
         )
@@ -312,7 +298,7 @@ def save_answer(
     )
     ordinal = db.scalar(
         text(
-            "select coalesce(max(ordinal),-1)+1 from pack_sections where pack_id=:p and kind='saved_answer'"
+            "select coalesce(max(ordinal),-1)+1 from revision_sections where pack_id=:p and kind='saved_answer'"
         ),
         {"p": id},
     )
@@ -339,7 +325,9 @@ def download(id: UUID, format: str, user=Depends(current_user), db=Depends(get_d
         raise HTTPException(409, "Pack is not ready")
     sections = (
         db.execute(
-            text("select * from pack_sections where pack_id=:p order by kind,ordinal"),
+            text(
+                "select * from revision_sections where pack_id=:p order by kind,ordinal"
+            ),
             {"p": id},
         )
         .mappings()
@@ -347,7 +335,9 @@ def download(id: UUID, format: str, user=Depends(current_user), db=Depends(get_d
     )
     cards = (
         db.execute(
-            text("select * from flashcards where pack_id=:p and owner_id=:o"),
+            text(
+                "select * from flashcards where pack_id=:p and owner_id=:o order by id"
+            ),
             {"p": id, "o": user.id},
         )
         .mappings()
@@ -390,12 +380,100 @@ def download(id: UUID, format: str, user=Depends(current_user), db=Depends(get_d
         )
     else:
         raise HTTPException(404, "Format unavailable")
+    data = content.encode()
+    name = f"revision-{pack.root_id or id}-r{pack.revision_no}-{hashlib.sha256(data).hexdigest()}.{format}"
+    folder = Path(settings.file_root) / str(user.id) / "exports"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / name
+    if not path.exists():
+        with NamedTemporaryFile(dir=folder, delete=False) as tmp:
+            tmp.write(data)
+        try:
+            os.link(tmp.name, path)
+        except FileExistsError:
+            pass
+        finally:
+            os.unlink(tmp.name)
     return Response(
-        content,
+        data,
         media_type=media,
         headers={
-            "Content-Disposition": f'attachment; filename="revision-{id}.{format}"',
+            "Content-Disposition": f'attachment; filename="{name}"',
+            "Content-Location": f"/api/packs/{id}/exports/{name}",
             "Cache-Control": "private, no-store",
             "X-Content-Type-Options": "nosniff",
         },
     )
+
+
+class Approval(BaseModel):
+    token: str = Field(min_length=64, max_length=64)
+
+
+@router.get("/{id}/updates")
+def changes(id: UUID, user=Depends(current_user), db=Depends(get_db)):
+    pack = owned(db, user.id, id)
+    root = owned(db, user.id, pack.root_id or id)
+    if root.current_revision_id != id or pack.status != "ready":
+        raise HTTPException(409, "Select the currently published revision")
+    return review(db, pack)[1]
+
+
+@router.post("/{id}/updates", status_code=202)
+def approve(id: UUID, body: Approval, user=Depends(current_user), db=Depends(get_db)):
+    pack = owned(db, user.id, id)
+    root = pack.root_id or id
+    current = db.scalar(
+        text(
+            "select current_revision_id from packs where id=:r and owner_id=:o for update"
+        ),
+        {"r": root, "o": user.id},
+    )
+    if current != id:
+        raise HTTPException(409, "Revision changed. Review the latest pack.")
+    units, plan = review(db, pack)
+    if not plan["available"] or plan["token"] != body.token:
+        raise HTTPException(409, "Sources changed. Review the update again.")
+    existing = db.execute(
+        text(
+            "select id,job_key,status from packs where parent_id=:p and status<>'failed'"
+        ),
+        {"p": id},
+    ).first()
+    if existing and existing.job_key != body.token:
+        raise HTTPException(409, "Another update is already building")
+    params = {
+        "p": id,
+        "r": root,
+        "key": body.token,
+        "m": model_version(),
+        "s": json.dumps(units),
+    }
+    new = db.scalar(
+        text("""insert into packs(owner_id,parent_id,root_id,revision_no,conversation_id,collection_id,title,job_key,status,settings,source_snapshot,model_version)
+        select owner_id,id,:r,revision_no+1,conversation_id,collection_id,title,:key,'queued',settings,cast(:s as jsonb),:m from packs where id=:p
+        on conflict(job_key) do update set status=case when packs.status='failed' then 'queued' else packs.status end returning id"""),
+        params,
+    )
+    db.commit()
+    queue(user.id, new)
+    return {"id": new}
+
+
+@router.get("/{id}/exports/{name}")
+def archived_export(
+    id: UUID, name: str, user=Depends(current_user), db=Depends(get_db)
+):
+    import re
+    from fastapi.responses import FileResponse
+
+    pack = owned(db, user.id, id)
+    if not re.fullmatch(
+        rf"revision-{pack.root_id or id}-r{pack.revision_no}-[0-9a-f]{{64}}\.(html|md)",
+        name,
+    ):
+        raise HTTPException(404, "Export unavailable")
+    path = Path(settings.file_root) / str(user.id) / "exports" / name
+    if not path.is_file():
+        raise HTTPException(404, "Export unavailable")
+    return FileResponse(path, filename=name)

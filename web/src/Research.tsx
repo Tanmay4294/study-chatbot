@@ -117,6 +117,25 @@ export default function Research() {
     [papers, setPapers] = useState<Paper[]>([]),
     [syllabus, setSyllabus] = useState<Syllabus[]>([]),
     [syllabusText, setSyllabusText] = useState("");
+  const [comparison, setComparison] = useState("");
+  const [history, setHistory] = useState<
+    { id: string; rows: Row[]; out_of_date: boolean; created_at: string }[]
+  >([]);
+  useEffect(() => {
+    let active = true;
+    async function refresh() {
+      try {
+        const list = await api<typeof history>("/research/comparisons");
+        if (active) setHistory(list);
+      } catch {}
+    }
+    refresh();
+    const timer = setInterval(refresh, 5000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [comparison]);
   const [document, setDocument] = useState(""),
     [year, setYear] = useState(new Date().getFullYear()),
     [metadata, setMetadata] = useState<Meta>(),
@@ -267,15 +286,45 @@ export default function Research() {
         disabled={selected.length < 2 || busy}
         onClick={() =>
           action(async () => {
-            const r = await api<{ rows: Row[] }>("/research/compare", {
-              document_ids: selected,
-            });
+            const r = await api<{ id: string; rows: Row[] }>(
+              "/research/compare",
+              {
+                document_ids: selected,
+              },
+            );
+            setComparison(r.id);
             setRows(r.rows);
           }, "Comparison ready")
         }
       >
         Compare
       </button>
+      {history.length > 0 && (
+        <label>
+          Saved comparison
+          <select
+            value={comparison}
+            onChange={(e) => {
+              setComparison(e.target.value);
+              setRows(history.find((h) => h.id === e.target.value)?.rows ?? []);
+            }}
+          >
+            <option value="">Select comparison</option>
+            {history.map((h) => (
+              <option key={h.id} value={h.id}>
+                {new Date(h.created_at).toLocaleString()}
+                {h.out_of_date ? " · Out of date" : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {history.find((h) => h.id === comparison)?.out_of_date && (
+        <p>
+          Out of date. A source version has changed. Run Compare again to
+          refresh the findings.
+        </p>
+      )}
       {rows.map((row) => (
         <article key={row.dimension}>
           <h3>
