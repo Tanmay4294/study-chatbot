@@ -30,7 +30,7 @@ with sync_playwright() as playwright:
     expect(page.get_by_role("heading", name="Your dashboard")).to_be_visible()
     page.get_by_role("link", name="Library", exact=True).click()
     page.locator('input[type="file"]').set_input_files({
-        "name": "Lecture.txt", "mimeType": "text/plain", "buffer": b"Evidence from a lecture."
+        "name": "Lecture.pdf", "mimeType": "application/pdf", "buffer": (Path(__file__).parent/"fixtures"/"Lecture.pdf").read_bytes()
     })
     row = page.get_by_role("row").filter(has_text="Lecture")
     expect(row).to_contain_text("ready", timeout=90000)
@@ -44,17 +44,17 @@ with sync_playwright() as playwright:
     page.evaluate("""() => {window.originalMic=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Denied','NotAllowedError')};}""")
     page.get_by_role("button",name="Ask by voice").click()
     expect(page.get_by_text("Microphone unavailable. You can still type your question.")).to_be_visible()
-    page.get_by_label("Ask a question").fill("lecture")
+    page.get_by_label("Ask a question").fill("What instrument measures rainfall at the observatory?")
     page.get_by_role("button", name="Send", exact=True).click()
     page.get_by_role("button", name="Lecture [1]", exact=True).click()
-    expect(page.locator("#source-preview blockquote")).to_contain_text("Evidence from a lecture.")
+    expect(page.locator("#source-preview blockquote")).to_contain_text("tipping bucket gauge")
     page.evaluate("() => {navigator.mediaDevices.getUserMedia=window.originalMic}")
     page.get_by_role("button",name="Ask by voice").click()
     page.wait_for_timeout(700)
     page.get_by_role("button",name="Stop recording").click()
     expect(page.get_by_label("Ask a question")).to_have_value("What about the lecture?")
     expect(page.get_by_role("button",name="Lecture [1]",exact=True)).to_have_count(1)
-    page.get_by_label("Ask a question").fill("its evidence")
+    page.get_by_label("Ask a question").fill("Which gauge does it use?")
     page.get_by_role("button",name="Send",exact=True).click()
     expect(page.get_by_role("button",name="Lecture [1]",exact=True)).to_have_count(2)
     page.get_by_role("button",name="Read aloud").last.click()
@@ -71,7 +71,7 @@ with sync_playwright() as playwright:
     page.get_by_role("button", name="Conversation", exact=True).click()
     page.get_by_role("button", name="Finish session").click()
     page.get_by_role("link", name="Revision", exact=True).click()
-    pack = page.locator('article').filter(has_text='lecture').first
+    pack = page.locator('article').filter(has_text='rainfall').first
     expect(pack).to_contain_text('ready', timeout=90000)
     with page.expect_download() as downloaded:
         pack.get_by_role('link', name='Download HTML').click()
@@ -108,7 +108,7 @@ with sync_playwright() as playwright:
             page.get_by_role("link",name="Download WAV").click()
         assert Path(audio_download.value.path()).read_bytes()[:4]==b"RIFF"
         page.get_by_role("button",name="Source 1",exact=True).first.click()
-        expect(page.locator("blockquote")).to_contain_text("Evidence from a lecture")
+        expect(page.locator("blockquote")).to_contain_text("tipping bucket gauge")
         if kind=="podcast":
             expect(page.get_by_text("host",exact=True).first).to_be_visible()
             expect(page.get_by_text("analyst",exact=True).first).to_be_visible()
