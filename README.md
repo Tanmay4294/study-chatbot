@@ -80,3 +80,11 @@ The [deployment runbook](ops/deployment.md) covers configuration, HTTPS, quotas,
 ## Gemini
 
 Set `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-flash-latest` and `LLM_API_KEY` in the private backend environment file. Recreate the API and worker after changing providers. Gemini receives the prompts and selected document excerpts used for chat and study generation. The browser uses the workspace API. Public example files contain configuration names only.
+
+## Study websites and chat diagrams
+
+Choose **Diagram this** on a cited chat answer to draw a graph from its source passages. The diagram has a text outline and links back to the evidence.
+
+In **Studio**, select an indexed document, a style and the revision sections to include. The builder uses up to the first 12 indexed passages. A configured model supplies structured content, while fixed templates control the layout. The local extractive mode uses source sentences. Download the single HTML file for offline study. Cards and quiz answers open without JavaScript.
+
+Each account can start 10 site builds per UTC day by default. Configure `DAILY_SITE_BUILDS` to change that limit. Model-backed builds also use the existing LLM token budget. Studio keeps the result or failure for each accepted build.

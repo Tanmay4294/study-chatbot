@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Recorder } from "./components/Recorder";
+import { DiagramAnswer } from "./Studio";
 import { ReadAloud } from "./Audio";
 import { api } from "./api";
+import NotesView, { NoteDoc } from "./NotesView";
 
 type Passage = {
   id: string;
@@ -22,6 +24,7 @@ type Message = {
   role: "user" | "assistant";
   content: string;
   claims: Claim[];
+  notes?: NoteDoc | null;
 };
 type Conversation = {
   id: string;
@@ -49,7 +52,10 @@ async function ask(
   const res = await fetch("/api/chat/ask", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
-    body: JSON.stringify(body),
+    body: JSON.stringify({
+      idempotency_key: crypto.randomUUID(),
+      ...body,
+    }),
   });
   if (!res.ok || !res.body)
     throw Error("Unable to open conversation (" + res.status + ")");
@@ -77,6 +83,7 @@ async function ask(
             id: data.message_id,
             content: data.text,
             claims: data.claims,
+            notes: data.notes || null,
           };
       }
     }
@@ -104,6 +111,7 @@ export default function Chat() {
     [source, setSource] = useState<Passage | null>(null),
     [pinned, pin] = useState<Passage | null>(null);
   const [learningMode, setLearningMode] = useState("technical");
+  const [answerFormat, setAnswerFormat] = useState<"plain" | "notes">("plain");
   const [region, setRegion] = useState<{
     bbox: [number, number, number, number];
     page: number;
@@ -195,6 +203,7 @@ export default function Chat() {
           {
             ...params,
             conversation_id: conversation,
+            answer_format: answerFormat,
             learning_mode: learningMode,
           },
           setStatus,
@@ -314,26 +323,40 @@ export default function Chat() {
         </fieldset>
         <div className="filters">
           {!search && (
-            <label>
-              Learning mode
-              <select
-                value={learningMode}
-                onChange={(e) => setLearningMode(e.target.value)}
-              >
-                {[
-                  "beginner",
-                  "technical",
-                  "teacher",
-                  "examples",
-                  "exam",
-                  "revision",
-                  "socratic",
-                  "interview",
-                ].map((m) => (
-                  <option key={m}>{m}</option>
-                ))}
-              </select>
-            </label>
+            <>
+              <label>
+                Answer format
+                <select
+                  value={answerFormat}
+                  onChange={(e) =>
+                    setAnswerFormat(e.target.value as "plain" | "notes")
+                  }
+                >
+                  <option value="plain">Plain</option>
+                  <option value="notes">Notes</option>
+                </select>
+              </label>
+              <label>
+                Learning mode
+                <select
+                  value={learningMode}
+                  onChange={(e) => setLearningMode(e.target.value)}
+                >
+                  {[
+                    "beginner",
+                    "technical",
+                    "teacher",
+                    "examples",
+                    "exam",
+                    "revision",
+                    "socratic",
+                    "interview",
+                  ].map((m) => (
+                    <option key={m}>{m}</option>
+                  ))}
+                </select>
+              </label>
+            </>
           )}
           <label>
             Retrieval mode
@@ -383,7 +406,9 @@ export default function Chat() {
         : messages.map((m, i) => (
             <article key={i}>
               <small>{m.role === "user" ? "You" : "Study Chatbot"}</small>
-              {m.claims?.length ? (
+              {m.notes ? (
+                <NotesView notes={m.notes} onOpenSource={inspect} />
+              ) : m.claims?.length ? (
                 m.claims.map((c, j) => (
                   <div key={j}>
                     {c.text}{" "}
@@ -405,7 +430,9 @@ export default function Chat() {
               ) : (
                 <p>{m.content}</p>
               )}
-              {m.role === "assistant" && m.id && m.claims.length > 0 && (
+              {m.role === "assistant" &&
+                m.id &&
+                (m.claims.length > 0 || Boolean(m.notes)) && (
                 <button onClick={() => saveAnswer(m.id!)}>
                   Save to Revision Pack
                 </button>
@@ -413,6 +440,7 @@ export default function Chat() {
               {m.role === "assistant" && m.id && (
                 <>
                   <ReadAloud message={m.id} />
+                  {(m.claims?.some(c=>c.supported) || m.notes) && <DiagramAnswer key={m.id} message={m.id} inspect={inspect} />}
                   <button
                     onClick={async () => {
                       try {

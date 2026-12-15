@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{{ csp }}">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ title }}</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}main{max-width:56rem;margin:auto;padding:clamp(1rem,4vw,4rem)}h1{font-size:clamp(2rem,7vw,4rem);line-height:1.05;overflow-wrap:anywhere}h2{color:var(--accent)}section{background:var(--panel);margin:1.4rem 0;padding:1.4rem;border:var(--border);border-radius:var(--radius);overflow-wrap:anywhere}summary{cursor:pointer;font-weight:650;padding:.55rem 0}p{white-space:pre-line}small{display:block;opacity:.75}img{max-width:100%;background:white}pre{white-space:pre-wrap}a{color:var(--accent);margin-right:1rem}details:focus-within,a:focus-visible{outline:2px solid currentColor}
+{% block theme %}{% endblock %}</style></head>
+<body><main><h1>{{ title }}</h1><nav aria-label="Sections">{% for s in spec.sections %}<a href="#{{ s }}">{{ labels[s] }}</a>{% endfor %}</nav>
+{% for s in spec.sections %}<section id="{{ s }}"><h2>{{ labels[s] }}</h2>
+{% if s=="diagram" %}<img alt="Concept diagram" src="data:image/svg+xml;base64,{{ svg }}"><details><summary>Text outline</summary><pre>{{ outline }}</pre></details>
+{% else %}{% for item in grouped[s] %}
+{% if s in ["cards","quiz"] %}<details><summary>{{ item.front }}</summary><p>{{ item.back }}</p><small>Passage {{ item.evidence }}</small></details>
+{% else %}<article><strong>{{ item.front }}</strong><p>{{ item.back }}</p><small>Passage {{ item.evidence }}</small></article>{% endif %}
+{% else %}<p>No supported material for this section.</p>{% endfor %}{% endif %}</section>{% endfor %}</main></body></html>

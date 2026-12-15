@@ -15,6 +15,7 @@ from sqlalchemy import text
 from kombu.exceptions import OperationalError
 from app.db import get_db
 from app.deps import current_user, csrf_guard
+from app.ingestion import decode_text
 from app.settings import settings
 from worker.ingest import process_version
 
@@ -72,8 +73,8 @@ def validate(data, ext):
         return data.startswith(b"%PDF-")
     if ext == ".txt":
         try:
-            return "\0" not in data.decode("utf-8-sig")
-        except UnicodeError:
+            return "\0" not in decode_text(data)
+        except (UnicodeError, ValueError):
             return False
     if ext in (".png", ".jpg", ".jpeg"):
         try:
@@ -109,7 +110,12 @@ def upload(file: UploadFile, user=Depends(current_user), db=Depends(get_db)):
     if len(data) > limit:
         raise HTTPException(413, "File too large")
     if not data or not validate(data, ext):
-        raise HTTPException(415, "File content does not match its type")
+        msg = (
+            "Text file contains invalid binary data or unsupported encoding"
+            if ext == ".txt" and data
+            else "File content does not match its type"
+        )
+        raise HTTPException(415, msg)
     sha = hashlib.sha256(data).hexdigest()
     path = Path(settings.file_root) / str(user.id) / (sha + ext)
     locked(db, user)

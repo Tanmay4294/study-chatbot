@@ -4,7 +4,7 @@ from datetime import timedelta
 from typing import Literal
 from uuid import UUID
 
-from app.ops import llm_post
+from app.providers.llm import get_llm
 from pydantic import BaseModel, Field, ValidationError, model_validator
 from app.settings import settings
 
@@ -64,32 +64,17 @@ class WrittenFeedback(BaseModel):
 
 
 def structured(system, payload, schema):
+    llm = get_llm()
     error = None
     for _ in range(2):
-        result = llm_post(
-            timeout=120,
-            json={
-                "model": settings.llm_model,
-                "response_format": {"type": "json_object"},
-                "messages": [
-                    {"role": "system", "content": system},
-                    {
-                        "role": "user",
-                        "content": json.dumps(
-                            payload
-                            if not error
-                            else payload | {"validation_error": error},
-                            default=str,
-                        ),
-                    },
-                ],
-            },
+        prompt = json.dumps(
+            payload if not error else payload | {"validation_error": error},
+            default=str,
         )
-        result.raise_for_status()
+        raw = llm.complete(system, prompt, max_tokens=4096, json_mode=True).strip()
+        fenced = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", raw, re.S)
         try:
-            return schema.model_validate_json(
-                result.json()["choices"][0]["message"]["content"]
-            )
+            return schema.model_validate_json(fenced.group(1) if fenced else raw)
         except ValueError as exc:
             error = str(exc)[:500]
     raise ValueError("Model output failed validation after retry")

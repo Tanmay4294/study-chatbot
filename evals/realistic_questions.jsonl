@@ -1,0 +1,115 @@
+{"id": "rq001", "split": "dev", "type": "direct", "question": "How does two-phase locking guarantee serializability?", "expected": [["Database Systems Notes", 1]], "answerable": true}
+{"id": "rq002", "split": "test", "type": "paraphrase", "question": "What are the two phases of 2PL?", "expected": [["Database Systems Notes", 1]], "answerable": true}
+{"id": "rq003", "split": "test", "type": "direct", "question": "What does strict two-phase locking prevent?", "expected": [["Database Systems Notes", 2]], "answerable": true}
+{"id": "rq004", "split": "dev", "type": "paraphrase", "question": "When are exclusive write locks released in strict 2PL?", "expected": [["Database Systems Notes", 2]], "answerable": true}
+{"id": "rq005", "split": "test", "type": "direct", "question": "What does write-ahead logging require before writing dirty pages?", "expected": [["Database Systems Notes", 3]], "answerable": true}
+{"id": "rq006", "split": "test", "type": "paraphrase", "question": "Why must log records be flushed to stable storage before disk pages?", "expected": [["Database Systems Notes", 3]], "answerable": true}
+{"id": "rq007", "split": "dev", "type": "direct", "question": "How does MVCC allow read-only transactions to run without blocking?", "expected": [["Database Systems Notes", 4]], "answerable": true}
+{"id": "rq008", "split": "test", "type": "paraphrase", "question": "What does multiversion concurrency control let readers see?", "expected": [["Database Systems Notes", 4]], "answerable": true}
+{"id": "rq009", "split": "test", "type": "direct", "question": "Where does a B+ tree store record pointers?", "expected": [["Database Systems Notes", 5]], "answerable": true}
+{"id": "rq010", "split": "dev", "type": "paraphrase", "question": "How do B+ trees support efficient range scans?", "expected": [["Database Systems Notes", 5]], "answerable": true}
+{"id": "rq011", "split": "test", "type": "direct", "question": "What is the average lookup complexity of hash indexes?", "expected": [["Database Systems Notes", 6]], "answerable": true}
+{"id": "rq012", "split": "test", "type": "paraphrase", "question": "Why are hash indexes unsuitable for range queries?", "expected": [["Database Systems Notes", 6]], "answerable": true}
+{"id": "rq013", "split": "dev", "type": "direct", "question": "How does deadlock detection choose a victim transaction?", "expected": [["Database Systems Notes", 7]], "answerable": true}
+{"id": "rq014", "split": "test", "type": "paraphrase", "question": "What graph structure is used to detect deadlocks?", "expected": [["Database Systems Notes", 7]], "answerable": true}
+{"id": "rq015", "split": "test", "type": "direct", "question": "What are the three passes of ARIES recovery?", "expected": [["Database Systems Notes", 8]], "answerable": true}
+{"id": "rq016", "split": "dev", "type": "paraphrase", "question": "Which ARIES pass rolls back uncommitted changes?", "expected": [["Database Systems Notes", 8]], "answerable": true}
+{"id": "rq017", "split": "test", "type": "direct", "question": "What kind of dependencies does Third Normal Form eliminate?", "expected": [["Database Systems Notes", 9]], "answerable": true}
+{"id": "rq018", "split": "test", "type": "paraphrase", "question": "What does 3NF remove from candidate keys?", "expected": [["Database Systems Notes", 9]], "answerable": true}
+{"id": "rq019", "split": "dev", "type": "direct", "question": "Why is denormalization used in analytical workloads?", "expected": [["Database Systems Notes", 10]], "answerable": true}
+{"id": "rq020", "split": "test", "type": "paraphrase", "question": "What trade-off does controlled redundancy make in databases?", "expected": [["Database Systems Notes", 10]], "answerable": true}
+{"id": "rq021", "split": "test", "type": "direct", "question": "How does virtual memory map virtual pages to physical frames?", "expected": [["Operating Systems Notes", 1]], "answerable": true}
+{"id": "rq022", "split": "dev", "type": "paraphrase", "question": "Which hardware component helps manage page table translations?", "expected": [["Operating Systems Notes", 1]], "answerable": true}
+{"id": "rq023", "split": "test", "type": "direct", "question": "What does the Translation Lookaside Buffer cache?", "expected": [["Operating Systems Notes", 2]], "answerable": true}
+{"id": "rq024", "split": "test", "type": "paraphrase", "question": "How does the TLB speed up address translation?", "expected": [["Operating Systems Notes", 2]], "answerable": true}
+{"id": "rq025", "split": "dev", "type": "direct", "question": "What triggers a page fault in an operating system?", "expected": [["Operating Systems Notes", 3]], "answerable": true}
+{"id": "rq026", "split": "test", "type": "paraphrase", "question": "What happens when a process accesses a valid page not in RAM?", "expected": [["Operating Systems Notes", 3]], "answerable": true}
+{"id": "rq027", "split": "test", "type": "direct", "question": "How does copy-on-write work after fork()?", "expected": [["Operating Systems Notes", 4]], "answerable": true}
+{"id": "rq028", "split": "dev", "type": "paraphrase", "question": "When are shared pages copied in COW?", "expected": [["Operating Systems Notes", 4]], "answerable": true}
+{"id": "rq029", "split": "test", "type": "direct", "question": "What is Belady anomaly in FIFO page replacement?", "expected": [["Operating Systems Notes", 5]], "answerable": true}
+{"id": "rq030", "split": "test", "type": "paraphrase", "question": "How can adding more page frames increase page faults?", "expected": [["Operating Systems Notes", 5]], "answerable": true}
+{"id": "rq031", "split": "dev", "type": "direct", "question": "When does preemptive scheduling interrupt a running process?", "expected": [["Operating Systems Notes", 6]], "answerable": true}
+{"id": "rq032", "split": "test", "type": "paraphrase", "question": "What causes a preemptive scheduler to switch tasks?", "expected": [["Operating Systems Notes", 6]], "answerable": true}
+{"id": "rq033", "split": "test", "type": "direct", "question": "Who is allowed to unlock a mutex?", "expected": [["Operating Systems Notes", 7]], "answerable": true}
+{"id": "rq034", "split": "dev", "type": "paraphrase", "question": "How does mutex ownership restrict unlocking?", "expected": [["Operating Systems Notes", 7]], "answerable": true}
+{"id": "rq035", "split": "test", "type": "direct", "question": "What do condition variables allow threads to do atomically?", "expected": [["Operating Systems Notes", 8]], "answerable": true}
+{"id": "rq036", "split": "test", "type": "paraphrase", "question": "How do threads wait for a state change with a mutex?", "expected": [["Operating Systems Notes", 8]], "answerable": true}
+{"id": "rq037", "split": "dev", "type": "direct", "question": "What do Unix inode structures store separately from directories?", "expected": [["Operating Systems Notes", 9]], "answerable": true}
+{"id": "rq038", "split": "test", "type": "paraphrase", "question": "How do directory entries relate file names to inodes?", "expected": [["Operating Systems Notes", 9]], "answerable": true}
+{"id": "rq039", "split": "test", "type": "direct", "question": "What state is saved during a context switch?", "expected": [["Operating Systems Notes", 10]], "answerable": true}
+{"id": "rq040", "split": "dev", "type": "paraphrase", "question": "Where are CPU registers stored when switching threads?", "expected": [["Operating Systems Notes", 10]], "answerable": true}
+{"id": "rq041", "split": "test", "type": "direct", "question": "What messages form the TCP three-way handshake?", "expected": [["Computer Networks Notes", 1]], "answerable": true}
+{"id": "rq042", "split": "test", "type": "paraphrase", "question": "Why does TCP use SYN, SYN-ACK, and ACK before data transfer?", "expected": [["Computer Networks Notes", 1]], "answerable": true}
+{"id": "rq043", "split": "dev", "type": "direct", "question": "How does TCP slow start grow the congestion window?", "expected": [["Computer Networks Notes", 2]], "answerable": true}
+{"id": "rq044", "split": "test", "type": "paraphrase", "question": "When does slow start stop doubling cwnd?", "expected": [["Computer Networks Notes", 2]], "answerable": true}
+{"id": "rq045", "split": "test", "type": "direct", "question": "How does AIMD respond to triple duplicate ACKs?", "expected": [["Computer Networks Notes", 3]], "answerable": true}
+{"id": "rq046", "split": "dev", "type": "paraphrase", "question": "What does Additive Increase Multiplicative Decrease do on packet loss?", "expected": [["Computer Networks Notes", 3]], "answerable": true}
+{"id": "rq047", "split": "test", "type": "direct", "question": "What servers are involved in hierarchical DNS resolution?", "expected": [["Computer Networks Notes", 4]], "answerable": true}
+{"id": "rq048", "split": "test", "type": "paraphrase", "question": "How are domain names translated into IP addresses?", "expected": [["Computer Networks Notes", 4]], "answerable": true}
+{"id": "rq049", "split": "dev", "type": "direct", "question": "How does HTTP/2 eliminate head-of-line blocking at the HTTP layer?", "expected": [["Computer Networks Notes", 5]], "answerable": true}
+{"id": "rq050", "split": "test", "type": "paraphrase", "question": "What framing does HTTP/2 use to multiplex streams over one TCP connection?", "expected": [["Computer Networks Notes", 5]], "answerable": true}
+{"id": "rq051", "split": "test", "type": "direct", "question": "What transport protocol does QUIC run over?", "expected": [["Computer Networks Notes", 6]], "answerable": true}
+{"id": "rq052", "split": "dev", "type": "paraphrase", "question": "How does QUIC achieve 0-RTT or 1-RTT connection setup?", "expected": [["Computer Networks Notes", 6]], "answerable": true}
+{"id": "rq053", "split": "test", "type": "direct", "question": "What does ARP map IPv4 addresses to?", "expected": [["Computer Networks Notes", 7]], "answerable": true}
+{"id": "rq054", "split": "test", "type": "paraphrase", "question": "How are MAC addresses discovered on a local broadcast domain?", "expected": [["Computer Networks Notes", 7]], "answerable": true}
+{"id": "rq055", "split": "dev", "type": "direct", "question": "What type of routing protocol is BGP?", "expected": [["Computer Networks Notes", 8]], "answerable": true}
+{"id": "rq056", "split": "test", "type": "paraphrase", "question": "What information does BGP exchange between autonomous systems?", "expected": [["Computer Networks Notes", 8]], "answerable": true}
+{"id": "rq057", "split": "test", "type": "direct", "question": "How many host bits are in a /24 CIDR subnet?", "expected": [["Computer Networks Notes", 9]], "answerable": true}
+{"id": "rq058", "split": "dev", "type": "paraphrase", "question": "What does 192.168.1.0/24 specify in CIDR notation?", "expected": [["Computer Networks Notes", 9]], "answerable": true}
+{"id": "rq059", "split": "test", "type": "direct", "question": "Who signs TLS certificates to bind a public key to a domain?", "expected": [["Computer Networks Notes", 10]], "answerable": true}
+{"id": "rq060", "split": "test", "type": "paraphrase", "question": "What is the role of a Certificate Authority in TLS?", "expected": [["Computer Networks Notes", 10]], "answerable": true}
+{"id": "rq061", "split": "dev", "type": "direct", "question": "How does stochastic gradient descent estimate gradients?", "expected": [["Machine Learning Notes", 1]], "answerable": true}
+{"id": "rq062", "split": "test", "type": "paraphrase", "question": "Why does SGD use mini-batches instead of the full dataset?", "expected": [["Machine Learning Notes", 1]], "answerable": true}
+{"id": "rq063", "split": "test", "type": "direct", "question": "What penalty does L2 ridge regularization add to the loss?", "expected": [["Machine Learning Notes", 2]], "answerable": true}
+{"id": "rq064", "split": "dev", "type": "paraphrase", "question": "How does L2 regularization affect model weights?", "expected": [["Machine Learning Notes", 2]], "answerable": true}
+{"id": "rq065", "split": "test", "type": "direct", "question": "Why does L1 lasso regularization encourage sparse solutions?", "expected": [["Machine Learning Notes", 3]], "answerable": true}
+{"id": "rq066", "split": "test", "type": "paraphrase", "question": "What penalty does L1 regularization add to the loss function?", "expected": [["Machine Learning Notes", 3]], "answerable": true}
+{"id": "rq067", "split": "dev", "type": "direct", "question": "How does batch normalization stabilize neural network training?", "expected": [["Machine Learning Notes", 4]], "answerable": true}
+{"id": "rq068", "split": "test", "type": "paraphrase", "question": "What learnable parameters does batch normalization apply?", "expected": [["Machine Learning Notes", 4]], "answerable": true}
+{"id": "rq069", "split": "test", "type": "direct", "question": "How does dropout reduce overfitting during training?", "expected": [["Machine Learning Notes", 5]], "answerable": true}
+{"id": "rq070", "split": "dev", "type": "paraphrase", "question": "What does dropout do to neuron activations?", "expected": [["Machine Learning Notes", 5]], "answerable": true}
+{"id": "rq071", "split": "test", "type": "direct", "question": "What does cross-entropy loss measure in classification?", "expected": [["Machine Learning Notes", 6]], "answerable": true}
+{"id": "rq072", "split": "test", "type": "paraphrase", "question": "How does cross-entropy compare predicted probabilities to labels?", "expected": [["Machine Learning Notes", 6]], "answerable": true}
+{"id": "rq073", "split": "dev", "type": "direct", "question": "What is the difference between precision and recall?", "expected": [["Machine Learning Notes", 7]], "answerable": true}
+{"id": "rq074", "split": "test", "type": "paraphrase", "question": "Which metric measures the fraction of actual positives detected?", "expected": [["Machine Learning Notes", 7]], "answerable": true}
+{"id": "rq075", "split": "test", "type": "direct", "question": "What trade-off does the ROC-AUC metric evaluate?", "expected": [["Machine Learning Notes", 8]], "answerable": true}
+{"id": "rq076", "split": "dev", "type": "paraphrase", "question": "Which two rates are compared across thresholds in ROC-AUC?", "expected": [["Machine Learning Notes", 8]], "answerable": true}
+{"id": "rq077", "split": "test", "type": "direct", "question": "Which two optimization ideas does Adam combine?", "expected": [["Machine Learning Notes", 9]], "answerable": true}
+{"id": "rq078", "split": "test", "type": "paraphrase", "question": "How does Adam use past gradients and squared gradients?", "expected": [["Machine Learning Notes", 9]], "answerable": true}
+{"id": "rq079", "split": "dev", "type": "direct", "question": "When does overfitting occur in machine learning?", "expected": [["Machine Learning Notes", 10]], "answerable": true}
+{"id": "rq080", "split": "test", "type": "paraphrase", "question": "Why does an overfit model have high test error despite low training error?", "expected": [["Machine Learning Notes", 10]], "answerable": true}
+{"id": "rq081", "split": "test", "type": "direct", "question": "What is the time complexity of Dijkstra algorithm with a binary heap?", "expected": [["Algorithms Notes", 1]], "answerable": true}
+{"id": "rq082", "split": "dev", "type": "paraphrase", "question": "When does Dijkstra algorithm apply for single-source shortest paths?", "expected": [["Algorithms Notes", 1]], "answerable": true}
+{"id": "rq083", "split": "test", "type": "direct", "question": "How does Bellman-Ford handle negative edge weights?", "expected": [["Algorithms Notes", 2]], "answerable": true}
+{"id": "rq084", "split": "test", "type": "paraphrase", "question": "What is the running time of Bellman-Ford?", "expected": [["Algorithms Notes", 2]], "answerable": true}
+{"id": "rq085", "split": "dev", "type": "direct", "question": "What are the worst-case time and space complexities of merge sort?", "expected": [["Algorithms Notes", 3]], "answerable": true}
+{"id": "rq086", "split": "test", "type": "paraphrase", "question": "How does merge sort sort an array?", "expected": [["Algorithms Notes", 3]], "answerable": true}
+{"id": "rq087", "split": "test", "type": "direct", "question": "What is the worst-case time complexity of quicksort?", "expected": [["Algorithms Notes", 4]], "answerable": true}
+{"id": "rq088", "split": "dev", "type": "paraphrase", "question": "When does quicksort degrade to O(n^2) time?", "expected": [["Algorithms Notes", 4]], "answerable": true}
+{"id": "rq089", "split": "test", "type": "direct", "question": "What two properties make a problem suitable for dynamic programming?", "expected": [["Algorithms Notes", 5]], "answerable": true}
+{"id": "rq090", "split": "test", "type": "paraphrase", "question": "How does dynamic programming avoid recomputing subproblems?", "expected": [["Algorithms Notes", 5]], "answerable": true}
+{"id": "rq091", "split": "dev", "type": "direct", "question": "What data structure does breadth-first search use?", "expected": [["Algorithms Notes", 6]], "answerable": true}
+{"id": "rq092", "split": "test", "type": "paraphrase", "question": "When does BFS find shortest paths?", "expected": [["Algorithms Notes", 6]], "answerable": true}
+{"id": "rq093", "split": "test", "type": "direct", "question": "What can depth-first search compute on DAGs?", "expected": [["Algorithms Notes", 7]], "answerable": true}
+{"id": "rq094", "split": "dev", "type": "paraphrase", "question": "How does DFS explore graph branches?", "expected": [["Algorithms Notes", 7]], "answerable": true}
+{"id": "rq095", "split": "test", "type": "direct", "question": "What data structure does Kruskal algorithm use to build an MST?", "expected": [["Algorithms Notes", 8]], "answerable": true}
+{"id": "rq096", "split": "test", "type": "paraphrase", "question": "How does Kruskal algorithm select edges for a minimum spanning tree?", "expected": [["Algorithms Notes", 8]], "answerable": true}
+{"id": "rq097", "split": "dev", "type": "direct", "question": "How does chaining resolve collisions in a hash table?", "expected": [["Algorithms Notes", 9]], "answerable": true}
+{"id": "rq098", "split": "test", "type": "paraphrase", "question": "What is stored at each bucket in a chained hash table?", "expected": [["Algorithms Notes", 9]], "answerable": true}
+{"id": "rq099", "split": "test", "type": "direct", "question": "How many comparisons does binary search need in a sorted array?", "expected": [["Algorithms Notes", 10]], "answerable": true}
+{"id": "rq100", "split": "dev", "type": "paraphrase", "question": "How does binary search narrow the search interval?", "expected": [["Algorithms Notes", 10]], "answerable": true}
+{"id": "rq101", "split": "dev", "type": "unanswerable", "question": "What is the default port number for PostgreSQL?", "expected": [], "answerable": false}
+{"id": "rq102", "split": "dev", "type": "unanswerable", "question": "Who invented the Python programming language?", "expected": [], "answerable": false}
+{"id": "rq103", "split": "dev", "type": "unanswerable", "question": "What is the boiling point of liquid nitrogen?", "expected": [], "answerable": false}
+{"id": "rq104", "split": "dev", "type": "unanswerable", "question": "How many moons orbit Jupiter?", "expected": [], "answerable": false}
+{"id": "rq105", "split": "dev", "type": "unanswerable", "question": "What is the capital city of Australia?", "expected": [], "answerable": false}
+{"id": "rq106", "split": "test", "type": "unanswerable", "question": "Which HTTP status code indicates a teapot?", "expected": [], "answerable": false}
+{"id": "rq107", "split": "test", "type": "unanswerable", "question": "What is the maximum payload size of a Bluetooth Low Energy packet?", "expected": [], "answerable": false}
+{"id": "rq108", "split": "test", "type": "unanswerable", "question": "When was the Rust programming language first released?", "expected": [], "answerable": false}
+{"id": "rq109", "split": "test", "type": "unanswerable", "question": "What is the speed of light in a vacuum?", "expected": [], "answerable": false}
+{"id": "rq110", "split": "test", "type": "unanswerable", "question": "How many bits are in an IPv6 address?", "expected": [], "answerable": false}
+{"id": "rq111", "split": "test", "type": "unanswerable", "question": "What is the default block size in Hadoop HDFS?", "expected": [], "answerable": false}
+{"id": "rq112", "split": "test", "type": "unanswerable", "question": "Which sorting algorithm is used by Python Timsort?", "expected": [], "answerable": false}
+{"id": "rq113", "split": "test", "type": "unanswerable", "question": "What is the half-life of Carbon-14?", "expected": [], "answerable": false}
+{"id": "rq114", "split": "test", "type": "unanswerable", "question": "Who wrote the original MapReduce paper?", "expected": [], "answerable": false}
+{"id": "rq115", "split": "test", "type": "unanswerable", "question": "What is the default replication factor in Apache Kafka?", "expected": [], "answerable": false}

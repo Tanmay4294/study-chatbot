@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "./api";
+import NotesView, { NoteDoc } from "./NotesView";
 
 type Item = { id: string; title?: string; name?: string };
 type Pack = {
@@ -20,6 +21,7 @@ type Section = {
   title: string;
   body: string;
   excerpts: string[];
+  notes?: NoteDoc | null;
 };
 type Card = {
   id: string;
@@ -249,7 +251,11 @@ export default function Revision() {
           {detail.sections.map((s) => (
             <details key={s.id}>
               <summary>{s.title}</summary>
-              <p style={{ whiteSpace: "pre-wrap" }}>{s.body}</p>
+              {s.notes ? (
+                <NotesView notes={s.notes} />
+              ) : (
+                <p style={{ whiteSpace: "pre-wrap" }}>{s.body}</p>
+              )}
               {s.excerpts.map((e, i) => (
                 <blockquote key={i} style={{ whiteSpace: "pre-wrap" }}>
                   {e}

@@ -29,7 +29,7 @@ def timed_retrieval(fn):
 
 def reserve(db, owner, kind, amount, day=None):
     limit = (
-        settings.daily_uploads if kind == "uploads" else settings.daily_llm_token_budget
+        {"uploads": settings.daily_uploads, "llm_tokens": settings.daily_llm_token_budget, "site_builds": settings.daily_site_builds}[kind]
     )
     day = day or datetime.now(timezone.utc).date()
     result = db.scalar(
@@ -42,28 +42,52 @@ def reserve(db, owner, kind, amount, day=None):
         raise HTTPException(429, "Daily " + kind + " limit reached")
 
 
-def llm_post(*, json, timeout=60):
+def _extract_used_tokens(body: dict) -> int:
+    usage = body.get("usage") or {}
+    if isinstance(usage.get("total_tokens"), int):
+        return usage["total_tokens"]
+    if "input_tokens" in usage or "output_tokens" in usage:
+        return int(usage.get("input_tokens", 0)) + int(usage.get("output_tokens", 0))
+    if "prompt_tokens" in usage or "completion_tokens" in usage:
+        return int(usage.get("prompt_tokens", 0)) + int(
+            usage.get("completion_tokens", 0)
+        )
+    return 0
+
+
+def _reserve_llm_tokens(json_body: dict, default_output: int = 4096):
     owner = actor.get()
     if owner is None:
         raise RuntimeError("Missing generation owner")
     day = datetime.now(timezone.utc).date()
-    # A UTF-8 byte per input token is a conservative upper bound for byte-pair encodings.
-    output = 4096
-    estimate = (
-        len(jsonlib.dumps(json["messages"], ensure_ascii=False).encode()) + 128 + output
+    output = int(json_body.get("max_tokens") or default_output)
+    input_text = jsonlib.dumps(
+        {"system": json_body.get("system", ""), "messages": json_body.get("messages", [])},
+        ensure_ascii=False,
     )
+    estimate = len(input_text.encode()) + 128 + output
     with Session() as db:
         reserve(db, owner, "llm_tokens", estimate, day)
         db.commit()
+    payload = json_body if "max_tokens" in json_body else (json_body | {"max_tokens": output})
+    return owner, day, estimate, payload
+
+
+def llm_post(url=None, *, headers=None, json, timeout=60):
+    owner, day, estimate, payload = _reserve_llm_tokens(json)
+    target_url = url or settings.chat_endpoint
+    req_headers = (
+        headers
+        if headers is not None
+        else {"Authorization": "Bearer " + settings.llm_api_key.get_secret_value()}
+    )
     response = httpx.post(
-        settings.chat_endpoint, json=json | {"max_tokens": output}, timeout=timeout,
-        headers={"Authorization": "Bearer " + settings.llm_api_key.get_secret_value()},
+        target_url,
+        json=payload,
+        timeout=timeout,
+        headers=req_headers,
     )
-    used = (
-        response.json().get("usage", {}).get("total_tokens")
-        if response.is_success
-        else 0
-    )
+    used = _extract_used_tokens(response.json()) if response.is_success else 0
     if isinstance(used, int) and 0 <= used <= estimate:
         with Session() as db:
             db.execute(
@@ -74,6 +98,17 @@ def llm_post(*, json, timeout=60):
             )
             db.commit()
     return response
+
+
+def llm_stream(url, *, headers=None, json, timeout=90):
+    _, _, _, payload = _reserve_llm_tokens(json)
+    return httpx.stream(
+        "POST",
+        url,
+        headers=headers or {},
+        json=payload,
+        timeout=timeout,
+    )
 
 
 def configure(app):

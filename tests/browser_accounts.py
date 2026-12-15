@@ -59,6 +59,9 @@ with sync_playwright() as playwright:
     expect(page.get_by_role("button",name="Lecture [1]",exact=True)).to_have_count(2)
     page.get_by_role("button",name="Read aloud").last.click()
     expect(page.locator("audio")).to_be_visible(timeout=60000)
+    page.get_by_role("button",name="Diagram this").last.click()
+    expect(page.get_by_role("img",name="Diagram of this answer")).to_be_visible()
+    expect(page.locator("figure figcaption")).to_contain_text("contains")
     page.get_by_role('button', name='Bookmark passage').click()
     expect(page.get_by_text('Passage bookmarked',exact=True)).to_be_visible()
     page.get_by_role("button", name="Semantic search").click()
@@ -219,6 +222,36 @@ with sync_playwright() as playwright:
     assert graph_image.evaluate('(img)=>img.complete && img.naturalWidth>0')
     assert not [url for url in graph_requests if url.startswith(('http:','https:'))]
     graph_context.close()
+    page.get_by_role("link",name="Studio",exact=True).click()
+    page.get_by_label("Source document").select_option(label="Lecture")
+    with tempfile.TemporaryDirectory() as directory:
+        for style in ("glass","neo-brutal","minimal","neon","notebook"):
+            page.get_by_label("Website style").select_option(style)
+            with page.expect_response(lambda r:r.request.method=="POST" and r.url.endswith("/sites")) as created:
+                page.get_by_role("button",name="Build website").click()
+            assert created.value.status==201
+            job=created.value.json()["id"]
+            preview=page.locator('iframe[title="Study website"]')
+            expect(preview).to_have_attribute("src","/api/sites/"+job+"/html")
+            expect(preview).to_have_attribute("sandbox","allow-scripts")
+            frame=preview.content_frame
+            expect(frame.get_by_role("heading",name="Study notes")).to_be_visible()
+            blocked=frame.locator("body").evaluate("""() => {try {void document.cookie; return false} catch(e) {return e.name === 'SecurityError'}}""")
+            assert blocked
+            with page.expect_download() as file:
+                page.get_by_role("link",name="Download study website").click()
+            path=Path(directory)/(style+".html")
+            file.value.save_as(path)
+            offline=browser.new_context(offline=True)
+            tab=offline.new_page()
+            network=[]
+            tab.on("request",lambda r:network.append(r.url))
+            tab.goto(path.as_uri())
+            expect(tab.locator("section")).to_have_count(6)
+            tab.locator("#cards summary").first.click()
+            expect(tab.locator("#cards details").first).to_have_attribute("open","")
+            assert not [url for url in network if url.startswith(("http:","https:"))]
+            offline.close()
     page.context.close()
     if demo: page.video.path().rename(Path(demo)/"workspace-and-cited-comparison.webm")
     browser.close()

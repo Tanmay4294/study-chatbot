@@ -1,0 +1,62 @@
+{
+  "Database Systems Notes": [
+    "Two-phase locking (2PL) guarantees conflict serializability by dividing transaction execution into a growing phase where locks are acquired and a shrinking phase where locks are released.",
+    "Strict two-phase locking holds all exclusive write locks until the transaction commits or aborts, preventing cascading rollbacks.",
+    "Write-ahead logging (WAL) requires that log records describing a page modification be flushed to stable storage before the dirty page itself is written to disk.",
+    "Multiversion concurrency control (MVCC) allows read-only transactions to read a consistent snapshot without blocking concurrent writers.",
+    "A B+ tree stores all actual record pointers in leaf nodes, which are linked sequentially to support efficient range scans.",
+    "Hash indexes provide O(1) average lookup for equality predicates but cannot accelerate range queries.",
+    "Deadlock detection builds a wait-for graph and aborts the youngest transaction when a cycle is found.",
+    "ARIES recovery uses three passes: analysis to identify dirty pages and active transactions, redo to repeat history, and undo to roll back uncommitted changes.",
+    "Third Normal Form (3NF) eliminates transitive dependencies of non-prime attributes on candidate keys.",
+    "Denormalization intentionally introduces controlled redundancy to reduce expensive join operations in read-heavy analytical workloads."
+  ],
+  "Operating Systems Notes": [
+    "Virtual memory maps virtual page numbers to physical page frames using a per-process page table managed by the OS and hardware MMU.",
+    "The Translation Lookaside Buffer (TLB) is an associative hardware cache that stores recent virtual-to-physical address translations.",
+    "A page fault occurs when a process accesses a valid virtual page that is not currently resident in physical RAM, triggering a trap to the kernel.",
+    "Copy-on-write (COW) allows parent and child processes after fork() to share read-only physical pages until either process attempts a write.",
+    "Belady's anomaly is the phenomenon in FIFO page replacement where increasing the number of page frames can increase the number of page faults.",
+    "Preemptive scheduling interrupts a running process when its time quantum expires or a higher-priority process becomes ready.",
+    "A mutex provides mutual exclusion with ownership, meaning only the thread that locked the mutex may unlock it.",
+    "Condition variables allow threads to sleep atomically while releasing a mutex until another thread signals a state change.",
+    "Inode structures in Unix file systems store file metadata and block pointers separately from directory entries that map names to inode numbers.",
+    "Context switching saves the CPU registers, program counter, and stack pointer of the outgoing thread into its kernel thread control block."
+  ],
+  "Computer Networks Notes": [
+    "TCP uses a three-way handshake (SYN, SYN-ACK, ACK) to synchronize initial sequence numbers before transferring application data.",
+    "TCP congestion control uses slow start, doubling the congestion window each round-trip time until it reaches the slow-start threshold ssthresh.",
+    "Additive Increase Multiplicative Decrease (AIMD) halves the congestion window on packet loss detected by triple duplicate ACKs.",
+    "DNS resolves human-readable domain names into IP addresses using a hierarchical system of root, top-level domain, and authoritative name servers.",
+    "HTTP/2 multiplexes multiple request and response streams over a single TCP connection using binary framing to eliminate head-of-line blocking at the HTTP layer.",
+    "QUIC runs over UDP and integrates TLS 1.3 encryption directly into the transport handshake to achieve 0-RTT or 1-RTT connection setup.",
+    "ARP maps IPv4 addresses to link-layer MAC addresses within a local broadcast domain.",
+    "BGP is a path-vector routing protocol that exchanges network reachability information between autonomous systems on the Internet.",
+    "Subnetting with CIDR notation such as 192.168.1.0/24 specifies a 24-bit network prefix and 8 bits for host addresses.",
+    "TLS certificates bind a public key to a domain identity and are signed by a trusted Certificate Authority (CA)."
+  ],
+  "Machine Learning Notes": [
+    "Stochastic gradient descent (SGD) updates model parameters using gradients estimated from a small mini-batch rather than the entire dataset.",
+    "L2 regularization (ridge) adds the squared Euclidean norm of weights to the loss function, shrinking weights smoothly toward zero.",
+    "L1 regularization (lasso) adds the sum of absolute weight values, encouraging sparse solutions where irrelevant features have exact zero weights.",
+    "Batch normalization normalizes layer activations across the mini-batch and applies learnable scale and shift parameters to stabilize training.",
+    "Dropout randomly zeroes a fraction of neuron activations during training to prevent co-adaptation and reduce overfitting.",
+    "Cross-entropy loss measures the divergence between predicted class probabilities and the true one-hot label distribution.",
+    "Precision is the fraction of positive predictions that are actually correct, whereas recall is the fraction of actual positives that are detected.",
+    "The ROC-AUC metric evaluates the trade-off between true positive rate and false positive rate across all classification thresholds.",
+    "Adam combines momentum (exponentially decaying average of past gradients) with RMSProp (exponentially decaying average of squared gradients).",
+    "Overfitting occurs when a model memorizes training noise and achieves low training error but high generalization error on unseen test data."
+  ],
+  "Algorithms Notes": [
+    "Dijkstra's algorithm finds shortest paths from a single source in graphs with non-negative edge weights in O((V + E) log V) time using a binary heap.",
+    "Bellman-Ford handles negative edge weights and detects negative-weight cycles reachable from the source in O(V E) time.",
+    "Merge sort divides the array in half recursively and merges sorted halves in O(n log n) worst-case time using O(n) auxiliary space.",
+    "Quicksort achieves O(n log n) expected time with in-place partitioning, though its worst-case complexity is O(n^2) on adversarial pivots.",
+    "Dynamic programming solves problems with overlapping subproblems and optimal substructure by memoizing or tabulating subproblem solutions.",
+    "Breadth-first search (BFS) explores vertices layer by layer using a FIFO queue and finds shortest paths in unweighted graphs.",
+    "Depth-first search (DFS) explores as far as possible along each branch before backtracking and computes topological orderings of DAGs.",
+    "Kruskal's algorithm builds a minimum spanning tree by sorting edges by weight and adding them with a Union-Find (disjoint-set) structure.",
+    "A hash table with chaining resolves collisions by storing a linked list of key-value pairs at each bucket.",
+    "Binary search locates a target in a sorted array of size n in O(log n) comparisons by halving the search interval each step."
+  ]
+}

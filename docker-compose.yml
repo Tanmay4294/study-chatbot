@@ -30,7 +30,7 @@ services:
   worker:
     build: ./api
     env_file: .env
-    command: celery -A worker.app worker -l info --concurrency 2
+    command: celery -A worker.app worker -l info -Q ingest,celery --concurrency 2 --soft-time-limit 3600 --time-limit 3700
     volumes: ["./api:/srv", "files:/data/files", "models:/data/models"]
     depends_on:
       db: {condition: service_healthy}

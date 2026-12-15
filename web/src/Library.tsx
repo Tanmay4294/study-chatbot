@@ -96,7 +96,11 @@ function Preview({ doc }: { doc: Doc }) {
         Download original
       </a>
       {doc.ocr_pages.length > 0 && (
-        <p>Pages needing OCR: {doc.ocr_pages.join(", ")}</p>
+        <p>
+          {doc.status === "needs_review"
+            ? `Pages needing OCR: ${doc.ocr_pages.join(", ")}`
+            : `${doc.ocr_pages.length} ${doc.ocr_pages.length === 1 ? "page has" : "pages have"} no text (${doc.ocr_pages.join(", ")})`}
+        </p>
       )}
     </section>
   );

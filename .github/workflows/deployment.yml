@@ -23,7 +23,7 @@ jobs:
           curl --cacert /tmp/workspace-root.crt -fsS https://localhost/health | jq -e .ok
           curl --cacert /tmp/workspace-root.crt -fsS https://localhost/revision | grep 'id="root"'
           test "$(curl --cacert /tmp/workspace-root.crt -s -o /dev/null -w '%{http_code}' https://localhost/api/metrics)" = 404
-          "${dc[@]}" exec -T api alembic current | grep '0010 (head)'
+          "${dc[@]}" exec -T api alembic current --check-heads
           "${dc[@]}" exec -T prometheus promtool check rules /etc/prometheus/alerts.yml
       - name: Recover an in-flight update after a worker container restart
         timeout-minutes: 7

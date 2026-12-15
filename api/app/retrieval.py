@@ -1,4 +1,5 @@
 import json
+import re
 from collections import Counter
 from functools import lru_cache
 from typing import Literal
@@ -57,6 +58,11 @@ def check_docs(db, owner, ids):
 
 from app.ops import timed_retrieval
 
+def or_query(question: str) -> str:
+    words = list(dict.fromkeys(w.lower() for w in re.findall(r"[A-Za-z0-9]{2,}", question)))
+    return " | ".join(words[:12])
+
+
 @timed_retrieval
 def retrieve(
     db,
@@ -91,12 +97,15 @@ def retrieve(
 
     kw, vec = [], []
     if mode != "vector":
-        ts = "websearch_to_tsquery('english',:q)"
-        kw = query(
-            FIELDS
-            + base
-            + f" and c.tsv @@ {ts} order by ts_rank_cd(c.tsv,{ts}) desc,c.id limit 30"
-        )
+        tsq = or_query(question)
+        if tsq:
+            ts = "to_tsquery('english',:tsq)"
+            kw = query(
+                FIELDS
+                + base
+                + f" and c.tsv @@ {ts} order by ts_rank_cd(c.tsv,{ts}) desc,c.id limit 30",
+                {"tsq": tsq},
+            )
     if mode != "keyword":
         for m in query(
             "select distinct v.embedding_model as name,v.embedding_dim as dim" + base
@@ -132,12 +141,14 @@ def retrieve(
         else fuse(*rankings)
     )
     candidates = [rows[id] for id in ordered[:20]]
-    if mode == "reranked" and candidates:
+    if candidates:
+        to_score = candidates if mode == "reranked" else candidates[:top_k]
         for r, score in zip(
-            candidates,
-            cross_encoder().rerank(question, [r["text"] for r in candidates]),
+            to_score,
+            cross_encoder().rerank(question, [r["text"] for r in to_score]),
             strict=True,
         ):
             r["score"] = float(score)
-        candidates.sort(key=lambda r: -r["score"])
+        if mode == "reranked":
+            candidates.sort(key=lambda r: -r["score"])
     return candidates[:top_k]

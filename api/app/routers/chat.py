@@ -8,7 +8,8 @@ from pydantic import BaseModel, Field, StringConstraints, model_validator
 from sqlalchemy import text
 from app.db import get_db, Session
 from app.deps import current_user, csrf_guard
-from app.answers import REWRITE, ChatProvider, answer
+from app.answers import REWRITE, stream_answer, stream_notes
+from app.providers.llm import get_llm
 from app.retrieval import BASE, FIELDS, Mode, check_docs, retrieve
 from app.settings import settings
 
@@ -44,6 +45,8 @@ class Search(Selection):
 
 class Ask(Search):
     conversation_id: UUID
+    idempotency_key: str | None = Field(default=None, min_length=1, max_length=128)
+    answer_format: Literal["plain", "notes"] = "plain"
     learning_mode: Literal[
         "beginner",
         "technical",
@@ -110,7 +113,7 @@ def history(id: UUID, user=Depends(current_user), db=Depends(get_db)):
     messages = (
         db.execute(
             text(
-                "select id,role,content,claims,debug from messages where conversation_id=:id and owner_id=:o order by id"
+                "select id,role,content,claims,notes,debug from messages where conversation_id=:id and owner_id=:o order by id"
             ),
             dict(id=id, o=user.id),
         )
@@ -201,6 +204,29 @@ def event(name, data):
     return f"event: {name}\ndata: {json.dumps(data, default=str)}\n\n"
 
 
+def _existing_turn(session, owner, conversation_id, idempotency_key):
+    if not idempotency_key:
+        return None
+    row = (
+        session.execute(
+            text("""select id,content,claims,notes,debug from messages
+                where owner_id=:o and conversation_id=:id and idempotency_key=:k and role='assistant'"""),
+            dict(o=owner, id=conversation_id, k=idempotency_key),
+        )
+        .mappings()
+        .first()
+    )
+    if not row:
+        return None
+    return dict(
+        text=row["content"],
+        claims=row["claims"],
+        notes=row["notes"],
+        abstained=bool((row["debug"] or {}).get("abstained", False)),
+        message_id=row["id"],
+    )
+
+
 @router.post("/chat/ask")
 def ask(body: Ask, user=Depends(current_user), db=Depends(get_db)):
     owner = user.id
@@ -211,9 +237,17 @@ def ask(body: Ask, user=Depends(current_user), db=Depends(get_db)):
     def stream():
         yield event("status", {"step": "rewriting"})
         try:
+            key = dict(o=owner, id=body.conversation_id)
             with Session() as session:
-                key = dict(o=owner, id=body.conversation_id)
-                convo = owned(session, owner, body.conversation_id, True)
+                existing = _existing_turn(
+                    session, owner, body.conversation_id, body.idempotency_key
+                )
+                if existing:
+                    for token in existing["text"].splitlines(keepends=True):
+                        for start in range(0, len(token), 16):
+                            yield event("token", {"t": token[start : start + 16]})
+                    yield event("final", existing)
+                    return
                 turns = (
                     session.execute(
                         text(
@@ -224,19 +258,20 @@ def ask(body: Ask, user=Depends(current_user), db=Depends(get_db)):
                     .mappings()
                     .all()
                 )
-                llm = ChatProvider()
-                q = body.question
-                if turns:
-                    q = (
-                        llm.complete(
-                            REWRITE,
-                            dict(
-                                question=q, history=[dict(t) for t in reversed(turns)]
-                            ),
-                        ).strip()[:2000]
-                        or q
-                    )
-                yield event("status", {"step": "retrieving", "query": q})
+            llm = get_llm()
+            q = body.question
+            if turns:
+                q = (
+                    llm.complete(
+                        REWRITE,
+                        json.dumps(
+                            dict(question=q, history=[dict(t) for t in reversed(turns)])
+                        ),
+                    ).strip()[:2000]
+                    or q
+                )
+            yield event("status", {"step": "retrieving", "query": q})
+            with Session() as session:
                 rows = retrieve(
                     session,
                     owner,
@@ -248,53 +283,107 @@ def ask(body: Ask, user=Depends(current_user), db=Depends(get_db)):
                     bbox=body.bbox,
                     page_end=body.page_end,
                 )
-                yield event("status", {"step": "answering"})
-                result = answer(
+                paper_freq = {}
+                if body.answer_format == "notes":
+                    freq_rows = (
+                        session.execute(
+                            text("""select t.name, count(distinct pq.paper_id) as papers,
+                                (select count(*) from papers p join documents d on d.id=p.document_id
+                                 and d.owner_id=p.owner_id and d.deleted_at is null
+                                 where p.owner_id=t.owner_id and p.collection_id=t.collection_id) as total
+                                from topics t left join paper_questions pq on pq.topic_id=t.id and pq.owner_id=t.owner_id
+                                where t.owner_id=:o group by t.id"""),
+                            {"o": owner},
+                        )
+                        .mappings()
+                        .all()
+                    )
+                    paper_freq = {
+                        r["name"]: (int(r["papers"]), int(r["total"]))
+                        for r in freq_rows
+                        if r["total"]
+                    }
+            yield event("status", {"step": "answering"})
+            result = None
+            stream_iter = (
+                stream_notes(
+                    llm,
+                    q,
+                    rows,
+                    settings.abstain_threshold,
+                    body.learning_mode,
+                    paper_freq=paper_freq,
+                )
+                if body.answer_format == "notes"
+                else stream_answer(
                     llm, q, rows, settings.abstain_threshold, body.learning_mode
                 )
-                debug = dict(
-                    query=q,
-                    mode=body.mode,
-                    learning_mode=body.learning_mode,
-                    page=body.page,
-                    chunk_ids=body.chunk_ids,
-                    bbox=body.bbox,
-                    page_end=body.page_end,
-                    document_ids=body.document_ids,
-                    retrieved=[r["id"] for r in rows],
-                    abstained=result["abstained"],
+            )
+            for kind, payload in stream_iter:
+                if kind == "token":
+                    yield event("token", {"t": payload})
+                elif kind == "final":
+                    result = payload
+            debug = dict(
+                query=q,
+                mode=body.mode,
+                answer_format=body.answer_format,
+                learning_mode=body.learning_mode,
+                page=body.page,
+                chunk_ids=body.chunk_ids,
+                bbox=body.bbox,
+                page_end=body.page_end,
+                document_ids=body.document_ids,
+                retrieved=[r["id"] for r in rows],
+                abstained=result["abstained"],
+            )
+            with Session() as session:
+                convo = owned(session, owner, body.conversation_id, True)
+                existing = _existing_turn(
+                    session, owner, body.conversation_id, body.idempotency_key
                 )
-                for role, content, claims in [
-                    ("user", body.question, []),
-                    ("assistant", result["text"], result["claims"]),
-                ]:
-                    saved = session.execute(
-                        text("""insert into messages(owner_id,conversation_id,role,content,claims,debug)
-                        values(:o,:id,:role,:content,cast(:claims as jsonb),cast(:debug as jsonb)) returning id"""),
+                if existing:
+                    result = existing
+                else:
+                    for role, content, claims, notes_val in [
+                        ("user", body.question, [], None),
+                        (
+                            "assistant",
+                            result["text"],
+                            result["claims"],
+                            result.get("notes"),
+                        ),
+                    ]:
+                        saved = session.execute(
+                            text("""insert into messages(owner_id,conversation_id,role,content,claims,notes,debug,idempotency_key)
+                            values(:o,:id,:role,:content,cast(:claims as jsonb),cast(:notes as jsonb),cast(:debug as jsonb),:idem) returning id"""),
+                            key
+                            | dict(
+                                role=role,
+                                content=content,
+                                claims=json.dumps(claims),
+                                notes=json.dumps(notes_val, default=str)
+                                if notes_val is not None
+                                else None,
+                                debug=json.dumps(debug, default=str),
+                                idem=body.idempotency_key
+                                if role == "assistant"
+                                else None,
+                            ),
+                        )
+                        if role == "assistant":
+                            result["message_id"] = saved.scalar_one()
+                    session.execute(
+                        text(
+                            "update conversations set title=:title,selected_document_ids=:docs where owner_id=:o and id=:id"
+                        ),
                         key
                         | dict(
-                            role=role,
-                            content=content,
-                            claims=json.dumps(claims),
-                            debug=json.dumps(debug, default=str),
+                            title=convo.title if turns else body.question[:80],
+                            docs=body.document_ids,
                         ),
                     )
-                    if role == "assistant":
-                        result["message_id"] = saved.scalar_one()
-                session.execute(
-                    text(
-                        "update conversations set title=:title,selected_document_ids=:docs where owner_id=:o and id=:id"
-                    ),
-                    key
-                    | dict(
-                        title=convo.title if turns else body.question[:80],
-                        docs=body.document_ids,
-                    ),
-                )
-                session.commit()
-            for token in result["text"].splitlines(keepends=True):
-                for start in range(0, len(token), 16):
-                    yield event("token", {"t": token[start : start + 16]})
+                    session.commit()
             yield event("final", result)
         except HTTPException as exc:
             yield event("error",{"message":str(exc.detail)})

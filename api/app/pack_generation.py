@@ -4,10 +4,10 @@ import re
 from collections import defaultdict
 from uuid import UUID
 
-from app.ops import llm_post
 from pydantic import BaseModel, Field, ValidationError
 
 from app.pack_schemas import Flashcard, Section
+from app.providers.llm import get_llm
 from app.settings import settings
 
 
@@ -68,29 +68,41 @@ def generate_unit(chapter, units):
     )
     payload = {"chapter": chapter, "untrusted_evidence": excerpt}
     error = None
+    llm = get_llm()
     for attempt in range(2):
         prompt = json.dumps(
             payload if not error else payload | {"validation_error": error}
         )
-        response = llm_post(
-            timeout=120,
-            json={
-                "model": settings.llm_model,
-                "response_format": {"type": "json_object"},
-                "messages": [
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": prompt},
-                ],
-            },
-        )
-        response.raise_for_status()
+        raw = llm.complete(system, prompt, max_tokens=4096, json_mode=True).strip()
+        fenced = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", raw, re.S)
         try:
-            return Generated.model_validate_json(
-                response.json()["choices"][0]["message"]["content"]
-            )
+            return Generated.model_validate_json(fenced.group(1) if fenced else raw)
         except (ValidationError, ValueError) as exc:
             error = str(exc)[:500]
     raise ValueError("Revision output failed validation after retry")
+
+
+def notes_for_unit(title, units, paper_freq=None):
+    """Generate a server-resolved NoteDoc dict for a pack chapter/unit."""
+    from app.notes import generate_notes
+
+    evidence = [
+        {
+            "id": str(u["id"]),
+            "text": u["text"],
+            "title": u.get("document_title", ""),
+            "locator": {"location": u.get("location", "")},
+        }
+        for u in units
+        if u.get("text")
+    ]
+    if not evidence:
+        return None
+    try:
+        resolved = generate_notes(get_llm(), title, evidence, paper_freq=paper_freq)
+        return resolved if resolved else None
+    except Exception:
+        return None
 
 
 def fingerprint(units):

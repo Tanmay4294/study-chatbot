@@ -3,6 +3,7 @@ from app.settings import settings
 
 app = Celery("study", broker=settings.redis_url)
 app.conf.imports = ("worker.ingest", "worker.packs", "worker.audio")
+app.conf.task_routes = {"worker.ingest.process_version": {"queue": "ingest"}}
 app.conf.beat_schedule = {
     "recover-audio": {"task": "worker.audio.reconcile", "schedule": 60.0},
     "recover-ingestion": {"task": "worker.ingest.reconcile", "schedule": 60.0},

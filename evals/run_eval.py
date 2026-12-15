@@ -16,8 +16,13 @@ from app.settings import settings
 root = Path(__file__).resolve().parent
 out = root / "results"
 out.mkdir(exist_ok=True)
+dataset = os.getenv("EVAL_DATASET", "default")
+corpus_file = "realistic_corpus.json" if dataset == "realistic" else "corpus.json"
+questions_file = (
+    "realistic_questions.jsonl" if dataset == "realistic" else "questions.jsonl"
+)
 questions = [
-    json.loads(line) for line in (root / "questions.jsonl").read_text().splitlines()
+    json.loads(line) for line in (root / questions_file).read_text().splitlines()
 ]
 client = TestClient(app)
 r = client.post(
@@ -30,7 +35,7 @@ r.raise_for_status()
 owner = r.json()["id"]
 client.headers["X-CSRF-Token"] = client.cookies["csrf"]
 docs = []
-for title, pages in json.loads((root / "corpus.json").read_text()).items():
+for title, pages in json.loads((root / corpus_file).read_text()).items():
     with pymupdf.open() as pdf:
         for passage in pages:
             pdf.new_page().insert_textbox((50, 50, 550, 350), passage)
@@ -113,6 +118,7 @@ for split in ("dev", "test"):
                 all_sources_at_5=sum(d["all_sources"] for d in known) / len(known),
                 correct_abstentions=sum(d["abstained"] for d in unknown),
                 unanswerable=len(unknown),
+                wrong_answers=sum(not d["abstained"] for d in unknown),
                 false_abstentions=sum(d["abstained"] for d in known),
                 p95_ms=sorted(d["ms"] for d in subset)[
                     math.ceil(0.95 * len(subset)) - 1

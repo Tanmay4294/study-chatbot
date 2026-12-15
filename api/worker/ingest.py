@@ -23,6 +23,17 @@ def embedder():
     )
 
 
+def beat(db, key):
+    """Refresh updated_at and commit staged rows (invisible until publish)."""
+    db.execute(
+        text(
+            "update document_versions set updated_at=now() where id=:v and owner_id=:o"
+        ),
+        key,
+    )
+    db.commit()
+
+
 def run(owner, version):
     key = dict(o=owner, v=version)
     # Only one worker may process a version. Session-level lock spans status commits.
@@ -50,12 +61,24 @@ def run(owner, version):
                 ):
                     return
                 key["d"] = row.document_id
-                db.execute(
+                attempts = db.execute(
                     text(
-                        "update document_versions set status='processing',updated_at=now() where id=:v and owner_id=:o"
+                        "update document_versions set attempts=attempts+1,status='processing',updated_at=now() where id=:v and owner_id=:o returning attempts"
                     ),
                     key,
-                )
+                ).scalar_one()
+                if attempts > 3:
+                    db.execute(
+                        text(
+                            "update document_versions set status='failed',error=:error,updated_at=now() where id=:v and owner_id=:o"
+                        ),
+                        key
+                        | {
+                            "error": "Failed three times. The file may be too large or damaged."
+                        },
+                    )
+                    db.commit()
+                    return
                 db.commit()
                 try:
                     is_image = Path(row.storage_path).suffix.lower() in (
@@ -64,10 +87,14 @@ def run(owner, version):
                         ".jpeg",
                     )
                     units = [] if is_image else list(blocks(row.storage_path))
+                    total_pages = len({u["page"] for u in units if u.get("page")})
                     pages = sorted({b["page"] for b in units if b.get("needs_ocr")})
                     if is_image:
                         pages = [1]
-                    if pages and not row.ocr_confirmed:
+                    needs_ocr_review = is_image or (
+                        bool(pages) and (len(pages) / max(total_pages, 1) > 0.30)
+                    )
+                    if pages and needs_ocr_review and not row.ocr_confirmed:
                         db.execute(
                             text(
                                 "delete from ocr_pages where version_id=:v and owner_id=:o"
@@ -103,6 +130,7 @@ def run(owner, version):
                                         "confidence": word["confidence"],
                                     },
                                 )
+                            beat(db, key)
                         if pages:
                             live = db.execute(
                                 text(
@@ -164,6 +192,7 @@ def run(owner, version):
                                 ),
                             )
                             n += 1
+                        beat(db, key)
                     published = db.execute(
                         text(
                             """update documents set current_version_id=:v where id=:d and owner_id=:o and deleted_at is null"""
@@ -183,11 +212,17 @@ def run(owner, version):
                     db.commit()
                 except Exception as exc:
                     db.rollback()
+                    detail = str(exc).strip()
+                    reason = (
+                        f"Ingestion failed ({type(exc).__name__}): {detail[:200]}"
+                        if detail
+                        else f"Ingestion failed ({type(exc).__name__})"
+                    )
                     db.execute(
                         text(
                             "update document_versions set status='failed',error=:error,updated_at=now() where id=:v and owner_id=:o"
                         ),
-                        dict(**key, error=f"Ingestion failed ({type(exc).__name__})"),
+                        dict(**key, error=reason),
                     )
                     db.commit()
                     raise

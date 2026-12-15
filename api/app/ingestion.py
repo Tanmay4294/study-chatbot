@@ -7,6 +7,20 @@ from docx.text.paragraph import Paragraph
 import tiktoken
 
 
+def decode_text(data: bytes) -> str:
+    """Decode plain text from UTF-8, UTF-16 (with BOM), or Windows-1252/Latin-1."""
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return data.decode("utf-16")
+    if b"\0" in data:
+        raise ValueError("Binary file contains null bytes")
+    for enc in ("utf-8-sig", "cp1252"):
+        try:
+            return data.decode(enc)
+        except UnicodeDecodeError:
+            continue
+    return data.decode("cp1252", errors="replace")
+
+
 def blocks(path):
     suffix = Path(path).suffix
     if suffix == ".pdf":
@@ -47,9 +61,9 @@ def blocks(path):
                         section=section,
                     )
     else:
-        with open(path, encoding="utf-8-sig") as stream:
-            for n, line in enumerate(stream, 1):
-                yield dict(text=line.rstrip("\n"), lines=[n, n])
+        text = decode_text(Path(path).read_bytes())
+        for n, line in enumerate(text.splitlines(), 1):
+            yield dict(text=line, lines=[n, n])
 
 
 @lru_cache

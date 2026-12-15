@@ -175,3 +175,93 @@ def test_chunk_boundaries():
         assert len(encoding().encode_ordinary(row["text"])) <= 400
     assert [r["locator"]["page"] for r in rows] == [1, 1, 1, 2, 2, 2]
     assert sum(len(encoding().encode_ordinary(r["text"])) for r in rows) > 1802
+
+
+def test_b2_partial_ocr_gate(monkeypatch):
+    c, owner = account()
+    with pymupdf.open() as pdf:
+        for i in range(3):
+            pdf.new_page().insert_text(
+                (72, 72),
+                f"Page {i + 1} has plenty of searchable study text about algorithms.",
+            )
+        pdf.new_page()  # 1 of 4 pages (25% <= 30%) has no text
+        pdf_bytes = pdf.tobytes()
+    with monkeypatch.context() as patch:
+        patch.setattr(library, "enqueue", lambda *_: None)
+        res = upload(c, "Mixed.pdf", pdf_bytes).json()
+    ingest.run(owner, res["version_id"])
+    doc = c.get("/documents/" + res["document_id"]).json()
+    assert doc["status"] == "ready"
+    assert doc["ocr_pages"] == [4]
+    hits = c.post(
+        "/search",
+        json={
+            "document_ids": [res["document_id"]],
+            "question": "algorithms",
+            "mode": "keyword",
+        },
+    ).json()
+    assert len(hits) == 3
+
+
+def test_b1_attempts_cap_and_150_page_scan(monkeypatch):
+    c, owner = account()
+    with monkeypatch.context() as patch:
+        patch.setattr(library, "enqueue", lambda *_: None)
+        res = upload(c, "Cap.txt", b"Attempt cap test").json()
+    version = res["version_id"]
+    with Session() as db:
+        db.execute(
+            text("update document_versions set attempts=3 where id=:v"),
+            {"v": version},
+        )
+        db.commit()
+    ingest.run(owner, version)
+    doc = c.get("/documents/" + res["document_id"]).json()
+    assert doc["status"] == "failed"
+    assert "Failed three times" in doc["error"]
+
+    # 150-page scanned PDF finishes cleanly with per-page heartbeat
+    with pymupdf.open() as pdf:
+        for _ in range(150):
+            pdf.new_page()
+        big_pdf = pdf.tobytes()
+    with monkeypatch.context() as patch:
+        patch.setattr(library, "enqueue", lambda *_: None)
+        big = upload(c, "Scan150.pdf", big_pdf).json()
+
+    class FastOCR:
+        def words(self, _image):
+            return []
+
+    with monkeypatch.context() as patch:
+        patch.setattr(ingest, "provider", lambda: FastOCR())
+        ingest.run(owner, big["version_id"])
+    assert c.get("/documents/" + big["document_id"]).json()["status"] == "needs_review"
+    with monkeypatch.context() as patch:
+        patch.setattr("app.routers.ocr.enqueue", lambda *_: None)
+        assert (
+            c.post(
+                f"/documents/{big['document_id']}/ocr/confirm", json={"skip": True}
+            ).status_code
+            == 202
+        )
+    ingest.run(owner, big["version_id"])
+    assert c.get("/documents/" + big["document_id"]).json()["status"] == "ready"
+
+
+def test_b7_text_encodings(monkeypatch):
+    c, owner = account()
+    cp1252_bytes = "Café notes — section 1".encode("cp1252")
+    with monkeypatch.context() as patch:
+        patch.setattr(library, "enqueue", lambda *_: None)
+        res = upload(c, "WindowsNotes.txt", cp1252_bytes)
+    assert res.status_code == 202, res.text
+    ingest.run(owner, res.json()["version_id"])
+    preview = c.get(f"/documents/{res.json()['document_id']}/preview").json()
+    assert "Café" in preview[0]["text"]
+
+    bad = upload(c, "Binary.txt", b"\x00\x01\x02\x03")
+    assert bad.status_code == 415
+    assert "binary" in bad.json()["detail"].lower() or "encoding" in bad.json()["detail"].lower()

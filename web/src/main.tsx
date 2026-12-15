@@ -19,6 +19,7 @@ import { api } from "./api";
 import { Button } from "./components/Button";
 import "./style.css";
 import Library from "./Library";
+import Studio from "./Studio";
 import Audio from "./Audio";
 import Chat from "./Chat";
 import Revision from "./Revision";
@@ -42,6 +43,7 @@ const sections = [
   "Practice",
   "Research",
   "Audio",
+  "Studio",
 ];
 const empty = [
   "Your document library is empty.",
@@ -150,6 +152,8 @@ function Workspace() {
         {error && <p role="alert">{error}</p>}
         {selected === "Library" ? (
           <Library />
+        ) : selected === "Studio" ? (
+          <Studio />
         ) : selected === "Audio" ? (
           <Audio />
         ) : selected === "Research" ? (

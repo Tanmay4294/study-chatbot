@@ -106,3 +106,83 @@ def test_chat_flow():
     assert c.delete("/documents/" + doc).status_code == 204
     for mode in ("keyword", "vector", "hybrid", "reranked"):
         assert c.post("/search", json=q | dict(mode=mode)).status_code == 404
+
+
+def test_b3_abbreviations_parse_claims():
+    evidence = [
+        dict(
+            id="c1",
+            title="Concurrency",
+            locator={"page": 1},
+            text="Locks are used, e.g. two-phase locking. See Fig. 3 and Dr. Smith.",
+        )
+    ]
+    claims1 = parse_claims(
+        "Locks are used, e.g. two-phase locking [E1].", evidence
+    )
+    assert len(claims1) == 1
+    assert claims1[0]["supported"] is True
+    assert claims1[0]["text"] == "Locks are used, e.g. two-phase locking."
+
+    claims2 = parse_claims(
+        "See Fig. 3 and Dr. Smith for details [E1].", evidence
+    )
+    assert len(claims2) == 1
+    assert claims2[0]["supported"] is True
+    assert claims2[0]["text"] == "See Fig. 3 and Dr. Smith for details."
+
+
+def test_b4_b5_b8_keyword_or_abstention_idempotency():
+    c, _ = account()
+    with pymupdf.open() as pdf:
+        pdf.new_page().insert_text(
+            (72, 72),
+            "Two-phase locking prevents dirty reads and ensures serializability.",
+        )
+        data = pdf.tobytes()
+    doc = upload(c, "Locking.pdf", data).json()["document_id"]
+    ready(c, doc)
+    docs = {"document_ids": [doc]}
+    convo = c.post("/conversations", json=docs).json()["id"]
+
+    # B4: natural multi-word question with non-matching words still hits in keyword mode
+    kw_hits = c.post(
+        "/search",
+        json=docs
+        | dict(
+            question="How does two-phase locking prevent anomalies?",
+            mode="keyword",
+        ),
+    ).json()
+    assert len(kw_hits) == 1
+
+    def ask_mode(question, mode, idempotency_key=None):
+        payload = docs | dict(
+            question=question,
+            conversation_id=convo,
+            mode=mode,
+        )
+        if idempotency_key:
+            payload["idempotency_key"] = idempotency_key
+        response = c.post("/chat/ask", json=payload)
+        events = [
+            (p[0][7:], json.loads(p[1][6:]))
+            for block in response.text.strip().split("\n\n")
+            if (p := block.splitlines())
+        ]
+        return events[-1][1]
+
+    # B5: vector and hybrid modes refuse absent-fact questions
+    assert ask_mode("What is the boiling point of liquid nitrogen?", "vector")[
+        "abstained"
+    ]
+    assert ask_mode("What is the boiling point of liquid nitrogen?", "hybrid")[
+        "abstained"
+    ]
+
+    # B8: idempotency_key deduplicates repeated turns
+    first = ask_mode("What does two-phase locking prevent?", "keyword", "turn-1")
+    second = ask_mode("What does two-phase locking prevent?", "keyword", "turn-1")
+    assert first["message_id"] == second["message_id"]
+    msgs = c.get("/conversations/" + convo).json()["messages"]
+    assert sum(1 for m in msgs if m["role"] == "assistant" and m["id"] == first["message_id"]) == 1

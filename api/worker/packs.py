@@ -2,9 +2,15 @@ import json
 from uuid import UUID
 from sqlalchemy import text
 from app.db import engine, Session
-from app.pack_generation import fingerprint, generate_unit, groups, validated_section
+from app.pack_generation import (
+    Generated,
+    fingerprint,
+    generate_unit,
+    groups,
+    notes_for_unit,
+    validated_section,
+)
 from app.pack_schemas import Flashcard
-from app.pack_generation import Generated
 from app.updates import digest, signature, model_version
 from app.ops import actor
 from worker.app import app
@@ -73,7 +79,7 @@ def build(owner, pack_id):
                     }
                     reused_units = {}
 
-                    def save(kind, title, body, units):
+                    def save(kind, title, body, units, notes=None):
                         record = validated_section(title, body, units)
                         n = ordinals.get(kind, 0)
                         ordinals[kind] = n + 1
@@ -114,8 +120,8 @@ def build(owner, pack_id):
                             )
                             return str(prior.id)
                         section_id = db.execute(
-                            text("""insert into pack_sections(pack_id,kind,ordinal,title,body,chunk_ids,source_fingerprint,prompt_version,excerpts)
-                            values(:p,:kind,:n,:title,:body,:ids,:fingerprint,'phase4-v1',cast(:excerpts as jsonb)) returning id"""),
+                            text("""insert into pack_sections(pack_id,kind,ordinal,title,body,chunk_ids,source_fingerprint,prompt_version,excerpts,notes)
+                            values(:p,:kind,:n,:title,:body,:ids,:fingerprint,'phase4-v1',cast(:excerpts as jsonb),cast(:notes as jsonb)) returning id"""),
                             {
                                 "p": pack_id,
                                 "kind": kind,
@@ -125,6 +131,9 @@ def build(owner, pack_id):
                                 "ids": record.chunk_ids,
                                 "fingerprint": fingerprint(units),
                                 "excerpts": json.dumps(excerpts),
+                                "notes": json.dumps(notes, default=str)
+                                if notes is not None
+                                else None,
                             },
                         ).scalar_one()
                         db.execute(
@@ -149,6 +158,24 @@ def build(owner, pack_id):
                         return str(section_id)
 
                     used_refs = set()
+                    measured = (
+                        db.execute(
+                            text("""select t.name,count(distinct q.paper_id) as papers,
+                            (select count(*) from papers p join documents d on d.id=p.document_id and d.owner_id=p.owner_id and d.deleted_at is null where p.owner_id=t.owner_id and p.collection_id=t.collection_id) as total
+                            from topics t left join paper_questions q on q.topic_id=t.id and q.owner_id=t.owner_id
+                            where t.owner_id=:o and t.collection_id=:c group by t.id"""),
+                            {"o": owner, "c": pack.collection_id},
+                        )
+                        .mappings()
+                        .all()
+                        if pack.collection_id
+                        else []
+                    )
+                    paper_freq = {
+                        r["name"]: (int(r["papers"]), int(r["total"]))
+                        for r in measured
+                        if r["total"]
+                    }
                     for title, units in groups(snapshot):
                         sig = signature(title, units, pack.settings)
                         cached = db.scalar(
@@ -171,8 +198,15 @@ def build(owner, pack_id):
                             ),
                             args | {"sig": sig, "r": result.model_dump_json()},
                         )
+                        chapter_notes = notes_for_unit(
+                            title, units, paper_freq=paper_freq
+                        )
                         section_id = save(
-                            "chapter_summary", title, result.summary, units
+                            "chapter_summary",
+                            title,
+                            result.summary,
+                            units,
+                            notes=chapter_notes,
                         )
                         generated.append((title, units, result, section_id))
                         db.commit()

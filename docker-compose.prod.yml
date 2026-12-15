@@ -8,6 +8,7 @@ x-app: &app
     COOKIE_SECURE: "true"
     REDIS_URL: redis://redis:6379/0
     FILE_ROOT: /data/files
+    DAILY_SITE_BUILDS: ${DAILY_SITE_BUILDS:-10}
     DAILY_UPLOADS: ${DAILY_UPLOADS:-30}
     MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-25}
     DAILY_LLM_TOKEN_BUDGET: ${DAILY_LLM_TOKEN_BUDGET:-200000}
@@ -62,7 +63,7 @@ services:
       retries: 40
   worker:
     <<: *app
-    command: celery -A worker.app worker -l INFO --concurrency 2 --soft-time-limit 600 --time-limit 660
+    command: celery -A worker.app worker -l INFO -Q ingest,celery --concurrency 2 --soft-time-limit 3600 --time-limit 3700
   beat:
     <<: *app
     volumes: [beat:/data/beat]

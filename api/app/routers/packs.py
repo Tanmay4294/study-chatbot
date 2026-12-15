@@ -194,7 +194,7 @@ def get_pack(id: UUID, user=Depends(current_user), db=Depends(get_db)):
     sections = (
         db.execute(
             text(
-                "select id,kind,title,body,chunk_ids,excerpts from revision_sections where pack_id=:p order by kind,ordinal"
+                "select id,kind,title,body,chunk_ids,excerpts,notes from revision_sections where pack_id=:p order by kind,ordinal"
             ),
             {"p": id},
         )
@@ -281,7 +281,7 @@ def save_answer(
     message = (
         db.execute(
             text(
-                "select claims from messages where id=:m and owner_id=:o and conversation_id=:c and role='assistant'"
+                "select claims,notes,content from messages where id=:m and owner_id=:o and conversation_id=:c and role='assistant'"
             ),
             {"m": body.message_id, "o": user.id, "c": pack.conversation_id},
         )
@@ -290,10 +290,25 @@ def save_answer(
     )
     if not message:
         raise HTTPException(404, "Answer unavailable")
-    claims = [c for c in message.claims if c.get("supported") and c.get("sources")]
-    if not claims or len(claims) != len(message.claims):
-        raise HTTPException(422, "Answer must have citations for every claim")
-    ids = list(dict.fromkeys(UUID(s["chunk_id"]) for c in claims for s in c["sources"]))
+    notes_data = message.get("notes")
+    if notes_data:
+        note_ids = []
+        for k in ("one_line", "mnemonic"):
+            if notes_data.get(k):
+                note_ids.extend(notes_data[k].get("chunk_ids", []))
+        for k in ("key_points", "tables", "terms", "steps", "formulas", "exam_tips"):
+            for item in notes_data.get(k, []):
+                note_ids.extend(item.get("chunk_ids", []))
+        ids = list(dict.fromkeys(UUID(cid) for cid in note_ids))
+        if not ids:
+            raise HTTPException(422, "Answer must have citations")
+        body_text = message["content"]
+    else:
+        claims = [c for c in message.claims if c.get("supported") and c.get("sources")]
+        if not claims or len(claims) != len(message.claims):
+            raise HTTPException(422, "Answer must have citations for every claim")
+        ids = list(dict.fromkeys(UUID(s["chunk_id"]) for c in claims for s in c["sources"]))
+        body_text = " ".join(c["text"] for c in claims)
     snapshot = {u["id"]: u for u in pack.source_snapshot}
     if any(str(cid) not in snapshot for cid in ids):
         raise HTTPException(422, "Answer sources are not in this pack snapshot")
@@ -316,15 +331,16 @@ def save_answer(
         {"p": id},
     )
     sid = db.scalar(
-        text("""insert into pack_sections(pack_id,kind,ordinal,title,body,chunk_ids,source_fingerprint,prompt_version,excerpts)
-        values(:p,'saved_answer',:n,'Saved chat answer',:body,:ids,:fingerprint,'saved-answer-v1',cast(:excerpts as jsonb)) returning id"""),
+        text("""insert into pack_sections(pack_id,kind,ordinal,title,body,chunk_ids,source_fingerprint,prompt_version,excerpts,notes)
+        values(:p,'saved_answer',:n,'Saved chat answer',:body,:ids,:fingerprint,'saved-answer-v1',cast(:excerpts as jsonb),cast(:notes as jsonb)) returning id"""),
         {
             "p": id,
             "n": ordinal,
-            "body": " ".join(c["text"] for c in claims),
+            "body": body_text,
             "ids": ids,
             "fingerprint": hashlib.sha256(json.dumps(excerpts).encode()).hexdigest(),
             "excerpts": json.dumps(excerpts),
+            "notes": json.dumps(notes_data, default=str) if notes_data is not None else None,
         },
     )
     db.execute(
