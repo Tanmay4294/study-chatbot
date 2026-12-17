@@ -46,4 +46,4 @@ Omit the date argument to restore the latest snapshot. The restore check selects
 
 ## Portfolio artifacts
 
-The workspace CI run publishes `portfolio-demo` with Chromium recordings of cited comparisons and the offline revision pack. The retrieval workflow publishes `retrieval-results` with the commit ID, held-out and development metrics, per-question evidence and a short results video. The benchmark uses the Phase 3 fixture corpus. Its human citation-review worksheet remains separate from the automated measurements.
+The workspace CI run publishes `portfolio-demo` with Chromium recordings of upload, cited chat and notes, a diagram, a study website, cited comparisons and the offline revision pack. The retrieval workflow publishes `retrieval-results` with the commit ID, fixture and real-material held-out and development metrics including the false-refusal rate, per-question evidence and two short results videos. Its human citation-review worksheet remains separate from the automated measurements.

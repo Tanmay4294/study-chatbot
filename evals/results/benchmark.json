@@ -1,5 +1,6 @@
 {
-  "commit": "ec4549d9e451b4fdc7c3b0f5073a16be6735c554",
+  "dataset": "default",
+  "commit": "e9d68ceae26db814a6854745be4c8b44461c1af9",
   "embedding": "BAAI/bge-small-en-v1.5",
   "reranker": "Xenova/ms-marco-MiniLM-L-6-v2",
   "generation": "fake",
@@ -9,13 +10,15 @@
       "split": "dev",
       "mode": "keyword",
       "n": 10,
-      "hit_at_5": 0.375,
-      "mrr": 0.375,
-      "all_sources_at_5": 0.375,
+      "hit_at_5": 0.875,
+      "mrr": 0.875,
+      "all_sources_at_5": 0.875,
       "correct_abstentions": 2,
       "unanswerable": 2,
-      "false_abstentions": 5,
-      "p95_ms": 1.0653770000033091
+      "wrong_answers": 0,
+      "false_abstentions": 3,
+      "false_refusal_rate": 0.375,
+      "p95_ms": 1779.5923019999975
     },
     {
       "split": "dev",
@@ -24,10 +27,12 @@
       "hit_at_5": 1.0,
       "mrr": 0.9375,
       "all_sources_at_5": 1.0,
-      "correct_abstentions": 0,
+      "correct_abstentions": 2,
       "unanswerable": 2,
-      "false_abstentions": 0,
-      "p95_ms": 7.631114000020034
+      "wrong_answers": 0,
+      "false_abstentions": 3,
+      "false_refusal_rate": 0.375,
+      "p95_ms": 21.65543199998865
     },
     {
       "split": "dev",
@@ -36,10 +41,12 @@
       "hit_at_5": 1.0,
       "mrr": 0.9375,
       "all_sources_at_5": 1.0,
-      "correct_abstentions": 0,
+      "correct_abstentions": 2,
       "unanswerable": 2,
-      "false_abstentions": 0,
-      "p95_ms": 8.439570999996704
+      "wrong_answers": 0,
+      "false_abstentions": 3,
+      "false_refusal_rate": 0.375,
+      "p95_ms": 17.297373000019434
     },
     {
       "split": "dev",
@@ -50,20 +57,24 @@
       "all_sources_at_5": 1.0,
       "correct_abstentions": 2,
       "unanswerable": 2,
+      "wrong_answers": 0,
       "false_abstentions": 2,
-      "p95_ms": 102.0282530000145
+      "false_refusal_rate": 0.25,
+      "p95_ms": 65.32012800002462
     },
     {
       "split": "test",
       "mode": "keyword",
       "n": 20,
-      "hit_at_5": 0.29411764705882354,
-      "mrr": 0.29411764705882354,
-      "all_sources_at_5": 0.29411764705882354,
-      "correct_abstentions": 3,
+      "hit_at_5": 0.8235294117647058,
+      "mrr": 0.8235294117647058,
+      "all_sources_at_5": 0.8235294117647058,
+      "correct_abstentions": 2,
       "unanswerable": 3,
-      "false_abstentions": 12,
-      "p95_ms": 1.1363810000091235
+      "wrong_answers": 1,
+      "false_abstentions": 4,
+      "false_refusal_rate": 0.23529411764705882,
+      "p95_ms": 10.49934799999619
     },
     {
       "split": "test",
@@ -72,10 +83,12 @@
       "hit_at_5": 1.0,
       "mrr": 1.0,
       "all_sources_at_5": 1.0,
-      "correct_abstentions": 0,
+      "correct_abstentions": 2,
       "unanswerable": 3,
-      "false_abstentions": 0,
-      "p95_ms": 7.917407999997295
+      "wrong_answers": 1,
+      "false_abstentions": 4,
+      "false_refusal_rate": 0.23529411764705882,
+      "p95_ms": 17.702781999986428
     },
     {
       "split": "test",
@@ -84,10 +97,12 @@
       "hit_at_5": 1.0,
       "mrr": 1.0,
       "all_sources_at_5": 1.0,
-      "correct_abstentions": 0,
+      "correct_abstentions": 2,
       "unanswerable": 3,
-      "false_abstentions": 0,
-      "p95_ms": 8.520070000002988
+      "wrong_answers": 1,
+      "false_abstentions": 4,
+      "false_refusal_rate": 0.23529411764705882,
+      "p95_ms": 19.339140999989013
     },
     {
       "split": "test",
@@ -98,8 +113,10 @@
       "all_sources_at_5": 1.0,
       "correct_abstentions": 2,
       "unanswerable": 3,
+      "wrong_answers": 1,
       "false_abstentions": 4,
-      "p95_ms": 96.73851000002287
+      "false_refusal_rate": 0.23529411764705882,
+      "p95_ms": 48.982647000002544
     }
   ],
   "details": [
@@ -116,12 +133,63 @@
       ],
       "answerable": true,
       "mode": "keyword",
-      "pages": [],
-      "first": 0,
-      "all_sources": false,
-      "ms": 1.0200600000018767,
-      "abstained": true,
-      "claims": []
+      "pages": [
+        [
+          "Water handbook",
+          1
+        ],
+        [
+          "Water handbook",
+          7
+        ],
+        [
+          "Water handbook",
+          2
+        ],
+        [
+          "Water handbook",
+          6
+        ],
+        [
+          "Water handbook",
+          8
+        ]
+      ],
+      "first": 1,
+      "all_sources": true,
+      "ms": 1779.5923019999975,
+      "abstained": false,
+      "claims": [
+        {
+          "text": "At Kestrel station the condensate tank holds 840 liters.",
+          "chunk_ids": [
+            "0fa41b7b-e9ec-5e61-9c35-29f703e36e79"
+          ],
+          "sources": [
+            {
+              "chunk_id": "0fa41b7b-e9ec-5e61-9c35-29f703e36e79",
+              "excerpt": "At Kestrel station the condensate tank holds 840 liters.\n\n",
+              "title": "Water handbook",
+              "locator": {
+                "page": 1,
+                "units": [
+                  {}
+                ],
+                "bboxes": [
+                  [
+                    50.0,
+                    50.0000114440918,
+                    315.36395263671875,
+                    65.114013671875
+                  ]
+                ],
+                "needs_ocr": false
+              }
+            }
+          ],
+          "supported": true
+        }
+      ]
     },
     {
       "id": "q02",
@@ -140,21 +208,37 @@
         [
           "Water handbook",
           6
+        ],
+        [
+          "Water handbook",
+          7
+        ],
+        [
+          "Water handbook",
+          2
+        ],
+        [
+          "Water handbook",
+          8
+        ],
+        [
+          "Energy handbook",
+          6
         ]
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 1.1363810000091235,
+      "ms": 10.49934799999619,
       "abstained": false,
       "claims": [
         {
           "text": "Water samples are collected every Tuesday at the north tap.",
           "chunk_ids": [
-            "2cc7fc90-1f50-5a8b-bfb1-8ddf799532f7"
+            "8ce18b80-368e-5116-8219-5fc0f9be8173"
           ],
           "sources": [
             {
-              "chunk_id": "2cc7fc90-1f50-5a8b-bfb1-8ddf799532f7",
+              "chunk_id": "8ce18b80-368e-5116-8219-5fc0f9be8173",
               "excerpt": "Water samples are collected every Tuesday at the north tap.\n\n",
               "title": "Water handbook",
               "locator": {
@@ -199,17 +283,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 1.0653770000033091,
+      "ms": 4.296827000018766,
       "abstained": false,
       "claims": [
         {
           "text": "The solar array faces south at a fixed tilt of 32 degrees.",
           "chunk_ids": [
-            "4cef4682-3e15-52cb-8396-89556b689072"
+            "f17f6117-36b8-5768-bc33-203929c71b83"
           ],
           "sources": [
             {
-              "chunk_id": "4cef4682-3e15-52cb-8396-89556b689072",
+              "chunk_id": "f17f6117-36b8-5768-bc33-203929c71b83",
               "excerpt": "The solar array faces south at a fixed tilt of 32 degrees.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -246,12 +330,51 @@
       ],
       "answerable": true,
       "mode": "keyword",
-      "pages": [],
-      "first": 0,
-      "all_sources": false,
-      "ms": 0.9892639999975472,
-      "abstained": true,
-      "claims": []
+      "pages": [
+        [
+          "Energy handbook",
+          3
+        ],
+        [
+          "Water handbook",
+          3
+        ]
+      ],
+      "first": 1,
+      "all_sources": true,
+      "ms": 5.203440000002502,
+      "abstained": false,
+      "claims": [
+        {
+          "text": "The inverter must cool for twelve minutes before restart.",
+          "chunk_ids": [
+            "8e345d3b-9554-5cf0-b87b-f0fa1dcf5035"
+          ],
+          "sources": [
+            {
+              "chunk_id": "8e345d3b-9554-5cf0-b87b-f0fa1dcf5035",
+              "excerpt": "The inverter must cool for twelve minutes before restart.\n\n",
+              "title": "Energy handbook",
+              "locator": {
+                "page": 3,
+                "units": [
+                  {}
+                ],
+                "bboxes": [
+                  [
+                    50.0,
+                    50.0000114440918,
+                    322.041015625,
+                    65.114013671875
+                  ]
+                ],
+                "needs_ocr": false
+              }
+            }
+          ],
+          "supported": true
+        }
+      ]
     },
     {
       "id": "q05",
@@ -274,17 +397,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 1.177462000015339,
+      "ms": 3.3604839999838987,
       "abstained": false,
       "claims": [
         {
           "text": "The emergency assembly point is the old lime kiln.",
           "chunk_ids": [
-            "2d6d8c5d-7b60-57a8-b42b-f1806a6b7d97"
+            "0e241203-1911-56ab-a75e-8952c4b53e09"
           ],
           "sources": [
             {
-              "chunk_id": "2d6d8c5d-7b60-57a8-b42b-f1806a6b7d97",
+              "chunk_id": "0e241203-1911-56ab-a75e-8952c4b53e09",
               "excerpt": "The emergency assembly point is the old lime kiln.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -329,17 +452,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 0.9506469999962519,
+      "ms": 3.0476999999962118,
       "abstained": false,
       "claims": [
         {
           "text": "Seal each soil specimen in a numbered glass vial.",
           "chunk_ids": [
-            "c999fac5-7090-5a7e-b9b3-672c583f6468"
+            "5dc374b1-c1f5-5f14-9817-6f6b904468d7"
           ],
           "sources": [
             {
-              "chunk_id": "c999fac5-7090-5a7e-b9b3-672c583f6468",
+              "chunk_id": "5dc374b1-c1f5-5f14-9817-6f6b904468d7",
               "excerpt": "Seal each soil specimen in a numbered glass vial.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -376,12 +499,51 @@
       ],
       "answerable": true,
       "mode": "keyword",
-      "pages": [],
-      "first": 0,
-      "all_sources": false,
-      "ms": 0.8547949999808679,
-      "abstained": true,
-      "claims": []
+      "pages": [
+        [
+          "Energy handbook",
+          6
+        ],
+        [
+          "Water handbook",
+          6
+        ]
+      ],
+      "first": 1,
+      "all_sources": true,
+      "ms": 4.4551549999880535,
+      "abstained": false,
+      "claims": [
+        {
+          "text": "Energy technicians collect meter readings every Thursday.",
+          "chunk_ids": [
+            "c90eaa92-8a9f-5758-ab3c-912f4c20d4a7"
+          ],
+          "sources": [
+            {
+              "chunk_id": "c90eaa92-8a9f-5758-ab3c-912f4c20d4a7",
+              "excerpt": "Energy technicians collect meter readings every Thursday.\n\n",
+              "title": "Energy handbook",
+              "locator": {
+                "page": 6,
+                "units": [
+                  {}
+                ],
+                "bboxes": [
+                  [
+                    50.0,
+                    50.0000114440918,
+                    335.49395751953125,
+                    65.114013671875
+                  ]
+                ],
+                "needs_ocr": false
+              }
+            }
+          ],
+          "supported": true
+        }
+      ]
     },
     {
       "id": "q08",
@@ -404,17 +566,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 0.8582800000169755,
+      "ms": 3.306849999972883,
       "abstained": false,
       "claims": [
         {
           "text": "The field crew measures rainfall using a tipping bucket gauge.",
           "chunk_ids": [
-            "155fe23a-4593-5483-947c-a254e2cace63"
+            "c194933d-9c2d-5b79-914c-76631ab46fb0"
           ],
           "sources": [
             {
-              "chunk_id": "155fe23a-4593-5483-947c-a254e2cace63",
+              "chunk_id": "c194933d-9c2d-5b79-914c-76631ab46fb0",
               "excerpt": "The field crew measures rainfall using a tipping bucket gauge.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -451,10 +613,15 @@
       ],
       "answerable": true,
       "mode": "keyword",
-      "pages": [],
-      "first": 0,
-      "all_sources": false,
-      "ms": 0.7893780000074457,
+      "pages": [
+        [
+          "Water handbook",
+          2
+        ]
+      ],
+      "first": 1,
+      "all_sources": true,
+      "ms": 3.7051079999912417,
       "abstained": true,
       "claims": []
     },
@@ -471,10 +638,31 @@
       ],
       "answerable": true,
       "mode": "keyword",
-      "pages": [],
+      "pages": [
+        [
+          "Water handbook",
+          7
+        ],
+        [
+          "Water handbook",
+          2
+        ],
+        [
+          "Water handbook",
+          6
+        ],
+        [
+          "Energy handbook",
+          3
+        ],
+        [
+          "Water handbook",
+          8
+        ]
+      ],
       "first": 0,
       "all_sources": false,
-      "ms": 0.9016950000102497,
+      "ms": 12.675647999998318,
       "abstained": true,
       "claims": []
     },
@@ -491,12 +679,55 @@
       ],
       "answerable": true,
       "mode": "keyword",
-      "pages": [],
-      "first": 0,
-      "all_sources": false,
-      "ms": 0.7141969999793218,
-      "abstained": true,
-      "claims": []
+      "pages": [
+        [
+          "Energy handbook",
+          2
+        ],
+        [
+          "Water handbook",
+          8
+        ],
+        [
+          "Energy handbook",
+          8
+        ]
+      ],
+      "first": 1,
+      "all_sources": true,
+      "ms": 7.667021999992585,
+      "abstained": false,
+      "claims": [
+        {
+          "text": "The battery enclosure uses a ceramic thermal barrier to slow heat transfer.",
+          "chunk_ids": [
+            "44b3b7e2-84cc-5c1d-ab35-4d91206924b3"
+          ],
+          "sources": [
+            {
+              "chunk_id": "44b3b7e2-84cc-5c1d-ab35-4d91206924b3",
+              "excerpt": "The battery enclosure uses a ceramic thermal barrier to slow heat transfer.\n\n",
+              "title": "Energy handbook",
+              "locator": {
+                "page": 2,
+                "units": [
+                  {}
+                ],
+                "bboxes": [
+                  [
+                    50.0,
+                    50.0000114440918,
+                    413.1319580078125,
+                    65.114013671875
+                  ]
+                ],
+                "needs_ocr": false
+              }
+            }
+          ],
+          "supported": true
+        }
+      ]
     },
     {
       "id": "q12",
@@ -514,7 +745,7 @@
       "pages": [],
       "first": 0,
       "all_sources": false,
-      "ms": 0.6737770000029286,
+      "ms": 1.0837479999850075,
       "abstained": true,
       "claims": []
     },
@@ -534,7 +765,7 @@
       "pages": [],
       "first": 0,
       "all_sources": false,
-      "ms": 0.6930259999933241,
+      "ms": 0.6963959999950475,
       "abstained": true,
       "claims": []
     },
@@ -554,7 +785,7 @@
       "pages": [],
       "first": 0,
       "all_sources": false,
-      "ms": 0.6374539999853823,
+      "ms": 0.53658600000972,
       "abstained": true,
       "claims": []
     },
@@ -579,17 +810,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 0.6663060000278165,
+      "ms": 3.132217000000992,
       "abstained": false,
       "claims": [
         {
           "text": "The WQR indicator means Water Quality Review.",
           "chunk_ids": [
-            "d1c22e0e-f791-5d69-957f-a839dfc35c0b"
+            "e26a1ad9-bcbf-5502-8a22-e47cbee8390d"
           ],
           "sources": [
             {
-              "chunk_id": "d1c22e0e-f791-5d69-957f-a839dfc35c0b",
+              "chunk_id": "e26a1ad9-bcbf-5502-8a22-e47cbee8390d",
               "excerpt": "The WQR indicator means Water Quality Review.\n\n",
               "title": "Water handbook",
               "locator": {
@@ -634,17 +865,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 0.7253339999806485,
+      "ms": 3.533869999984063,
       "abstained": false,
       "claims": [
         {
           "text": "The conductivity alarm trips at 950 microsiemens per centimeter.",
           "chunk_ids": [
-            "28189b9d-bfb7-513b-bd35-74f57037d9fa"
+            "18ff7dc6-262e-5ae6-abf1-217ede0cabd4"
           ],
           "sources": [
             {
-              "chunk_id": "28189b9d-bfb7-513b-bd35-74f57037d9fa",
+              "chunk_id": "18ff7dc6-262e-5ae6-abf1-217ede0cabd4",
               "excerpt": "The conductivity alarm trips at 950 microsiemens per centimeter.\n\n",
               "title": "Water handbook",
               "locator": {
@@ -681,10 +912,15 @@
       ],
       "answerable": true,
       "mode": "keyword",
-      "pages": [],
-      "first": 0,
-      "all_sources": false,
-      "ms": 0.6195269999977882,
+      "pages": [
+        [
+          "Energy handbook",
+          4
+        ]
+      ],
+      "first": 1,
+      "all_sources": true,
+      "ms": 2.8773040000089622,
       "abstained": true,
       "claims": []
     },
@@ -701,12 +937,47 @@
       ],
       "answerable": true,
       "mode": "keyword",
-      "pages": [],
-      "first": 0,
-      "all_sources": false,
-      "ms": 0.7173710000074607,
-      "abstained": true,
-      "claims": []
+      "pages": [
+        [
+          "Energy handbook",
+          5
+        ]
+      ],
+      "first": 1,
+      "all_sources": true,
+      "ms": 3.4847770000112632,
+      "abstained": false,
+      "claims": [
+        {
+          "text": "The reserve generator consumes 4.8 liters of fuel per hour.",
+          "chunk_ids": [
+            "ae7fa4dc-c4d8-5679-9a72-2e8cfd8dc9be"
+          ],
+          "sources": [
+            {
+              "chunk_id": "ae7fa4dc-c4d8-5679-9a72-2e8cfd8dc9be",
+              "excerpt": "The reserve generator consumes 4.8 liters of fuel per hour.\n\n",
+              "title": "Energy handbook",
+              "locator": {
+                "page": 5,
+                "units": [
+                  {}
+                ],
+                "bboxes": [
+                  [
+                    50.0,
+                    50.0000114440918,
+                    336.73699951171875,
+                    65.114013671875
+                  ]
+                ],
+                "needs_ocr": false
+              }
+            }
+          ],
+          "supported": true
+        }
+      ]
     },
     {
       "id": "q19",
@@ -729,17 +1000,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 0.6615089999968404,
+      "ms": 3.084654999980785,
       "abstained": false,
       "claims": [
         {
           "text": "The trail marker QX-17 identifies the basalt overlook.",
           "chunk_ids": [
-            "8e323095-7e2c-527f-be63-9df43d3587a9"
+            "48c0511f-4dbd-5ecb-9c4d-9e5b5aade794"
           ],
           "sources": [
             {
-              "chunk_id": "8e323095-7e2c-527f-be63-9df43d3587a9",
+              "chunk_id": "48c0511f-4dbd-5ecb-9c4d-9e5b5aade794",
               "excerpt": "The trail marker QX-17 identifies the basalt overlook.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -776,12 +1047,55 @@
       ],
       "answerable": true,
       "mode": "keyword",
-      "pages": [],
-      "first": 0,
-      "all_sources": false,
-      "ms": 0.6629009999983282,
-      "abstained": true,
-      "claims": []
+      "pages": [
+        [
+          "Energy handbook",
+          8
+        ],
+        [
+          "Water handbook",
+          8
+        ],
+        [
+          "Energy handbook",
+          3
+        ]
+      ],
+      "first": 1,
+      "all_sources": true,
+      "ms": 6.664505000003373,
+      "abstained": false,
+      "claims": [
+        {
+          "text": "During a power loss the radio uses battery bank Birch for 90 minutes.",
+          "chunk_ids": [
+            "e796da0d-c237-52eb-8b03-e933a3458082"
+          ],
+          "sources": [
+            {
+              "chunk_id": "e796da0d-c237-52eb-8b03-e933a3458082",
+              "excerpt": "During a power loss the radio uses battery bank Birch for 90 minutes.\n\n",
+              "title": "Energy handbook",
+              "locator": {
+                "page": 8,
+                "units": [
+                  {}
+                ],
+                "bboxes": [
+                  [
+                    50.0,
+                    50.0000114440918,
+                    386.8639831542969,
+                    65.114013671875
+                  ]
+                ],
+                "needs_ocr": false
+              }
+            }
+          ],
+          "supported": true
+        }
+      ]
     },
     {
       "id": "q21",
@@ -800,12 +1114,92 @@
       ],
       "answerable": true,
       "mode": "keyword",
-      "pages": [],
-      "first": 0,
-      "all_sources": false,
-      "ms": 0.6935270000099081,
-      "abstained": true,
-      "claims": []
+      "pages": [
+        [
+          "Water handbook",
+          7
+        ],
+        [
+          "Energy handbook",
+          7
+        ],
+        [
+          "Field handbook",
+          7
+        ],
+        [
+          "Water handbook",
+          2
+        ],
+        [
+          "Water handbook",
+          6
+        ]
+      ],
+      "first": 1,
+      "all_sources": true,
+      "ms": 9.461267000006046,
+      "abstained": false,
+      "claims": [
+        {
+          "text": "The water team records outages in the blue incident ledger.",
+          "chunk_ids": [
+            "4fa8ae1b-7528-5270-9312-24bf975a8d1c"
+          ],
+          "sources": [
+            {
+              "chunk_id": "4fa8ae1b-7528-5270-9312-24bf975a8d1c",
+              "excerpt": "The water team records outages in the blue incident ledger.\n\n",
+              "title": "Water handbook",
+              "locator": {
+                "page": 7,
+                "units": [
+                  {}
+                ],
+                "bboxes": [
+                  [
+                    50.0,
+                    50.0000114440918,
+                    339.8059387207031,
+                    65.114013671875
+                  ]
+                ],
+                "needs_ocr": false
+              }
+            }
+          ],
+          "supported": true
+        },
+        {
+          "text": "Field teams record outages in the green incident ledger.",
+          "chunk_ids": [
+            "a6451d6f-f879-5a7c-a58e-cff9f28f73a5"
+          ],
+          "sources": [
+            {
+              "chunk_id": "a6451d6f-f879-5a7c-a58e-cff9f28f73a5",
+              "excerpt": "Field teams record outages in the green incident ledger.\n\n",
+              "title": "Field handbook",
+              "locator": {
+                "page": 7,
+                "units": [
+                  {}
+                ],
+                "bboxes": [
+                  [
+                    50.0,
+                    50.0000114440918,
+                    322.0739440917969,
+                    65.114013671875
+                  ]
+                ],
+                "needs_ocr": false
+              }
+            }
+          ],
+          "supported": true
+        }
+      ]
     },
     {
       "id": "q22",
@@ -824,10 +1218,23 @@
       ],
       "answerable": true,
       "mode": "keyword",
-      "pages": [],
-      "first": 0,
-      "all_sources": false,
-      "ms": 0.6766409999841017,
+      "pages": [
+        [
+          "Water handbook",
+          8
+        ],
+        [
+          "Energy handbook",
+          8
+        ],
+        [
+          "Water handbook",
+          3
+        ]
+      ],
+      "first": 1,
+      "all_sources": true,
+      "ms": 7.063294000005271,
       "abstained": true,
       "claims": []
     },
@@ -848,12 +1255,63 @@
       ],
       "answerable": true,
       "mode": "keyword",
-      "pages": [],
-      "first": 0,
-      "all_sources": false,
-      "ms": 0.7303710000030605,
-      "abstained": true,
-      "claims": []
+      "pages": [
+        [
+          "Energy handbook",
+          6
+        ],
+        [
+          "Water handbook",
+          6
+        ],
+        [
+          "Water handbook",
+          7
+        ],
+        [
+          "Water handbook",
+          2
+        ],
+        [
+          "Water handbook",
+          8
+        ]
+      ],
+      "first": 1,
+      "all_sources": true,
+      "ms": 11.379779999998618,
+      "abstained": false,
+      "claims": [
+        {
+          "text": "Energy technicians collect meter readings every Thursday.",
+          "chunk_ids": [
+            "c90eaa92-8a9f-5758-ab3c-912f4c20d4a7"
+          ],
+          "sources": [
+            {
+              "chunk_id": "c90eaa92-8a9f-5758-ab3c-912f4c20d4a7",
+              "excerpt": "Energy technicians collect meter readings every Thursday.\n\n",
+              "title": "Energy handbook",
+              "locator": {
+                "page": 6,
+                "units": [
+                  {}
+                ],
+                "bboxes": [
+                  [
+                    50.0,
+                    50.0000114440918,
+                    335.49395751953125,
+                    65.114013671875
+                  ]
+                ],
+                "needs_ocr": false
+              }
+            }
+          ],
+          "supported": true
+        }
+      ]
     },
     {
       "id": "q24",
@@ -872,12 +1330,63 @@
       ],
       "answerable": true,
       "mode": "keyword",
-      "pages": [],
-      "first": 0,
-      "all_sources": false,
-      "ms": 0.673736999999619,
-      "abstained": true,
-      "claims": []
+      "pages": [
+        [
+          "Field handbook",
+          7
+        ],
+        [
+          "Energy handbook",
+          7
+        ],
+        [
+          "Water handbook",
+          7
+        ],
+        [
+          "Field handbook",
+          5
+        ],
+        [
+          "Energy handbook",
+          6
+        ]
+      ],
+      "first": 1,
+      "all_sources": true,
+      "ms": 9.392053999988548,
+      "abstained": false,
+      "claims": [
+        {
+          "text": "Field teams record outages in the green incident ledger.",
+          "chunk_ids": [
+            "a6451d6f-f879-5a7c-a58e-cff9f28f73a5"
+          ],
+          "sources": [
+            {
+              "chunk_id": "a6451d6f-f879-5a7c-a58e-cff9f28f73a5",
+              "excerpt": "Field teams record outages in the green incident ledger.\n\n",
+              "title": "Field handbook",
+              "locator": {
+                "page": 7,
+                "units": [
+                  {}
+                ],
+                "bboxes": [
+                  [
+                    50.0,
+                    50.0000114440918,
+                    322.0739440917969,
+                    65.114013671875
+                  ]
+                ],
+                "needs_ocr": false
+              }
+            }
+          ],
+          "supported": true
+        }
+      ]
     },
     {
       "id": "q25",
@@ -896,12 +1405,88 @@
       ],
       "answerable": true,
       "mode": "keyword",
-      "pages": [],
-      "first": 0,
-      "all_sources": false,
-      "ms": 0.723251000010805,
-      "abstained": true,
-      "claims": []
+      "pages": [
+        [
+          "Energy handbook",
+          3
+        ],
+        [
+          "Water handbook",
+          3
+        ],
+        [
+          "Energy handbook",
+          2
+        ],
+        [
+          "Water handbook",
+          8
+        ]
+      ],
+      "first": 1,
+      "all_sources": true,
+      "ms": 9.94408300002192,
+      "abstained": false,
+      "claims": [
+        {
+          "text": "The inverter must cool for twelve minutes before restart.",
+          "chunk_ids": [
+            "8e345d3b-9554-5cf0-b87b-f0fa1dcf5035"
+          ],
+          "sources": [
+            {
+              "chunk_id": "8e345d3b-9554-5cf0-b87b-f0fa1dcf5035",
+              "excerpt": "The inverter must cool for twelve minutes before restart.\n\n",
+              "title": "Energy handbook",
+              "locator": {
+                "page": 3,
+                "units": [
+                  {}
+                ],
+                "bboxes": [
+                  [
+                    50.0,
+                    50.0000114440918,
+                    322.041015625,
+                    65.114013671875
+                  ]
+                ],
+                "needs_ocr": false
+              }
+            }
+          ],
+          "supported": true
+        },
+        {
+          "text": "Before restarting the transfer pump, prime the inlet with clean water.",
+          "chunk_ids": [
+            "c94cb2b0-b6f6-5e07-8ad7-99ce6f4ef39d"
+          ],
+          "sources": [
+            {
+              "chunk_id": "c94cb2b0-b6f6-5e07-8ad7-99ce6f4ef39d",
+              "excerpt": "Before restarting the transfer pump, prime the inlet with clean water.\n\n",
+              "title": "Water handbook",
+              "locator": {
+                "page": 3,
+                "units": [
+                  {}
+                ],
+                "bboxes": [
+                  [
+                    50.0,
+                    50.0000114440918,
+                    380.7479553222656,
+                    65.114013671875
+                  ]
+                ],
+                "needs_ocr": false
+              }
+            }
+          ],
+          "supported": true
+        }
+      ]
     },
     {
       "id": "q26",
@@ -911,10 +1496,15 @@
       "expected": [],
       "answerable": false,
       "mode": "keyword",
-      "pages": [],
+      "pages": [
+        [
+          "Water handbook",
+          1
+        ]
+      ],
       "first": 0,
       "all_sources": true,
-      "ms": 0.6024019999983921,
+      "ms": 3.587992000007034,
       "abstained": true,
       "claims": []
     },
@@ -926,10 +1516,15 @@
       "expected": [],
       "answerable": false,
       "mode": "keyword",
-      "pages": [],
+      "pages": [
+        [
+          "Field handbook",
+          5
+        ]
+      ],
       "first": 0,
       "all_sources": true,
-      "ms": 0.6369630000051529,
+      "ms": 3.3055369999885897,
       "abstained": true,
       "claims": []
     },
@@ -941,12 +1536,51 @@
       "expected": [],
       "answerable": false,
       "mode": "keyword",
-      "pages": [],
+      "pages": [
+        [
+          "Field handbook",
+          1
+        ],
+        [
+          "Field handbook",
+          8
+        ]
+      ],
       "first": 0,
       "all_sources": true,
-      "ms": 0.6659560000059628,
-      "abstained": true,
-      "claims": []
+      "ms": 4.677328999974861,
+      "abstained": false,
+      "claims": [
+        {
+          "text": "The east gate opens at six in the morning.",
+          "chunk_ids": [
+            "1cd00317-501f-5aee-ac5f-338c2f8dbdc3"
+          ],
+          "sources": [
+            {
+              "chunk_id": "1cd00317-501f-5aee-ac5f-338c2f8dbdc3",
+              "excerpt": "The east gate opens at six in the morning.\n\n",
+              "title": "Field handbook",
+              "locator": {
+                "page": 1,
+                "units": [
+                  {}
+                ],
+                "bboxes": [
+                  [
+                    50.0,
+                    50.0000114440918,
+                    254.8309326171875,
+                    65.114013671875
+                  ]
+                ],
+                "needs_ocr": false
+              }
+            }
+          ],
+          "supported": true
+        }
+      ]
     },
     {
       "id": "q29",
@@ -956,10 +1590,15 @@
       "expected": [],
       "answerable": false,
       "mode": "keyword",
-      "pages": [],
+      "pages": [
+        [
+          "Energy handbook",
+          8
+        ]
+      ],
       "first": 0,
       "all_sources": true,
-      "ms": 0.6491010000218012,
+      "ms": 3.26165100000253,
       "abstained": true,
       "claims": []
     },
@@ -974,7 +1613,7 @@
       "pages": [],
       "first": 0,
       "all_sources": true,
-      "ms": 0.6555300000172792,
+      "ms": 0.695135000000846,
       "abstained": true,
       "claims": []
     },
@@ -1015,17 +1654,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 7.631114000020034,
+      "ms": 21.65543199998865,
       "abstained": false,
       "claims": [
         {
           "text": "At Kestrel station the condensate tank holds 840 liters.",
           "chunk_ids": [
-            "6c5e4b47-ba1b-58d3-a2b9-5b1b1e3a1ec6"
+            "0fa41b7b-e9ec-5e61-9c35-29f703e36e79"
           ],
           "sources": [
             {
-              "chunk_id": "6c5e4b47-ba1b-58d3-a2b9-5b1b1e3a1ec6",
+              "chunk_id": "0fa41b7b-e9ec-5e61-9c35-29f703e36e79",
               "excerpt": "At Kestrel station the condensate tank holds 840 liters.\n\n",
               "title": "Water handbook",
               "locator": {
@@ -1038,35 +1677,6 @@
                     50.0,
                     50.0000114440918,
                     315.36395263671875,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "Before restarting the transfer pump, prime the inlet with clean water.",
-          "chunk_ids": [
-            "242dd7d0-7c90-5458-9d2e-b60941999858"
-          ],
-          "sources": [
-            {
-              "chunk_id": "242dd7d0-7c90-5458-9d2e-b60941999858",
-              "excerpt": "Before restarting the transfer pump, prime the inlet with clean water.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 3,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    380.7479553222656,
                     65.114013671875
                   ]
                 ],
@@ -1115,17 +1725,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.3270939999995335,
+      "ms": 15.320367000015267,
       "abstained": false,
       "claims": [
         {
           "text": "Water samples are collected every Tuesday at the north tap.",
           "chunk_ids": [
-            "2cc7fc90-1f50-5a8b-bfb1-8ddf799532f7"
+            "8ce18b80-368e-5116-8219-5fc0f9be8173"
           ],
           "sources": [
             {
-              "chunk_id": "2cc7fc90-1f50-5a8b-bfb1-8ddf799532f7",
+              "chunk_id": "8ce18b80-368e-5116-8219-5fc0f9be8173",
               "excerpt": "Water samples are collected every Tuesday at the north tap.\n\n",
               "title": "Water handbook",
               "locator": {
@@ -1138,35 +1748,6 @@
                     50.0,
                     50.0000114440918,
                     344.07403564453125,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The WQR indicator means Water Quality Review.",
-          "chunk_ids": [
-            "d1c22e0e-f791-5d69-957f-a839dfc35c0b"
-          ],
-          "sources": [
-            {
-              "chunk_id": "d1c22e0e-f791-5d69-957f-a839dfc35c0b",
-              "excerpt": "The WQR indicator means Water Quality Review.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 5,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    291.4499206542969,
                     65.114013671875
                   ]
                 ],
@@ -1215,17 +1796,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.620908000002146,
+      "ms": 15.00414700001329,
       "abstained": false,
       "claims": [
         {
           "text": "The solar array faces south at a fixed tilt of 32 degrees.",
           "chunk_ids": [
-            "4cef4682-3e15-52cb-8396-89556b689072"
+            "f17f6117-36b8-5768-bc33-203929c71b83"
           ],
           "sources": [
             {
-              "chunk_id": "4cef4682-3e15-52cb-8396-89556b689072",
+              "chunk_id": "f17f6117-36b8-5768-bc33-203929c71b83",
               "excerpt": "The solar array faces south at a fixed tilt of 32 degrees.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -1238,35 +1819,6 @@
                     50.0,
                     50.0000114440918,
                     318.4109802246094,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The PCS label stands for Power Conversion System.",
-          "chunk_ids": [
-            "56995e35-48c5-5cd2-8007-b897ee4240e1"
-          ],
-          "sources": [
-            {
-              "chunk_id": "56995e35-48c5-5cd2-8007-b897ee4240e1",
-              "excerpt": "The PCS label stands for Power Conversion System.\n\n",
-              "title": "Energy handbook",
-              "locator": {
-                "page": 4,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    307.9830017089844,
                     65.114013671875
                   ]
                 ],
@@ -1315,17 +1867,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 7.060229000018126,
+      "ms": 16.37582400002202,
       "abstained": false,
       "claims": [
         {
           "text": "The inverter must cool for twelve minutes before restart.",
           "chunk_ids": [
-            "6ffb420c-2bed-58dd-af9b-62633b3a4663"
+            "8e345d3b-9554-5cf0-b87b-f0fa1dcf5035"
           ],
           "sources": [
             {
-              "chunk_id": "6ffb420c-2bed-58dd-af9b-62633b3a4663",
+              "chunk_id": "8e345d3b-9554-5cf0-b87b-f0fa1dcf5035",
               "excerpt": "The inverter must cool for twelve minutes before restart.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -1338,35 +1890,6 @@
                     50.0,
                     50.0000114440918,
                     322.041015625,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "During a power loss the water pump uses battery bank Alder for 45 minutes.",
-          "chunk_ids": [
-            "d7343a4c-b9ef-5513-b35c-6a92f0623134"
-          ],
-          "sources": [
-            {
-              "chunk_id": "d7343a4c-b9ef-5513-b35c-6a92f0623134",
-              "excerpt": "During a power loss the water pump uses battery bank Alder for 45 minutes.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 8,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    420.4909973144531,
                     65.114013671875
                   ]
                 ],
@@ -1415,17 +1938,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.609842000017352,
+      "ms": 14.72639900001127,
       "abstained": false,
       "claims": [
         {
           "text": "The emergency assembly point is the old lime kiln.",
           "chunk_ids": [
-            "2d6d8c5d-7b60-57a8-b42b-f1806a6b7d97"
+            "0e241203-1911-56ab-a75e-8952c4b53e09"
           ],
           "sources": [
             {
-              "chunk_id": "2d6d8c5d-7b60-57a8-b42b-f1806a6b7d97",
+              "chunk_id": "0e241203-1911-56ab-a75e-8952c4b53e09",
               "excerpt": "The emergency assembly point is the old lime kiln.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -1438,35 +1961,6 @@
                     50.0,
                     50.0000114440918,
                     295.7509460449219,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The energy team records outages in the amber incident ledger.",
-          "chunk_ids": [
-            "1ecd619e-9e23-56a9-9433-b9655a5056d7"
-          ],
-          "sources": [
-            {
-              "chunk_id": "1ecd619e-9e23-56a9-9433-b9655a5056d7",
-              "excerpt": "The energy team records outages in the amber incident ledger.\n\n",
-              "title": "Energy handbook",
-              "locator": {
-                "page": 7,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    356.9219055175781,
                     65.114013671875
                   ]
                 ],
@@ -1515,17 +2009,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.0822410000014315,
+      "ms": 14.293188999999984,
       "abstained": false,
       "claims": [
         {
           "text": "Seal each soil specimen in a numbered glass vial.",
           "chunk_ids": [
-            "c999fac5-7090-5a7e-b9b3-672c583f6468"
+            "5dc374b1-c1f5-5f14-9817-6f6b904468d7"
           ],
           "sources": [
             {
-              "chunk_id": "c999fac5-7090-5a7e-b9b3-672c583f6468",
+              "chunk_id": "5dc374b1-c1f5-5f14-9817-6f6b904468d7",
               "excerpt": "Seal each soil specimen in a numbered glass vial.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -1538,35 +2032,6 @@
                     50.0,
                     50.0000114440918,
                     293.3199462890625,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "Before restarting the transfer pump, prime the inlet with clean water.",
-          "chunk_ids": [
-            "242dd7d0-7c90-5458-9d2e-b60941999858"
-          ],
-          "sources": [
-            {
-              "chunk_id": "242dd7d0-7c90-5458-9d2e-b60941999858",
-              "excerpt": "Before restarting the transfer pump, prime the inlet with clean water.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 3,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    380.7479553222656,
                     65.114013671875
                   ]
                 ],
@@ -1615,17 +2080,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.335096000015028,
+      "ms": 14.81233900000234,
       "abstained": false,
       "claims": [
         {
           "text": "Energy technicians collect meter readings every Thursday.",
           "chunk_ids": [
-            "49d93178-d4f7-5811-aa25-a98cc0f2fce0"
+            "c90eaa92-8a9f-5758-ab3c-912f4c20d4a7"
           ],
           "sources": [
             {
-              "chunk_id": "49d93178-d4f7-5811-aa25-a98cc0f2fce0",
+              "chunk_id": "c90eaa92-8a9f-5758-ab3c-912f4c20d4a7",
               "excerpt": "Energy technicians collect meter readings every Thursday.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -1638,35 +2103,6 @@
                     50.0,
                     50.0000114440918,
                     335.49395751953125,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "Water samples are collected every Tuesday at the north tap.",
-          "chunk_ids": [
-            "2cc7fc90-1f50-5a8b-bfb1-8ddf799532f7"
-          ],
-          "sources": [
-            {
-              "chunk_id": "2cc7fc90-1f50-5a8b-bfb1-8ddf799532f7",
-              "excerpt": "Water samples are collected every Tuesday at the north tap.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 6,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    344.07403564453125,
                     65.114013671875
                   ]
                 ],
@@ -1715,17 +2151,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 5.585116000020207,
+      "ms": 12.73169199998847,
       "abstained": false,
       "claims": [
         {
           "text": "The field crew measures rainfall using a tipping bucket gauge.",
           "chunk_ids": [
-            "155fe23a-4593-5483-947c-a254e2cace63"
+            "c194933d-9c2d-5b79-914c-76631ab46fb0"
           ],
           "sources": [
             {
-              "chunk_id": "155fe23a-4593-5483-947c-a254e2cace63",
+              "chunk_id": "c194933d-9c2d-5b79-914c-76631ab46fb0",
               "excerpt": "The field crew measures rainfall using a tipping bucket gauge.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -1738,35 +2174,6 @@
                     50.0,
                     50.0000114440918,
                     351.4109802246094,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The WQR indicator means Water Quality Review.",
-          "chunk_ids": [
-            "d1c22e0e-f791-5d69-957f-a839dfc35c0b"
-          ],
-          "sources": [
-            {
-              "chunk_id": "d1c22e0e-f791-5d69-957f-a839dfc35c0b",
-              "excerpt": "The WQR indicator means Water Quality Review.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 5,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    291.4499206542969,
                     65.114013671875
                   ]
                 ],
@@ -1815,68 +2222,9 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.893371999979081,
-      "abstained": false,
-      "claims": [
-        {
-          "text": "The carbon cartridge removes dissolved odors from drinking water.",
-          "chunk_ids": [
-            "2eb486fd-e7ee-53ef-9a7c-60e49b5bb0ab"
-          ],
-          "sources": [
-            {
-              "chunk_id": "2eb486fd-e7ee-53ef-9a7c-60e49b5bb0ab",
-              "excerpt": "The carbon cartridge removes dissolved odors from drinking water.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 2,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    375.8309326171875,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "Before restarting the transfer pump, prime the inlet with clean water.",
-          "chunk_ids": [
-            "242dd7d0-7c90-5458-9d2e-b60941999858"
-          ],
-          "sources": [
-            {
-              "chunk_id": "242dd7d0-7c90-5458-9d2e-b60941999858",
-              "excerpt": "Before restarting the transfer pump, prime the inlet with clean water.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 3,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    380.7479553222656,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        }
-      ]
+      "ms": 15.991901000006692,
+      "abstained": true,
+      "claims": []
     },
     {
       "id": "q10",
@@ -1915,68 +2263,9 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.906281000027548,
-      "abstained": false,
-      "claims": [
-        {
-          "text": "Before restarting the transfer pump, prime the inlet with clean water.",
-          "chunk_ids": [
-            "242dd7d0-7c90-5458-9d2e-b60941999858"
-          ],
-          "sources": [
-            {
-              "chunk_id": "242dd7d0-7c90-5458-9d2e-b60941999858",
-              "excerpt": "Before restarting the transfer pump, prime the inlet with clean water.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 3,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    380.7479553222656,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "Seal each soil specimen in a numbered glass vial.",
-          "chunk_ids": [
-            "c999fac5-7090-5a7e-b9b3-672c583f6468"
-          ],
-          "sources": [
-            {
-              "chunk_id": "c999fac5-7090-5a7e-b9b3-672c583f6468",
-              "excerpt": "Seal each soil specimen in a numbered glass vial.\n\n",
-              "title": "Field handbook",
-              "locator": {
-                "page": 3,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    293.3199462890625,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        }
-      ]
+      "ms": 16.598907999991752,
+      "abstained": true,
+      "claims": []
     },
     {
       "id": "q11",
@@ -2015,17 +2304,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.407391999999845,
+      "ms": 16.432362999978523,
       "abstained": false,
       "claims": [
         {
           "text": "The battery enclosure uses a ceramic thermal barrier to slow heat transfer.",
           "chunk_ids": [
-            "99b45446-2bcf-538a-81b3-b5dcbd7a0ca0"
+            "44b3b7e2-84cc-5c1d-ab35-4d91206924b3"
           ],
           "sources": [
             {
-              "chunk_id": "99b45446-2bcf-538a-81b3-b5dcbd7a0ca0",
+              "chunk_id": "44b3b7e2-84cc-5c1d-ab35-4d91206924b3",
               "excerpt": "The battery enclosure uses a ceramic thermal barrier to slow heat transfer.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -2038,35 +2327,6 @@
                     50.0,
                     50.0000114440918,
                     413.1319580078125,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The inverter must cool for twelve minutes before restart.",
-          "chunk_ids": [
-            "6ffb420c-2bed-58dd-af9b-62633b3a4663"
-          ],
-          "sources": [
-            {
-              "chunk_id": "6ffb420c-2bed-58dd-af9b-62633b3a4663",
-              "excerpt": "The inverter must cool for twelve minutes before restart.\n\n",
-              "title": "Energy handbook",
-              "locator": {
-                "page": 3,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    322.041015625,
                     65.114013671875
                   ]
                 ],
@@ -2115,68 +2375,9 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.357878999978084,
-      "abstained": false,
-      "claims": [
-        {
-          "text": "A raised boardwalk protects the marsh from trampling.",
-          "chunk_ids": [
-            "7e95867a-2257-5e9a-a6c8-92a2f96b4bdf"
-          ],
-          "sources": [
-            {
-              "chunk_id": "7e95867a-2257-5e9a-a6c8-92a2f96b4bdf",
-              "excerpt": "A raised boardwalk protects the marsh from trampling.\n\n",
-              "title": "Field handbook",
-              "locator": {
-                "page": 2,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    314.0879211425781,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The field crew measures rainfall using a tipping bucket gauge.",
-          "chunk_ids": [
-            "155fe23a-4593-5483-947c-a254e2cace63"
-          ],
-          "sources": [
-            {
-              "chunk_id": "155fe23a-4593-5483-947c-a254e2cace63",
-              "excerpt": "The field crew measures rainfall using a tipping bucket gauge.\n\n",
-              "title": "Field handbook",
-              "locator": {
-                "page": 5,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    351.4109802246094,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        }
-      ]
+      "ms": 16.192938999978423,
+      "abstained": true,
+      "claims": []
     },
     {
       "id": "q13",
@@ -2215,68 +2416,9 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.492588999975624,
-      "abstained": false,
-      "claims": [
-        {
-          "text": "The east gate opens at six in the morning.",
-          "chunk_ids": [
-            "807f12cf-40d8-576e-a111-d4effc531c5b"
-          ],
-          "sources": [
-            {
-              "chunk_id": "807f12cf-40d8-576e-a111-d4effc531c5b",
-              "excerpt": "The east gate opens at six in the morning.\n\n",
-              "title": "Field handbook",
-              "locator": {
-                "page": 1,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    254.8309326171875,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "Patrols leave from the east gate every Friday.",
-          "chunk_ids": [
-            "565be23c-f12b-525c-9187-1e1181219111"
-          ],
-          "sources": [
-            {
-              "chunk_id": "565be23c-f12b-525c-9187-1e1181219111",
-              "excerpt": "Patrols leave from the east gate every Friday.\n\n",
-              "title": "Field handbook",
-              "locator": {
-                "page": 8,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    271.9249572753906,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        }
-      ]
+      "ms": 16.211411000000453,
+      "abstained": true,
+      "claims": []
     },
     {
       "id": "q14",
@@ -2315,68 +2457,9 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.2641810000059195,
-      "abstained": false,
-      "claims": [
-        {
-          "text": "Patrols leave from the east gate every Friday.",
-          "chunk_ids": [
-            "565be23c-f12b-525c-9187-1e1181219111"
-          ],
-          "sources": [
-            {
-              "chunk_id": "565be23c-f12b-525c-9187-1e1181219111",
-              "excerpt": "Patrols leave from the east gate every Friday.\n\n",
-              "title": "Field handbook",
-              "locator": {
-                "page": 8,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    271.9249572753906,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "Water samples are collected every Tuesday at the north tap.",
-          "chunk_ids": [
-            "2cc7fc90-1f50-5a8b-bfb1-8ddf799532f7"
-          ],
-          "sources": [
-            {
-              "chunk_id": "2cc7fc90-1f50-5a8b-bfb1-8ddf799532f7",
-              "excerpt": "Water samples are collected every Tuesday at the north tap.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 6,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    344.07403564453125,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        }
-      ]
+      "ms": 14.46978400002763,
+      "abstained": true,
+      "claims": []
     },
     {
       "id": "q15",
@@ -2415,17 +2498,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 5.929035000008298,
+      "ms": 14.020518999984688,
       "abstained": false,
       "claims": [
         {
           "text": "The WQR indicator means Water Quality Review.",
           "chunk_ids": [
-            "d1c22e0e-f791-5d69-957f-a839dfc35c0b"
+            "e26a1ad9-bcbf-5502-8a22-e47cbee8390d"
           ],
           "sources": [
             {
-              "chunk_id": "d1c22e0e-f791-5d69-957f-a839dfc35c0b",
+              "chunk_id": "e26a1ad9-bcbf-5502-8a22-e47cbee8390d",
               "excerpt": "The WQR indicator means Water Quality Review.\n\n",
               "title": "Water handbook",
               "locator": {
@@ -2438,35 +2521,6 @@
                     50.0,
                     50.0000114440918,
                     291.4499206542969,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The PCS label stands for Power Conversion System.",
-          "chunk_ids": [
-            "56995e35-48c5-5cd2-8007-b897ee4240e1"
-          ],
-          "sources": [
-            {
-              "chunk_id": "56995e35-48c5-5cd2-8007-b897ee4240e1",
-              "excerpt": "The PCS label stands for Power Conversion System.\n\n",
-              "title": "Energy handbook",
-              "locator": {
-                "page": 4,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    307.9830017089844,
                     65.114013671875
                   ]
                 ],
@@ -2515,17 +2569,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.369245999991335,
+      "ms": 15.753683000014007,
       "abstained": false,
       "claims": [
         {
           "text": "The conductivity alarm trips at 950 microsiemens per centimeter.",
           "chunk_ids": [
-            "28189b9d-bfb7-513b-bd35-74f57037d9fa"
+            "18ff7dc6-262e-5ae6-abf1-217ede0cabd4"
           ],
           "sources": [
             {
-              "chunk_id": "28189b9d-bfb7-513b-bd35-74f57037d9fa",
+              "chunk_id": "18ff7dc6-262e-5ae6-abf1-217ede0cabd4",
               "excerpt": "The conductivity alarm trips at 950 microsiemens per centimeter.\n\n",
               "title": "Water handbook",
               "locator": {
@@ -2538,35 +2592,6 @@
                     50.0,
                     50.0000114440918,
                     364.8199462890625,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The inverter must cool for twelve minutes before restart.",
-          "chunk_ids": [
-            "6ffb420c-2bed-58dd-af9b-62633b3a4663"
-          ],
-          "sources": [
-            {
-              "chunk_id": "6ffb420c-2bed-58dd-af9b-62633b3a4663",
-              "excerpt": "The inverter must cool for twelve minutes before restart.\n\n",
-              "title": "Energy handbook",
-              "locator": {
-                "page": 3,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    322.041015625,
                     65.114013671875
                   ]
                 ],
@@ -2615,68 +2640,9 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 5.663832000010416,
-      "abstained": false,
-      "claims": [
-        {
-          "text": "The PCS label stands for Power Conversion System.",
-          "chunk_ids": [
-            "56995e35-48c5-5cd2-8007-b897ee4240e1"
-          ],
-          "sources": [
-            {
-              "chunk_id": "56995e35-48c5-5cd2-8007-b897ee4240e1",
-              "excerpt": "The PCS label stands for Power Conversion System.\n\n",
-              "title": "Energy handbook",
-              "locator": {
-                "page": 4,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    307.9830017089844,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The reserve generator consumes 4.8 liters of fuel per hour.",
-          "chunk_ids": [
-            "2dade993-b6bb-53f7-91bd-4af4e11d7c59"
-          ],
-          "sources": [
-            {
-              "chunk_id": "2dade993-b6bb-53f7-91bd-4af4e11d7c59",
-              "excerpt": "The reserve generator consumes 4.8 liters of fuel per hour.\n\n",
-              "title": "Energy handbook",
-              "locator": {
-                "page": 5,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    336.73699951171875,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        }
-      ]
+      "ms": 14.296682999997756,
+      "abstained": true,
+      "claims": []
     },
     {
       "id": "q18",
@@ -2715,17 +2681,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.849958000003653,
+      "ms": 16.84331100000236,
       "abstained": false,
       "claims": [
         {
           "text": "The reserve generator consumes 4.8 liters of fuel per hour.",
           "chunk_ids": [
-            "2dade993-b6bb-53f7-91bd-4af4e11d7c59"
+            "ae7fa4dc-c4d8-5679-9a72-2e8cfd8dc9be"
           ],
           "sources": [
             {
-              "chunk_id": "2dade993-b6bb-53f7-91bd-4af4e11d7c59",
+              "chunk_id": "ae7fa4dc-c4d8-5679-9a72-2e8cfd8dc9be",
               "excerpt": "The reserve generator consumes 4.8 liters of fuel per hour.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -2738,35 +2704,6 @@
                     50.0,
                     50.0000114440918,
                     336.73699951171875,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "During a power loss the water pump uses battery bank Alder for 45 minutes.",
-          "chunk_ids": [
-            "d7343a4c-b9ef-5513-b35c-6a92f0623134"
-          ],
-          "sources": [
-            {
-              "chunk_id": "d7343a4c-b9ef-5513-b35c-6a92f0623134",
-              "excerpt": "During a power loss the water pump uses battery bank Alder for 45 minutes.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 8,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    420.4909973144531,
                     65.114013671875
                   ]
                 ],
@@ -2815,17 +2752,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.166706999977123,
+      "ms": 15.215313999988211,
       "abstained": false,
       "claims": [
         {
           "text": "The trail marker QX-17 identifies the basalt overlook.",
           "chunk_ids": [
-            "8e323095-7e2c-527f-be63-9df43d3587a9"
+            "48c0511f-4dbd-5ecb-9c4d-9e5b5aade794"
           ],
           "sources": [
             {
-              "chunk_id": "8e323095-7e2c-527f-be63-9df43d3587a9",
+              "chunk_id": "48c0511f-4dbd-5ecb-9c4d-9e5b5aade794",
               "excerpt": "The trail marker QX-17 identifies the basalt overlook.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -2838,35 +2775,6 @@
                     50.0,
                     50.0000114440918,
                     306.761962890625,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The PCS label stands for Power Conversion System.",
-          "chunk_ids": [
-            "56995e35-48c5-5cd2-8007-b897ee4240e1"
-          ],
-          "sources": [
-            {
-              "chunk_id": "56995e35-48c5-5cd2-8007-b897ee4240e1",
-              "excerpt": "The PCS label stands for Power Conversion System.\n\n",
-              "title": "Energy handbook",
-              "locator": {
-                "page": 4,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    307.9830017089844,
                     65.114013671875
                   ]
                 ],
@@ -2915,17 +2823,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.444106999992982,
+      "ms": 15.81238599999324,
       "abstained": false,
       "claims": [
         {
           "text": "During a power loss the radio uses battery bank Birch for 90 minutes.",
           "chunk_ids": [
-            "a44b3b96-db0c-56ec-81bc-e3524c0119d3"
+            "e796da0d-c237-52eb-8b03-e933a3458082"
           ],
           "sources": [
             {
-              "chunk_id": "a44b3b96-db0c-56ec-81bc-e3524c0119d3",
+              "chunk_id": "e796da0d-c237-52eb-8b03-e933a3458082",
               "excerpt": "During a power loss the radio uses battery bank Birch for 90 minutes.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -2938,35 +2846,6 @@
                     50.0,
                     50.0000114440918,
                     386.8639831542969,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "During a power loss the water pump uses battery bank Alder for 45 minutes.",
-          "chunk_ids": [
-            "d7343a4c-b9ef-5513-b35c-6a92f0623134"
-          ],
-          "sources": [
-            {
-              "chunk_id": "d7343a4c-b9ef-5513-b35c-6a92f0623134",
-              "excerpt": "During a power loss the water pump uses battery bank Alder for 45 minutes.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 8,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    420.4909973144531,
                     65.114013671875
                   ]
                 ],
@@ -3019,17 +2898,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.294445999998288,
+      "ms": 15.778409999995802,
       "abstained": false,
       "claims": [
         {
           "text": "The water team records outages in the blue incident ledger.",
           "chunk_ids": [
-            "32defba7-2a8e-548f-8456-7cea28c43ee1"
+            "4fa8ae1b-7528-5270-9312-24bf975a8d1c"
           ],
           "sources": [
             {
-              "chunk_id": "32defba7-2a8e-548f-8456-7cea28c43ee1",
+              "chunk_id": "4fa8ae1b-7528-5270-9312-24bf975a8d1c",
               "excerpt": "The water team records outages in the blue incident ledger.\n\n",
               "title": "Water handbook",
               "locator": {
@@ -3052,17 +2931,17 @@
           "supported": true
         },
         {
-          "text": "The WQR indicator means Water Quality Review.",
+          "text": "Field teams record outages in the green incident ledger.",
           "chunk_ids": [
-            "d1c22e0e-f791-5d69-957f-a839dfc35c0b"
+            "a6451d6f-f879-5a7c-a58e-cff9f28f73a5"
           ],
           "sources": [
             {
-              "chunk_id": "d1c22e0e-f791-5d69-957f-a839dfc35c0b",
-              "excerpt": "The WQR indicator means Water Quality Review.\n\n",
-              "title": "Water handbook",
+              "chunk_id": "a6451d6f-f879-5a7c-a58e-cff9f28f73a5",
+              "excerpt": "Field teams record outages in the green incident ledger.\n\n",
+              "title": "Field handbook",
               "locator": {
-                "page": 5,
+                "page": 7,
                 "units": [
                   {}
                 ],
@@ -3070,7 +2949,7 @@
                   [
                     50.0,
                     50.0000114440918,
-                    291.4499206542969,
+                    322.0739440917969,
                     65.114013671875
                   ]
                 ],
@@ -3123,68 +3002,9 @@
       ],
       "first": 2,
       "all_sources": true,
-      "ms": 6.263159000013729,
-      "abstained": false,
-      "claims": [
-        {
-          "text": "Before restarting the transfer pump, prime the inlet with clean water.",
-          "chunk_ids": [
-            "242dd7d0-7c90-5458-9d2e-b60941999858"
-          ],
-          "sources": [
-            {
-              "chunk_id": "242dd7d0-7c90-5458-9d2e-b60941999858",
-              "excerpt": "Before restarting the transfer pump, prime the inlet with clean water.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 3,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    380.7479553222656,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "During a power loss the water pump uses battery bank Alder for 45 minutes.",
-          "chunk_ids": [
-            "d7343a4c-b9ef-5513-b35c-6a92f0623134"
-          ],
-          "sources": [
-            {
-              "chunk_id": "d7343a4c-b9ef-5513-b35c-6a92f0623134",
-              "excerpt": "During a power loss the water pump uses battery bank Alder for 45 minutes.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 8,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    420.4909973144531,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        }
-      ]
+      "ms": 16.76908000001731,
+      "abstained": true,
+      "claims": []
     },
     {
       "id": "q23",
@@ -3227,17 +3047,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 7.247056000011298,
+      "ms": 17.702781999986428,
       "abstained": false,
       "claims": [
         {
           "text": "Energy technicians collect meter readings every Thursday.",
           "chunk_ids": [
-            "49d93178-d4f7-5811-aa25-a98cc0f2fce0"
+            "c90eaa92-8a9f-5758-ab3c-912f4c20d4a7"
           ],
           "sources": [
             {
-              "chunk_id": "49d93178-d4f7-5811-aa25-a98cc0f2fce0",
+              "chunk_id": "c90eaa92-8a9f-5758-ab3c-912f4c20d4a7",
               "excerpt": "Energy technicians collect meter readings every Thursday.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -3250,35 +3070,6 @@
                     50.0,
                     50.0000114440918,
                     335.49395751953125,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "Water samples are collected every Tuesday at the north tap.",
-          "chunk_ids": [
-            "2cc7fc90-1f50-5a8b-bfb1-8ddf799532f7"
-          ],
-          "sources": [
-            {
-              "chunk_id": "2cc7fc90-1f50-5a8b-bfb1-8ddf799532f7",
-              "excerpt": "Water samples are collected every Tuesday at the north tap.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 6,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    344.07403564453125,
                     65.114013671875
                   ]
                 ],
@@ -3331,17 +3122,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.282037000005403,
+      "ms": 15.825972000016009,
       "abstained": false,
       "claims": [
         {
           "text": "Field teams record outages in the green incident ledger.",
           "chunk_ids": [
-            "7d2e0e44-b317-5648-8e5e-24efabaa6654"
+            "a6451d6f-f879-5a7c-a58e-cff9f28f73a5"
           ],
           "sources": [
             {
-              "chunk_id": "7d2e0e44-b317-5648-8e5e-24efabaa6654",
+              "chunk_id": "a6451d6f-f879-5a7c-a58e-cff9f28f73a5",
               "excerpt": "Field teams record outages in the green incident ledger.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -3354,35 +3145,6 @@
                     50.0,
                     50.0000114440918,
                     322.0739440917969,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The energy team records outages in the amber incident ledger.",
-          "chunk_ids": [
-            "1ecd619e-9e23-56a9-9433-b9655a5056d7"
-          ],
-          "sources": [
-            {
-              "chunk_id": "1ecd619e-9e23-56a9-9433-b9655a5056d7",
-              "excerpt": "The energy team records outages in the amber incident ledger.\n\n",
-              "title": "Energy handbook",
-              "locator": {
-                "page": 7,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    356.9219055175781,
                     65.114013671875
                   ]
                 ],
@@ -3435,17 +3197,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 7.917407999997295,
+      "ms": 18.576725000002625,
       "abstained": false,
       "claims": [
         {
           "text": "Before restarting the transfer pump, prime the inlet with clean water.",
           "chunk_ids": [
-            "242dd7d0-7c90-5458-9d2e-b60941999858"
+            "c94cb2b0-b6f6-5e07-8ad7-99ce6f4ef39d"
           ],
           "sources": [
             {
-              "chunk_id": "242dd7d0-7c90-5458-9d2e-b60941999858",
+              "chunk_id": "c94cb2b0-b6f6-5e07-8ad7-99ce6f4ef39d",
               "excerpt": "Before restarting the transfer pump, prime the inlet with clean water.\n\n",
               "title": "Water handbook",
               "locator": {
@@ -3470,11 +3232,11 @@
         {
           "text": "The inverter must cool for twelve minutes before restart.",
           "chunk_ids": [
-            "6ffb420c-2bed-58dd-af9b-62633b3a4663"
+            "8e345d3b-9554-5cf0-b87b-f0fa1dcf5035"
           ],
           "sources": [
             {
-              "chunk_id": "6ffb420c-2bed-58dd-af9b-62633b3a4663",
+              "chunk_id": "8e345d3b-9554-5cf0-b87b-f0fa1dcf5035",
               "excerpt": "The inverter must cool for twelve minutes before restart.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -3530,68 +3292,9 @@
       ],
       "first": 0,
       "all_sources": true,
-      "ms": 5.878058999996938,
-      "abstained": false,
-      "claims": [
-        {
-          "text": "At Kestrel station the condensate tank holds 840 liters.",
-          "chunk_ids": [
-            "6c5e4b47-ba1b-58d3-a2b9-5b1b1e3a1ec6"
-          ],
-          "sources": [
-            {
-              "chunk_id": "6c5e4b47-ba1b-58d3-a2b9-5b1b1e3a1ec6",
-              "excerpt": "At Kestrel station the condensate tank holds 840 liters.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 1,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    315.36395263671875,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The east gate opens at six in the morning.",
-          "chunk_ids": [
-            "807f12cf-40d8-576e-a111-d4effc531c5b"
-          ],
-          "sources": [
-            {
-              "chunk_id": "807f12cf-40d8-576e-a111-d4effc531c5b",
-              "excerpt": "The east gate opens at six in the morning.\n\n",
-              "title": "Field handbook",
-              "locator": {
-                "page": 1,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    254.8309326171875,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        }
-      ]
+      "ms": 14.393769999998085,
+      "abstained": true,
+      "claims": []
     },
     {
       "id": "q27",
@@ -3625,68 +3328,9 @@
       ],
       "first": 0,
       "all_sources": true,
-      "ms": 6.622611000011602,
-      "abstained": false,
-      "claims": [
-        {
-          "text": "The field crew measures rainfall using a tipping bucket gauge.",
-          "chunk_ids": [
-            "155fe23a-4593-5483-947c-a254e2cace63"
-          ],
-          "sources": [
-            {
-              "chunk_id": "155fe23a-4593-5483-947c-a254e2cace63",
-              "excerpt": "The field crew measures rainfall using a tipping bucket gauge.\n\n",
-              "title": "Field handbook",
-              "locator": {
-                "page": 5,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    351.4109802246094,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The WQR indicator means Water Quality Review.",
-          "chunk_ids": [
-            "d1c22e0e-f791-5d69-957f-a839dfc35c0b"
-          ],
-          "sources": [
-            {
-              "chunk_id": "d1c22e0e-f791-5d69-957f-a839dfc35c0b",
-              "excerpt": "The WQR indicator means Water Quality Review.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 5,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    291.4499206542969,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        }
-      ]
+      "ms": 15.684399000008398,
+      "abstained": true,
+      "claims": []
     },
     {
       "id": "q28",
@@ -3720,17 +3364,17 @@
       ],
       "first": 0,
       "all_sources": true,
-      "ms": 8.729649000002837,
+      "ms": 15.453541999988829,
       "abstained": false,
       "claims": [
         {
           "text": "The east gate opens at six in the morning.",
           "chunk_ids": [
-            "807f12cf-40d8-576e-a111-d4effc531c5b"
+            "1cd00317-501f-5aee-ac5f-338c2f8dbdc3"
           ],
           "sources": [
             {
-              "chunk_id": "807f12cf-40d8-576e-a111-d4effc531c5b",
+              "chunk_id": "1cd00317-501f-5aee-ac5f-338c2f8dbdc3",
               "excerpt": "The east gate opens at six in the morning.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -3743,35 +3387,6 @@
                     50.0,
                     50.0000114440918,
                     254.8309326171875,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "Patrols leave from the east gate every Friday.",
-          "chunk_ids": [
-            "565be23c-f12b-525c-9187-1e1181219111"
-          ],
-          "sources": [
-            {
-              "chunk_id": "565be23c-f12b-525c-9187-1e1181219111",
-              "excerpt": "Patrols leave from the east gate every Friday.\n\n",
-              "title": "Field handbook",
-              "locator": {
-                "page": 8,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    271.9249572753906,
                     65.114013671875
                   ]
                 ],
@@ -3815,68 +3430,9 @@
       ],
       "first": 0,
       "all_sources": true,
-      "ms": 6.746275000011792,
-      "abstained": false,
-      "claims": [
-        {
-          "text": "The PCS label stands for Power Conversion System.",
-          "chunk_ids": [
-            "56995e35-48c5-5cd2-8007-b897ee4240e1"
-          ],
-          "sources": [
-            {
-              "chunk_id": "56995e35-48c5-5cd2-8007-b897ee4240e1",
-              "excerpt": "The PCS label stands for Power Conversion System.\n\n",
-              "title": "Energy handbook",
-              "locator": {
-                "page": 4,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    307.9830017089844,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The conductivity alarm trips at 950 microsiemens per centimeter.",
-          "chunk_ids": [
-            "28189b9d-bfb7-513b-bd35-74f57037d9fa"
-          ],
-          "sources": [
-            {
-              "chunk_id": "28189b9d-bfb7-513b-bd35-74f57037d9fa",
-              "excerpt": "The conductivity alarm trips at 950 microsiemens per centimeter.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 4,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    364.8199462890625,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        }
-      ]
+      "ms": 14.398666999994703,
+      "abstained": true,
+      "claims": []
     },
     {
       "id": "q30",
@@ -3910,68 +3466,9 @@
       ],
       "first": 0,
       "all_sources": true,
-      "ms": 5.951106999987132,
-      "abstained": false,
-      "claims": [
-        {
-          "text": "Patrols leave from the east gate every Friday.",
-          "chunk_ids": [
-            "565be23c-f12b-525c-9187-1e1181219111"
-          ],
-          "sources": [
-            {
-              "chunk_id": "565be23c-f12b-525c-9187-1e1181219111",
-              "excerpt": "Patrols leave from the east gate every Friday.\n\n",
-              "title": "Field handbook",
-              "locator": {
-                "page": 8,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    271.9249572753906,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The east gate opens at six in the morning.",
-          "chunk_ids": [
-            "807f12cf-40d8-576e-a111-d4effc531c5b"
-          ],
-          "sources": [
-            {
-              "chunk_id": "807f12cf-40d8-576e-a111-d4effc531c5b",
-              "excerpt": "The east gate opens at six in the morning.\n\n",
-              "title": "Field handbook",
-              "locator": {
-                "page": 1,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    254.8309326171875,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        }
-      ]
+      "ms": 14.432392999992771,
+      "abstained": true,
+      "claims": []
     },
     {
       "id": "q01",
@@ -3993,6 +3490,10 @@
         ],
         [
           "Water handbook",
+          2
+        ],
+        [
+          "Water handbook",
           3
         ],
         [
@@ -4001,26 +3502,22 @@
         ],
         [
           "Water handbook",
-          2
-        ],
-        [
-          "Energy handbook",
-          3
+          7
         ]
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 7.4072929999999815,
+      "ms": 16.78975099997615,
       "abstained": false,
       "claims": [
         {
           "text": "At Kestrel station the condensate tank holds 840 liters.",
           "chunk_ids": [
-            "6c5e4b47-ba1b-58d3-a2b9-5b1b1e3a1ec6"
+            "0fa41b7b-e9ec-5e61-9c35-29f703e36e79"
           ],
           "sources": [
             {
-              "chunk_id": "6c5e4b47-ba1b-58d3-a2b9-5b1b1e3a1ec6",
+              "chunk_id": "0fa41b7b-e9ec-5e61-9c35-29f703e36e79",
               "excerpt": "At Kestrel station the condensate tank holds 840 liters.\n\n",
               "title": "Water handbook",
               "locator": {
@@ -4033,35 +3530,6 @@
                     50.0,
                     50.0000114440918,
                     315.36395263671875,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "Before restarting the transfer pump, prime the inlet with clean water.",
-          "chunk_ids": [
-            "242dd7d0-7c90-5458-9d2e-b60941999858"
-          ],
-          "sources": [
-            {
-              "chunk_id": "242dd7d0-7c90-5458-9d2e-b60941999858",
-              "excerpt": "Before restarting the transfer pump, prime the inlet with clean water.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 3,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    380.7479553222656,
                     65.114013671875
                   ]
                 ],
@@ -4093,15 +3561,15 @@
         ],
         [
           "Water handbook",
-          5
-        ],
-        [
-          "Field handbook",
-          3
+          2
         ],
         [
           "Water handbook",
-          2
+          7
+        ],
+        [
+          "Water handbook",
+          5
         ],
         [
           "Water handbook",
@@ -4110,17 +3578,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.415855000000192,
+      "ms": 14.104355000000623,
       "abstained": false,
       "claims": [
         {
           "text": "Water samples are collected every Tuesday at the north tap.",
           "chunk_ids": [
-            "2cc7fc90-1f50-5a8b-bfb1-8ddf799532f7"
+            "8ce18b80-368e-5116-8219-5fc0f9be8173"
           ],
           "sources": [
             {
-              "chunk_id": "2cc7fc90-1f50-5a8b-bfb1-8ddf799532f7",
+              "chunk_id": "8ce18b80-368e-5116-8219-5fc0f9be8173",
               "excerpt": "Water samples are collected every Tuesday at the north tap.\n\n",
               "title": "Water handbook",
               "locator": {
@@ -4133,35 +3601,6 @@
                     50.0,
                     50.0000114440918,
                     344.07403564453125,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The WQR indicator means Water Quality Review.",
-          "chunk_ids": [
-            "d1c22e0e-f791-5d69-957f-a839dfc35c0b"
-          ],
-          "sources": [
-            {
-              "chunk_id": "d1c22e0e-f791-5d69-957f-a839dfc35c0b",
-              "excerpt": "The WQR indicator means Water Quality Review.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 5,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    291.4499206542969,
                     65.114013671875
                   ]
                 ],
@@ -4210,17 +3649,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.434643000005735,
+      "ms": 13.628839999995535,
       "abstained": false,
       "claims": [
         {
           "text": "The solar array faces south at a fixed tilt of 32 degrees.",
           "chunk_ids": [
-            "4cef4682-3e15-52cb-8396-89556b689072"
+            "f17f6117-36b8-5768-bc33-203929c71b83"
           ],
           "sources": [
             {
-              "chunk_id": "4cef4682-3e15-52cb-8396-89556b689072",
+              "chunk_id": "f17f6117-36b8-5768-bc33-203929c71b83",
               "excerpt": "The solar array faces south at a fixed tilt of 32 degrees.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -4233,35 +3672,6 @@
                     50.0,
                     50.0000114440918,
                     318.4109802246094,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The PCS label stands for Power Conversion System.",
-          "chunk_ids": [
-            "56995e35-48c5-5cd2-8007-b897ee4240e1"
-          ],
-          "sources": [
-            {
-              "chunk_id": "56995e35-48c5-5cd2-8007-b897ee4240e1",
-              "excerpt": "The PCS label stands for Power Conversion System.\n\n",
-              "title": "Energy handbook",
-              "locator": {
-                "page": 4,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    307.9830017089844,
                     65.114013671875
                   ]
                 ],
@@ -4293,11 +3703,11 @@
         ],
         [
           "Water handbook",
-          8
+          3
         ],
         [
           "Water handbook",
-          3
+          8
         ],
         [
           "Energy handbook",
@@ -4310,17 +3720,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.857077999995909,
+      "ms": 14.901601999980585,
       "abstained": false,
       "claims": [
         {
           "text": "The inverter must cool for twelve minutes before restart.",
           "chunk_ids": [
-            "6ffb420c-2bed-58dd-af9b-62633b3a4663"
+            "8e345d3b-9554-5cf0-b87b-f0fa1dcf5035"
           ],
           "sources": [
             {
-              "chunk_id": "6ffb420c-2bed-58dd-af9b-62633b3a4663",
+              "chunk_id": "8e345d3b-9554-5cf0-b87b-f0fa1dcf5035",
               "excerpt": "The inverter must cool for twelve minutes before restart.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -4333,35 +3743,6 @@
                     50.0,
                     50.0000114440918,
                     322.041015625,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "During a power loss the water pump uses battery bank Alder for 45 minutes.",
-          "chunk_ids": [
-            "d7343a4c-b9ef-5513-b35c-6a92f0623134"
-          ],
-          "sources": [
-            {
-              "chunk_id": "d7343a4c-b9ef-5513-b35c-6a92f0623134",
-              "excerpt": "During a power loss the water pump uses battery bank Alder for 45 minutes.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 8,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    420.4909973144531,
                     65.114013671875
                   ]
                 ],
@@ -4410,17 +3791,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.386031000005232,
+      "ms": 13.145193000013933,
       "abstained": false,
       "claims": [
         {
           "text": "The emergency assembly point is the old lime kiln.",
           "chunk_ids": [
-            "2d6d8c5d-7b60-57a8-b42b-f1806a6b7d97"
+            "0e241203-1911-56ab-a75e-8952c4b53e09"
           ],
           "sources": [
             {
-              "chunk_id": "2d6d8c5d-7b60-57a8-b42b-f1806a6b7d97",
+              "chunk_id": "0e241203-1911-56ab-a75e-8952c4b53e09",
               "excerpt": "The emergency assembly point is the old lime kiln.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -4433,35 +3814,6 @@
                     50.0,
                     50.0000114440918,
                     295.7509460449219,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The energy team records outages in the amber incident ledger.",
-          "chunk_ids": [
-            "1ecd619e-9e23-56a9-9433-b9655a5056d7"
-          ],
-          "sources": [
-            {
-              "chunk_id": "1ecd619e-9e23-56a9-9433-b9655a5056d7",
-              "excerpt": "The energy team records outages in the amber incident ledger.\n\n",
-              "title": "Energy handbook",
-              "locator": {
-                "page": 7,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    356.9219055175781,
                     65.114013671875
                   ]
                 ],
@@ -4510,17 +3862,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.146024999992505,
+      "ms": 13.64893100000586,
       "abstained": false,
       "claims": [
         {
           "text": "Seal each soil specimen in a numbered glass vial.",
           "chunk_ids": [
-            "c999fac5-7090-5a7e-b9b3-672c583f6468"
+            "5dc374b1-c1f5-5f14-9817-6f6b904468d7"
           ],
           "sources": [
             {
-              "chunk_id": "c999fac5-7090-5a7e-b9b3-672c583f6468",
+              "chunk_id": "5dc374b1-c1f5-5f14-9817-6f6b904468d7",
               "excerpt": "Seal each soil specimen in a numbered glass vial.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -4533,35 +3885,6 @@
                     50.0,
                     50.0000114440918,
                     293.3199462890625,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "Before restarting the transfer pump, prime the inlet with clean water.",
-          "chunk_ids": [
-            "242dd7d0-7c90-5458-9d2e-b60941999858"
-          ],
-          "sources": [
-            {
-              "chunk_id": "242dd7d0-7c90-5458-9d2e-b60941999858",
-              "excerpt": "Before restarting the transfer pump, prime the inlet with clean water.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 3,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    380.7479553222656,
                     65.114013671875
                   ]
                 ],
@@ -4610,17 +3933,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.605094999997618,
+      "ms": 13.991094999994402,
       "abstained": false,
       "claims": [
         {
           "text": "Energy technicians collect meter readings every Thursday.",
           "chunk_ids": [
-            "49d93178-d4f7-5811-aa25-a98cc0f2fce0"
+            "c90eaa92-8a9f-5758-ab3c-912f4c20d4a7"
           ],
           "sources": [
             {
-              "chunk_id": "49d93178-d4f7-5811-aa25-a98cc0f2fce0",
+              "chunk_id": "c90eaa92-8a9f-5758-ab3c-912f4c20d4a7",
               "excerpt": "Energy technicians collect meter readings every Thursday.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -4633,35 +3956,6 @@
                     50.0,
                     50.0000114440918,
                     335.49395751953125,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "Water samples are collected every Tuesday at the north tap.",
-          "chunk_ids": [
-            "2cc7fc90-1f50-5a8b-bfb1-8ddf799532f7"
-          ],
-          "sources": [
-            {
-              "chunk_id": "2cc7fc90-1f50-5a8b-bfb1-8ddf799532f7",
-              "excerpt": "Water samples are collected every Tuesday at the north tap.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 6,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    344.07403564453125,
                     65.114013671875
                   ]
                 ],
@@ -4710,17 +4004,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 5.691533999993226,
+      "ms": 11.749696000009635,
       "abstained": false,
       "claims": [
         {
           "text": "The field crew measures rainfall using a tipping bucket gauge.",
           "chunk_ids": [
-            "155fe23a-4593-5483-947c-a254e2cace63"
+            "c194933d-9c2d-5b79-914c-76631ab46fb0"
           ],
           "sources": [
             {
-              "chunk_id": "155fe23a-4593-5483-947c-a254e2cace63",
+              "chunk_id": "c194933d-9c2d-5b79-914c-76631ab46fb0",
               "excerpt": "The field crew measures rainfall using a tipping bucket gauge.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -4733,35 +4027,6 @@
                     50.0,
                     50.0000114440918,
                     351.4109802246094,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The WQR indicator means Water Quality Review.",
-          "chunk_ids": [
-            "d1c22e0e-f791-5d69-957f-a839dfc35c0b"
-          ],
-          "sources": [
-            {
-              "chunk_id": "d1c22e0e-f791-5d69-957f-a839dfc35c0b",
-              "excerpt": "The WQR indicator means Water Quality Review.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 5,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    291.4499206542969,
                     65.114013671875
                   ]
                 ],
@@ -4810,68 +4075,9 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.935795000003964,
-      "abstained": false,
-      "claims": [
-        {
-          "text": "The carbon cartridge removes dissolved odors from drinking water.",
-          "chunk_ids": [
-            "2eb486fd-e7ee-53ef-9a7c-60e49b5bb0ab"
-          ],
-          "sources": [
-            {
-              "chunk_id": "2eb486fd-e7ee-53ef-9a7c-60e49b5bb0ab",
-              "excerpt": "The carbon cartridge removes dissolved odors from drinking water.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 2,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    375.8309326171875,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "Before restarting the transfer pump, prime the inlet with clean water.",
-          "chunk_ids": [
-            "242dd7d0-7c90-5458-9d2e-b60941999858"
-          ],
-          "sources": [
-            {
-              "chunk_id": "242dd7d0-7c90-5458-9d2e-b60941999858",
-              "excerpt": "Before restarting the transfer pump, prime the inlet with clean water.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 3,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    380.7479553222656,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        }
-      ]
+      "ms": 14.667350000024726,
+      "abstained": true,
+      "claims": []
     },
     {
       "id": "q10",
@@ -4889,10 +4095,10 @@
       "pages": [
         [
           "Water handbook",
-          3
+          2
         ],
         [
-          "Field handbook",
+          "Water handbook",
           3
         ],
         [
@@ -4901,77 +4107,18 @@
         ],
         [
           "Water handbook",
-          2
+          8
         ],
         [
           "Water handbook",
-          8
+          7
         ]
       ],
-      "first": 1,
+      "first": 2,
       "all_sources": true,
-      "ms": 6.929466000002549,
-      "abstained": false,
-      "claims": [
-        {
-          "text": "Before restarting the transfer pump, prime the inlet with clean water.",
-          "chunk_ids": [
-            "242dd7d0-7c90-5458-9d2e-b60941999858"
-          ],
-          "sources": [
-            {
-              "chunk_id": "242dd7d0-7c90-5458-9d2e-b60941999858",
-              "excerpt": "Before restarting the transfer pump, prime the inlet with clean water.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 3,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    380.7479553222656,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "Seal each soil specimen in a numbered glass vial.",
-          "chunk_ids": [
-            "c999fac5-7090-5a7e-b9b3-672c583f6468"
-          ],
-          "sources": [
-            {
-              "chunk_id": "c999fac5-7090-5a7e-b9b3-672c583f6468",
-              "excerpt": "Seal each soil specimen in a numbered glass vial.\n\n",
-              "title": "Field handbook",
-              "locator": {
-                "page": 3,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    293.3199462890625,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        }
-      ]
+      "ms": 15.051687999999785,
+      "abstained": true,
+      "claims": []
     },
     {
       "id": "q11",
@@ -4992,16 +4139,16 @@
           2
         ],
         [
-          "Energy handbook",
-          3
-        ],
-        [
           "Water handbook",
           8
         ],
         [
           "Energy handbook",
           8
+        ],
+        [
+          "Energy handbook",
+          3
         ],
         [
           "Water handbook",
@@ -5010,17 +4157,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 7.088640999995732,
+      "ms": 14.92046100000266,
       "abstained": false,
       "claims": [
         {
           "text": "The battery enclosure uses a ceramic thermal barrier to slow heat transfer.",
           "chunk_ids": [
-            "99b45446-2bcf-538a-81b3-b5dcbd7a0ca0"
+            "44b3b7e2-84cc-5c1d-ab35-4d91206924b3"
           ],
           "sources": [
             {
-              "chunk_id": "99b45446-2bcf-538a-81b3-b5dcbd7a0ca0",
+              "chunk_id": "44b3b7e2-84cc-5c1d-ab35-4d91206924b3",
               "excerpt": "The battery enclosure uses a ceramic thermal barrier to slow heat transfer.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -5033,35 +4180,6 @@
                     50.0,
                     50.0000114440918,
                     413.1319580078125,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The inverter must cool for twelve minutes before restart.",
-          "chunk_ids": [
-            "6ffb420c-2bed-58dd-af9b-62633b3a4663"
-          ],
-          "sources": [
-            {
-              "chunk_id": "6ffb420c-2bed-58dd-af9b-62633b3a4663",
-              "excerpt": "The inverter must cool for twelve minutes before restart.\n\n",
-              "title": "Energy handbook",
-              "locator": {
-                "page": 3,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    322.041015625,
                     65.114013671875
                   ]
                 ],
@@ -5110,68 +4228,9 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 7.017043999979933,
-      "abstained": false,
-      "claims": [
-        {
-          "text": "A raised boardwalk protects the marsh from trampling.",
-          "chunk_ids": [
-            "7e95867a-2257-5e9a-a6c8-92a2f96b4bdf"
-          ],
-          "sources": [
-            {
-              "chunk_id": "7e95867a-2257-5e9a-a6c8-92a2f96b4bdf",
-              "excerpt": "A raised boardwalk protects the marsh from trampling.\n\n",
-              "title": "Field handbook",
-              "locator": {
-                "page": 2,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    314.0879211425781,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The field crew measures rainfall using a tipping bucket gauge.",
-          "chunk_ids": [
-            "155fe23a-4593-5483-947c-a254e2cace63"
-          ],
-          "sources": [
-            {
-              "chunk_id": "155fe23a-4593-5483-947c-a254e2cace63",
-              "excerpt": "The field crew measures rainfall using a tipping bucket gauge.\n\n",
-              "title": "Field handbook",
-              "locator": {
-                "page": 5,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    351.4109802246094,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        }
-      ]
+      "ms": 14.515040999981466,
+      "abstained": true,
+      "claims": []
     },
     {
       "id": "q13",
@@ -5210,68 +4269,9 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 7.228787999991937,
-      "abstained": false,
-      "claims": [
-        {
-          "text": "The east gate opens at six in the morning.",
-          "chunk_ids": [
-            "807f12cf-40d8-576e-a111-d4effc531c5b"
-          ],
-          "sources": [
-            {
-              "chunk_id": "807f12cf-40d8-576e-a111-d4effc531c5b",
-              "excerpt": "The east gate opens at six in the morning.\n\n",
-              "title": "Field handbook",
-              "locator": {
-                "page": 1,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    254.8309326171875,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "Patrols leave from the east gate every Friday.",
-          "chunk_ids": [
-            "565be23c-f12b-525c-9187-1e1181219111"
-          ],
-          "sources": [
-            {
-              "chunk_id": "565be23c-f12b-525c-9187-1e1181219111",
-              "excerpt": "Patrols leave from the east gate every Friday.\n\n",
-              "title": "Field handbook",
-              "locator": {
-                "page": 8,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    271.9249572753906,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        }
-      ]
+      "ms": 14.529945000020916,
+      "abstained": true,
+      "claims": []
     },
     {
       "id": "q14",
@@ -5310,68 +4310,9 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 7.010205000000269,
-      "abstained": false,
-      "claims": [
-        {
-          "text": "Patrols leave from the east gate every Friday.",
-          "chunk_ids": [
-            "565be23c-f12b-525c-9187-1e1181219111"
-          ],
-          "sources": [
-            {
-              "chunk_id": "565be23c-f12b-525c-9187-1e1181219111",
-              "excerpt": "Patrols leave from the east gate every Friday.\n\n",
-              "title": "Field handbook",
-              "locator": {
-                "page": 8,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    271.9249572753906,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "Water samples are collected every Tuesday at the north tap.",
-          "chunk_ids": [
-            "2cc7fc90-1f50-5a8b-bfb1-8ddf799532f7"
-          ],
-          "sources": [
-            {
-              "chunk_id": "2cc7fc90-1f50-5a8b-bfb1-8ddf799532f7",
-              "excerpt": "Water samples are collected every Tuesday at the north tap.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 6,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    344.07403564453125,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        }
-      ]
+      "ms": 12.927366000013762,
+      "abstained": true,
+      "claims": []
     },
     {
       "id": "q15",
@@ -5410,17 +4351,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.750019000008933,
+      "ms": 12.97274500001322,
       "abstained": false,
       "claims": [
         {
           "text": "The WQR indicator means Water Quality Review.",
           "chunk_ids": [
-            "d1c22e0e-f791-5d69-957f-a839dfc35c0b"
+            "e26a1ad9-bcbf-5502-8a22-e47cbee8390d"
           ],
           "sources": [
             {
-              "chunk_id": "d1c22e0e-f791-5d69-957f-a839dfc35c0b",
+              "chunk_id": "e26a1ad9-bcbf-5502-8a22-e47cbee8390d",
               "excerpt": "The WQR indicator means Water Quality Review.\n\n",
               "title": "Water handbook",
               "locator": {
@@ -5433,35 +4374,6 @@
                     50.0,
                     50.0000114440918,
                     291.4499206542969,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The PCS label stands for Power Conversion System.",
-          "chunk_ids": [
-            "56995e35-48c5-5cd2-8007-b897ee4240e1"
-          ],
-          "sources": [
-            {
-              "chunk_id": "56995e35-48c5-5cd2-8007-b897ee4240e1",
-              "excerpt": "The PCS label stands for Power Conversion System.\n\n",
-              "title": "Energy handbook",
-              "locator": {
-                "page": 4,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    307.9830017089844,
                     65.114013671875
                   ]
                 ],
@@ -5510,17 +4422,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 7.407102000001942,
+      "ms": 15.035694999994575,
       "abstained": false,
       "claims": [
         {
           "text": "The conductivity alarm trips at 950 microsiemens per centimeter.",
           "chunk_ids": [
-            "28189b9d-bfb7-513b-bd35-74f57037d9fa"
+            "18ff7dc6-262e-5ae6-abf1-217ede0cabd4"
           ],
           "sources": [
             {
-              "chunk_id": "28189b9d-bfb7-513b-bd35-74f57037d9fa",
+              "chunk_id": "18ff7dc6-262e-5ae6-abf1-217ede0cabd4",
               "excerpt": "The conductivity alarm trips at 950 microsiemens per centimeter.\n\n",
               "title": "Water handbook",
               "locator": {
@@ -5533,35 +4445,6 @@
                     50.0,
                     50.0000114440918,
                     364.8199462890625,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The inverter must cool for twelve minutes before restart.",
-          "chunk_ids": [
-            "6ffb420c-2bed-58dd-af9b-62633b3a4663"
-          ],
-          "sources": [
-            {
-              "chunk_id": "6ffb420c-2bed-58dd-af9b-62633b3a4663",
-              "excerpt": "The inverter must cool for twelve minutes before restart.\n\n",
-              "title": "Energy handbook",
-              "locator": {
-                "page": 3,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    322.041015625,
                     65.114013671875
                   ]
                 ],
@@ -5610,68 +4493,9 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.396987000016452,
-      "abstained": false,
-      "claims": [
-        {
-          "text": "The PCS label stands for Power Conversion System.",
-          "chunk_ids": [
-            "56995e35-48c5-5cd2-8007-b897ee4240e1"
-          ],
-          "sources": [
-            {
-              "chunk_id": "56995e35-48c5-5cd2-8007-b897ee4240e1",
-              "excerpt": "The PCS label stands for Power Conversion System.\n\n",
-              "title": "Energy handbook",
-              "locator": {
-                "page": 4,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    307.9830017089844,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The reserve generator consumes 4.8 liters of fuel per hour.",
-          "chunk_ids": [
-            "2dade993-b6bb-53f7-91bd-4af4e11d7c59"
-          ],
-          "sources": [
-            {
-              "chunk_id": "2dade993-b6bb-53f7-91bd-4af4e11d7c59",
-              "excerpt": "The reserve generator consumes 4.8 liters of fuel per hour.\n\n",
-              "title": "Energy handbook",
-              "locator": {
-                "page": 5,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    336.73699951171875,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        }
-      ]
+      "ms": 14.13637299998527,
+      "abstained": true,
+      "claims": []
     },
     {
       "id": "q18",
@@ -5710,17 +4534,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 7.460011000006261,
+      "ms": 19.339140999989013,
       "abstained": false,
       "claims": [
         {
           "text": "The reserve generator consumes 4.8 liters of fuel per hour.",
           "chunk_ids": [
-            "2dade993-b6bb-53f7-91bd-4af4e11d7c59"
+            "ae7fa4dc-c4d8-5679-9a72-2e8cfd8dc9be"
           ],
           "sources": [
             {
-              "chunk_id": "2dade993-b6bb-53f7-91bd-4af4e11d7c59",
+              "chunk_id": "ae7fa4dc-c4d8-5679-9a72-2e8cfd8dc9be",
               "excerpt": "The reserve generator consumes 4.8 liters of fuel per hour.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -5733,35 +4557,6 @@
                     50.0,
                     50.0000114440918,
                     336.73699951171875,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "During a power loss the water pump uses battery bank Alder for 45 minutes.",
-          "chunk_ids": [
-            "d7343a4c-b9ef-5513-b35c-6a92f0623134"
-          ],
-          "sources": [
-            {
-              "chunk_id": "d7343a4c-b9ef-5513-b35c-6a92f0623134",
-              "excerpt": "During a power loss the water pump uses battery bank Alder for 45 minutes.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 8,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    420.4909973144531,
                     65.114013671875
                   ]
                 ],
@@ -5810,17 +4605,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.705113999998957,
+      "ms": 15.980514000005996,
       "abstained": false,
       "claims": [
         {
           "text": "The trail marker QX-17 identifies the basalt overlook.",
           "chunk_ids": [
-            "8e323095-7e2c-527f-be63-9df43d3587a9"
+            "48c0511f-4dbd-5ecb-9c4d-9e5b5aade794"
           ],
           "sources": [
             {
-              "chunk_id": "8e323095-7e2c-527f-be63-9df43d3587a9",
+              "chunk_id": "48c0511f-4dbd-5ecb-9c4d-9e5b5aade794",
               "excerpt": "The trail marker QX-17 identifies the basalt overlook.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -5833,35 +4628,6 @@
                     50.0,
                     50.0000114440918,
                     306.761962890625,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The PCS label stands for Power Conversion System.",
-          "chunk_ids": [
-            "56995e35-48c5-5cd2-8007-b897ee4240e1"
-          ],
-          "sources": [
-            {
-              "chunk_id": "56995e35-48c5-5cd2-8007-b897ee4240e1",
-              "excerpt": "The PCS label stands for Power Conversion System.\n\n",
-              "title": "Energy handbook",
-              "locator": {
-                "page": 4,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    307.9830017089844,
                     65.114013671875
                   ]
                 ],
@@ -5896,12 +4662,12 @@
           8
         ],
         [
-          "Water handbook",
-          4
-        ],
-        [
           "Energy handbook",
           3
+        ],
+        [
+          "Water handbook",
+          4
         ],
         [
           "Energy handbook",
@@ -5910,17 +4676,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.9878920000121525,
+      "ms": 16.84484300000122,
       "abstained": false,
       "claims": [
         {
           "text": "During a power loss the radio uses battery bank Birch for 90 minutes.",
           "chunk_ids": [
-            "a44b3b96-db0c-56ec-81bc-e3524c0119d3"
+            "e796da0d-c237-52eb-8b03-e933a3458082"
           ],
           "sources": [
             {
-              "chunk_id": "a44b3b96-db0c-56ec-81bc-e3524c0119d3",
+              "chunk_id": "e796da0d-c237-52eb-8b03-e933a3458082",
               "excerpt": "During a power loss the radio uses battery bank Birch for 90 minutes.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -5933,35 +4699,6 @@
                     50.0,
                     50.0000114440918,
                     386.8639831542969,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "During a power loss the water pump uses battery bank Alder for 45 minutes.",
-          "chunk_ids": [
-            "d7343a4c-b9ef-5513-b35c-6a92f0623134"
-          ],
-          "sources": [
-            {
-              "chunk_id": "d7343a4c-b9ef-5513-b35c-6a92f0623134",
-              "excerpt": "During a power loss the water pump uses battery bank Alder for 45 minutes.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 8,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    420.4909973144531,
                     65.114013671875
                   ]
                 ],
@@ -5996,10 +4733,6 @@
           7
         ],
         [
-          "Water handbook",
-          5
-        ],
-        [
           "Energy handbook",
           7
         ],
@@ -6008,23 +4741,27 @@
           7
         ],
         [
-          "Energy handbook",
-          4
+          "Water handbook",
+          2
+        ],
+        [
+          "Water handbook",
+          5
         ]
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 7.061810999999807,
+      "ms": 16.16177700000776,
       "abstained": false,
       "claims": [
         {
           "text": "The water team records outages in the blue incident ledger.",
           "chunk_ids": [
-            "32defba7-2a8e-548f-8456-7cea28c43ee1"
+            "4fa8ae1b-7528-5270-9312-24bf975a8d1c"
           ],
           "sources": [
             {
-              "chunk_id": "32defba7-2a8e-548f-8456-7cea28c43ee1",
+              "chunk_id": "4fa8ae1b-7528-5270-9312-24bf975a8d1c",
               "excerpt": "The water team records outages in the blue incident ledger.\n\n",
               "title": "Water handbook",
               "locator": {
@@ -6047,17 +4784,17 @@
           "supported": true
         },
         {
-          "text": "The WQR indicator means Water Quality Review.",
+          "text": "Field teams record outages in the green incident ledger.",
           "chunk_ids": [
-            "d1c22e0e-f791-5d69-957f-a839dfc35c0b"
+            "a6451d6f-f879-5a7c-a58e-cff9f28f73a5"
           ],
           "sources": [
             {
-              "chunk_id": "d1c22e0e-f791-5d69-957f-a839dfc35c0b",
-              "excerpt": "The WQR indicator means Water Quality Review.\n\n",
-              "title": "Water handbook",
+              "chunk_id": "a6451d6f-f879-5a7c-a58e-cff9f28f73a5",
+              "excerpt": "Field teams record outages in the green incident ledger.\n\n",
+              "title": "Field handbook",
               "locator": {
-                "page": 5,
+                "page": 7,
                 "units": [
                   {}
                 ],
@@ -6065,7 +4802,7 @@
                   [
                     50.0,
                     50.0000114440918,
-                    291.4499206542969,
+                    322.0739440917969,
                     65.114013671875
                   ]
                 ],
@@ -6097,11 +4834,11 @@
       "pages": [
         [
           "Water handbook",
-          3
+          8
         ],
         [
           "Water handbook",
-          8
+          3
         ],
         [
           "Energy handbook",
@@ -6116,70 +4853,11 @@
           1
         ]
       ],
-      "first": 2,
+      "first": 1,
       "all_sources": true,
-      "ms": 6.780434999996032,
-      "abstained": false,
-      "claims": [
-        {
-          "text": "Before restarting the transfer pump, prime the inlet with clean water.",
-          "chunk_ids": [
-            "242dd7d0-7c90-5458-9d2e-b60941999858"
-          ],
-          "sources": [
-            {
-              "chunk_id": "242dd7d0-7c90-5458-9d2e-b60941999858",
-              "excerpt": "Before restarting the transfer pump, prime the inlet with clean water.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 3,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    380.7479553222656,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "During a power loss the water pump uses battery bank Alder for 45 minutes.",
-          "chunk_ids": [
-            "d7343a4c-b9ef-5513-b35c-6a92f0623134"
-          ],
-          "sources": [
-            {
-              "chunk_id": "d7343a4c-b9ef-5513-b35c-6a92f0623134",
-              "excerpt": "During a power loss the water pump uses battery bank Alder for 45 minutes.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 8,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    420.4909973144531,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        }
-      ]
+      "ms": 17.297373000019434,
+      "abstained": true,
+      "claims": []
     },
     {
       "id": "q23",
@@ -6209,30 +4887,30 @@
         ],
         [
           "Water handbook",
-          5
-        ],
-        [
-          "Water handbook",
           8
         ],
         [
           "Water handbook",
-          4
+          7
+        ],
+        [
+          "Water handbook",
+          5
         ]
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 7.742157999985011,
+      "ms": 18.78533899997592,
       "abstained": false,
       "claims": [
         {
           "text": "Energy technicians collect meter readings every Thursday.",
           "chunk_ids": [
-            "49d93178-d4f7-5811-aa25-a98cc0f2fce0"
+            "c90eaa92-8a9f-5758-ab3c-912f4c20d4a7"
           ],
           "sources": [
             {
-              "chunk_id": "49d93178-d4f7-5811-aa25-a98cc0f2fce0",
+              "chunk_id": "c90eaa92-8a9f-5758-ab3c-912f4c20d4a7",
               "excerpt": "Energy technicians collect meter readings every Thursday.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -6245,35 +4923,6 @@
                     50.0,
                     50.0000114440918,
                     335.49395751953125,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "Water samples are collected every Tuesday at the north tap.",
-          "chunk_ids": [
-            "2cc7fc90-1f50-5a8b-bfb1-8ddf799532f7"
-          ],
-          "sources": [
-            {
-              "chunk_id": "2cc7fc90-1f50-5a8b-bfb1-8ddf799532f7",
-              "excerpt": "Water samples are collected every Tuesday at the north tap.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 6,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    344.07403564453125,
                     65.114013671875
                   ]
                 ],
@@ -6316,27 +4965,27 @@
           7
         ],
         [
-          "Energy handbook",
-          4
+          "Field handbook",
+          5
         ],
         [
-          "Water handbook",
-          5
+          "Energy handbook",
+          6
         ]
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 6.806263000015633,
+      "ms": 16.026533000001564,
       "abstained": false,
       "claims": [
         {
           "text": "Field teams record outages in the green incident ledger.",
           "chunk_ids": [
-            "7d2e0e44-b317-5648-8e5e-24efabaa6654"
+            "a6451d6f-f879-5a7c-a58e-cff9f28f73a5"
           ],
           "sources": [
             {
-              "chunk_id": "7d2e0e44-b317-5648-8e5e-24efabaa6654",
+              "chunk_id": "a6451d6f-f879-5a7c-a58e-cff9f28f73a5",
               "excerpt": "Field teams record outages in the green incident ledger.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -6349,35 +4998,6 @@
                     50.0,
                     50.0000114440918,
                     322.0739440917969,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The energy team records outages in the amber incident ledger.",
-          "chunk_ids": [
-            "1ecd619e-9e23-56a9-9433-b9655a5056d7"
-          ],
-          "sources": [
-            {
-              "chunk_id": "1ecd619e-9e23-56a9-9433-b9655a5056d7",
-              "excerpt": "The energy team records outages in the amber incident ledger.\n\n",
-              "title": "Energy handbook",
-              "locator": {
-                "page": 7,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    356.9219055175781,
                     65.114013671875
                   ]
                 ],
@@ -6408,20 +5028,20 @@
       "mode": "hybrid",
       "pages": [
         [
-          "Water handbook",
-          3
-        ],
-        [
           "Energy handbook",
           3
         ],
         [
           "Water handbook",
-          8
+          3
         ],
         [
           "Energy handbook",
           2
+        ],
+        [
+          "Water handbook",
+          8
         ],
         [
           "Energy handbook",
@@ -6430,46 +5050,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 8.308325999990984,
+      "ms": 19.635045999990552,
       "abstained": false,
       "claims": [
         {
-          "text": "Before restarting the transfer pump, prime the inlet with clean water.",
-          "chunk_ids": [
-            "242dd7d0-7c90-5458-9d2e-b60941999858"
-          ],
-          "sources": [
-            {
-              "chunk_id": "242dd7d0-7c90-5458-9d2e-b60941999858",
-              "excerpt": "Before restarting the transfer pump, prime the inlet with clean water.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 3,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    380.7479553222656,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
           "text": "The inverter must cool for twelve minutes before restart.",
           "chunk_ids": [
-            "6ffb420c-2bed-58dd-af9b-62633b3a4663"
+            "8e345d3b-9554-5cf0-b87b-f0fa1dcf5035"
           ],
           "sources": [
             {
-              "chunk_id": "6ffb420c-2bed-58dd-af9b-62633b3a4663",
+              "chunk_id": "8e345d3b-9554-5cf0-b87b-f0fa1dcf5035",
               "excerpt": "The inverter must cool for twelve minutes before restart.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -6482,6 +5073,35 @@
                     50.0,
                     50.0000114440918,
                     322.041015625,
+                    65.114013671875
+                  ]
+                ],
+                "needs_ocr": false
+              }
+            }
+          ],
+          "supported": true
+        },
+        {
+          "text": "Before restarting the transfer pump, prime the inlet with clean water.",
+          "chunk_ids": [
+            "c94cb2b0-b6f6-5e07-8ad7-99ce6f4ef39d"
+          ],
+          "sources": [
+            {
+              "chunk_id": "c94cb2b0-b6f6-5e07-8ad7-99ce6f4ef39d",
+              "excerpt": "Before restarting the transfer pump, prime the inlet with clean water.\n\n",
+              "title": "Water handbook",
+              "locator": {
+                "page": 3,
+                "units": [
+                  {}
+                ],
+                "bboxes": [
+                  [
+                    50.0,
+                    50.0000114440918,
+                    380.7479553222656,
                     65.114013671875
                   ]
                 ],
@@ -6525,68 +5145,9 @@
       ],
       "first": 0,
       "all_sources": true,
-      "ms": 6.186396000003924,
-      "abstained": false,
-      "claims": [
-        {
-          "text": "At Kestrel station the condensate tank holds 840 liters.",
-          "chunk_ids": [
-            "6c5e4b47-ba1b-58d3-a2b9-5b1b1e3a1ec6"
-          ],
-          "sources": [
-            {
-              "chunk_id": "6c5e4b47-ba1b-58d3-a2b9-5b1b1e3a1ec6",
-              "excerpt": "At Kestrel station the condensate tank holds 840 liters.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 1,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    315.36395263671875,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The east gate opens at six in the morning.",
-          "chunk_ids": [
-            "807f12cf-40d8-576e-a111-d4effc531c5b"
-          ],
-          "sources": [
-            {
-              "chunk_id": "807f12cf-40d8-576e-a111-d4effc531c5b",
-              "excerpt": "The east gate opens at six in the morning.\n\n",
-              "title": "Field handbook",
-              "locator": {
-                "page": 1,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    254.8309326171875,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        }
-      ]
+      "ms": 14.985619000015049,
+      "abstained": true,
+      "claims": []
     },
     {
       "id": "q27",
@@ -6620,68 +5181,9 @@
       ],
       "first": 0,
       "all_sources": true,
-      "ms": 6.993891000007579,
-      "abstained": false,
-      "claims": [
-        {
-          "text": "The field crew measures rainfall using a tipping bucket gauge.",
-          "chunk_ids": [
-            "155fe23a-4593-5483-947c-a254e2cace63"
-          ],
-          "sources": [
-            {
-              "chunk_id": "155fe23a-4593-5483-947c-a254e2cace63",
-              "excerpt": "The field crew measures rainfall using a tipping bucket gauge.\n\n",
-              "title": "Field handbook",
-              "locator": {
-                "page": 5,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    351.4109802246094,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The WQR indicator means Water Quality Review.",
-          "chunk_ids": [
-            "d1c22e0e-f791-5d69-957f-a839dfc35c0b"
-          ],
-          "sources": [
-            {
-              "chunk_id": "d1c22e0e-f791-5d69-957f-a839dfc35c0b",
-              "excerpt": "The WQR indicator means Water Quality Review.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 5,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    291.4499206542969,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        }
-      ]
+      "ms": 17.82755000002112,
+      "abstained": true,
+      "claims": []
     },
     {
       "id": "q28",
@@ -6715,17 +5217,17 @@
       ],
       "first": 0,
       "all_sources": true,
-      "ms": 9.547566000009056,
+      "ms": 16.811782999980096,
       "abstained": false,
       "claims": [
         {
           "text": "The east gate opens at six in the morning.",
           "chunk_ids": [
-            "807f12cf-40d8-576e-a111-d4effc531c5b"
+            "1cd00317-501f-5aee-ac5f-338c2f8dbdc3"
           ],
           "sources": [
             {
-              "chunk_id": "807f12cf-40d8-576e-a111-d4effc531c5b",
+              "chunk_id": "1cd00317-501f-5aee-ac5f-338c2f8dbdc3",
               "excerpt": "The east gate opens at six in the morning.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -6738,35 +5240,6 @@
                     50.0,
                     50.0000114440918,
                     254.8309326171875,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "Patrols leave from the east gate every Friday.",
-          "chunk_ids": [
-            "565be23c-f12b-525c-9187-1e1181219111"
-          ],
-          "sources": [
-            {
-              "chunk_id": "565be23c-f12b-525c-9187-1e1181219111",
-              "excerpt": "Patrols leave from the east gate every Friday.\n\n",
-              "title": "Field handbook",
-              "locator": {
-                "page": 8,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    271.9249572753906,
                     65.114013671875
                   ]
                 ],
@@ -6789,15 +5262,15 @@
       "pages": [
         [
           "Energy handbook",
+          8
+        ],
+        [
+          "Energy handbook",
           4
         ],
         [
           "Water handbook",
           4
-        ],
-        [
-          "Energy handbook",
-          8
         ],
         [
           "Water handbook",
@@ -6810,68 +5283,9 @@
       ],
       "first": 0,
       "all_sources": true,
-      "ms": 8.520070000002988,
-      "abstained": false,
-      "claims": [
-        {
-          "text": "The PCS label stands for Power Conversion System.",
-          "chunk_ids": [
-            "56995e35-48c5-5cd2-8007-b897ee4240e1"
-          ],
-          "sources": [
-            {
-              "chunk_id": "56995e35-48c5-5cd2-8007-b897ee4240e1",
-              "excerpt": "The PCS label stands for Power Conversion System.\n\n",
-              "title": "Energy handbook",
-              "locator": {
-                "page": 4,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    307.9830017089844,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The conductivity alarm trips at 950 microsiemens per centimeter.",
-          "chunk_ids": [
-            "28189b9d-bfb7-513b-bd35-74f57037d9fa"
-          ],
-          "sources": [
-            {
-              "chunk_id": "28189b9d-bfb7-513b-bd35-74f57037d9fa",
-              "excerpt": "The conductivity alarm trips at 950 microsiemens per centimeter.\n\n",
-              "title": "Water handbook",
-              "locator": {
-                "page": 4,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    364.8199462890625,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        }
-      ]
+      "ms": 16.00523100000828,
+      "abstained": true,
+      "claims": []
     },
     {
       "id": "q30",
@@ -6905,68 +5319,9 @@
       ],
       "first": 0,
       "all_sources": true,
-      "ms": 8.439570999996704,
-      "abstained": false,
-      "claims": [
-        {
-          "text": "Patrols leave from the east gate every Friday.",
-          "chunk_ids": [
-            "565be23c-f12b-525c-9187-1e1181219111"
-          ],
-          "sources": [
-            {
-              "chunk_id": "565be23c-f12b-525c-9187-1e1181219111",
-              "excerpt": "Patrols leave from the east gate every Friday.\n\n",
-              "title": "Field handbook",
-              "locator": {
-                "page": 8,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    271.9249572753906,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        },
-        {
-          "text": "The east gate opens at six in the morning.",
-          "chunk_ids": [
-            "807f12cf-40d8-576e-a111-d4effc531c5b"
-          ],
-          "sources": [
-            {
-              "chunk_id": "807f12cf-40d8-576e-a111-d4effc531c5b",
-              "excerpt": "The east gate opens at six in the morning.\n\n",
-              "title": "Field handbook",
-              "locator": {
-                "page": 1,
-                "units": [
-                  {}
-                ],
-                "bboxes": [
-                  [
-                    50.0,
-                    50.0000114440918,
-                    254.8309326171875,
-                    65.114013671875
-                  ]
-                ],
-                "needs_ocr": false
-              }
-            }
-          ],
-          "supported": true
-        }
-      ]
+      "ms": 16.104359999985718,
+      "abstained": true,
+      "claims": []
     },
     {
       "id": "q01",
@@ -7005,17 +5360,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 82.26719199998911,
+      "ms": 45.34937699997954,
       "abstained": false,
       "claims": [
         {
           "text": "At Kestrel station the condensate tank holds 840 liters.",
           "chunk_ids": [
-            "6c5e4b47-ba1b-58d3-a2b9-5b1b1e3a1ec6"
+            "0fa41b7b-e9ec-5e61-9c35-29f703e36e79"
           ],
           "sources": [
             {
-              "chunk_id": "6c5e4b47-ba1b-58d3-a2b9-5b1b1e3a1ec6",
+              "chunk_id": "0fa41b7b-e9ec-5e61-9c35-29f703e36e79",
               "excerpt": "At Kestrel station the condensate tank holds 840 liters.\n\n",
               "title": "Water handbook",
               "locator": {
@@ -7076,17 +5431,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 68.42655899998817,
+      "ms": 37.71564600000943,
       "abstained": false,
       "claims": [
         {
           "text": "Water samples are collected every Tuesday at the north tap.",
           "chunk_ids": [
-            "2cc7fc90-1f50-5a8b-bfb1-8ddf799532f7"
+            "8ce18b80-368e-5116-8219-5fc0f9be8173"
           ],
           "sources": [
             {
-              "chunk_id": "2cc7fc90-1f50-5a8b-bfb1-8ddf799532f7",
+              "chunk_id": "8ce18b80-368e-5116-8219-5fc0f9be8173",
               "excerpt": "Water samples are collected every Tuesday at the north tap.\n\n",
               "title": "Water handbook",
               "locator": {
@@ -7147,17 +5502,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 71.70383900000843,
+      "ms": 38.324371000015844,
       "abstained": false,
       "claims": [
         {
           "text": "The solar array faces south at a fixed tilt of 32 degrees.",
           "chunk_ids": [
-            "4cef4682-3e15-52cb-8396-89556b689072"
+            "f17f6117-36b8-5768-bc33-203929c71b83"
           ],
           "sources": [
             {
-              "chunk_id": "4cef4682-3e15-52cb-8396-89556b689072",
+              "chunk_id": "f17f6117-36b8-5768-bc33-203929c71b83",
               "excerpt": "The solar array faces south at a fixed tilt of 32 degrees.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -7218,17 +5573,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 76.85381100000654,
+      "ms": 41.13735799998608,
       "abstained": false,
       "claims": [
         {
           "text": "The inverter must cool for twelve minutes before restart.",
           "chunk_ids": [
-            "6ffb420c-2bed-58dd-af9b-62633b3a4663"
+            "8e345d3b-9554-5cf0-b87b-f0fa1dcf5035"
           ],
           "sources": [
             {
-              "chunk_id": "6ffb420c-2bed-58dd-af9b-62633b3a4663",
+              "chunk_id": "8e345d3b-9554-5cf0-b87b-f0fa1dcf5035",
               "excerpt": "The inverter must cool for twelve minutes before restart.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -7289,17 +5644,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 73.28787299999817,
+      "ms": 38.56398100001002,
       "abstained": false,
       "claims": [
         {
           "text": "The emergency assembly point is the old lime kiln.",
           "chunk_ids": [
-            "2d6d8c5d-7b60-57a8-b42b-f1806a6b7d97"
+            "0e241203-1911-56ab-a75e-8952c4b53e09"
           ],
           "sources": [
             {
-              "chunk_id": "2d6d8c5d-7b60-57a8-b42b-f1806a6b7d97",
+              "chunk_id": "0e241203-1911-56ab-a75e-8952c4b53e09",
               "excerpt": "The emergency assembly point is the old lime kiln.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -7360,17 +5715,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 68.75584599998774,
+      "ms": 37.08199400000467,
       "abstained": false,
       "claims": [
         {
           "text": "Seal each soil specimen in a numbered glass vial.",
           "chunk_ids": [
-            "c999fac5-7090-5a7e-b9b3-672c583f6468"
+            "5dc374b1-c1f5-5f14-9817-6f6b904468d7"
           ],
           "sources": [
             {
-              "chunk_id": "c999fac5-7090-5a7e-b9b3-672c583f6468",
+              "chunk_id": "5dc374b1-c1f5-5f14-9817-6f6b904468d7",
               "excerpt": "Seal each soil specimen in a numbered glass vial.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -7431,17 +5786,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 71.57574999999383,
+      "ms": 38.41344500000332,
       "abstained": false,
       "claims": [
         {
           "text": "Energy technicians collect meter readings every Thursday.",
           "chunk_ids": [
-            "49d93178-d4f7-5811-aa25-a98cc0f2fce0"
+            "c90eaa92-8a9f-5758-ab3c-912f4c20d4a7"
           ],
           "sources": [
             {
-              "chunk_id": "49d93178-d4f7-5811-aa25-a98cc0f2fce0",
+              "chunk_id": "c90eaa92-8a9f-5758-ab3c-912f4c20d4a7",
               "excerpt": "Energy technicians collect meter readings every Thursday.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -7502,17 +5857,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 63.499196000009306,
+      "ms": 34.88719499998183,
       "abstained": false,
       "claims": [
         {
           "text": "The field crew measures rainfall using a tipping bucket gauge.",
           "chunk_ids": [
-            "155fe23a-4593-5483-947c-a254e2cace63"
+            "c194933d-9c2d-5b79-914c-76631ab46fb0"
           ],
           "sources": [
             {
-              "chunk_id": "155fe23a-4593-5483-947c-a254e2cace63",
+              "chunk_id": "c194933d-9c2d-5b79-914c-76631ab46fb0",
               "excerpt": "The field crew measures rainfall using a tipping bucket gauge.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -7573,7 +5928,7 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 78.16942799999538,
+      "ms": 42.65911400000277,
       "abstained": true,
       "claims": []
     },
@@ -7614,7 +5969,7 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 76.65154099998972,
+      "ms": 41.48765399997956,
       "abstained": true,
       "claims": []
     },
@@ -7655,17 +6010,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 109.56616499998972,
+      "ms": 41.91533700000605,
       "abstained": false,
       "claims": [
         {
           "text": "The battery enclosure uses a ceramic thermal barrier to slow heat transfer.",
           "chunk_ids": [
-            "99b45446-2bcf-538a-81b3-b5dcbd7a0ca0"
+            "44b3b7e2-84cc-5c1d-ab35-4d91206924b3"
           ],
           "sources": [
             {
-              "chunk_id": "99b45446-2bcf-538a-81b3-b5dcbd7a0ca0",
+              "chunk_id": "44b3b7e2-84cc-5c1d-ab35-4d91206924b3",
               "excerpt": "The battery enclosure uses a ceramic thermal barrier to slow heat transfer.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -7726,7 +6081,7 @@
       ],
       "first": 3,
       "all_sources": true,
-      "ms": 73.71055900000556,
+      "ms": 40.50910399999452,
       "abstained": true,
       "claims": []
     },
@@ -7767,7 +6122,7 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 79.03380700000184,
+      "ms": 44.90852500001097,
       "abstained": true,
       "claims": []
     },
@@ -7808,7 +6163,7 @@
       ],
       "first": 2,
       "all_sources": true,
-      "ms": 73.60789699998804,
+      "ms": 72.29614900001025,
       "abstained": true,
       "claims": []
     },
@@ -7849,17 +6204,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 70.7578900000101,
+      "ms": 65.32012800002462,
       "abstained": false,
       "claims": [
         {
           "text": "The WQR indicator means Water Quality Review.",
           "chunk_ids": [
-            "d1c22e0e-f791-5d69-957f-a839dfc35c0b"
+            "e26a1ad9-bcbf-5502-8a22-e47cbee8390d"
           ],
           "sources": [
             {
-              "chunk_id": "d1c22e0e-f791-5d69-957f-a839dfc35c0b",
+              "chunk_id": "e26a1ad9-bcbf-5502-8a22-e47cbee8390d",
               "excerpt": "The WQR indicator means Water Quality Review.\n\n",
               "title": "Water handbook",
               "locator": {
@@ -7920,17 +6275,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 76.18078500001957,
+      "ms": 61.93776599999978,
       "abstained": false,
       "claims": [
         {
           "text": "The conductivity alarm trips at 950 microsiemens per centimeter.",
           "chunk_ids": [
-            "28189b9d-bfb7-513b-bd35-74f57037d9fa"
+            "18ff7dc6-262e-5ae6-abf1-217ede0cabd4"
           ],
           "sources": [
             {
-              "chunk_id": "28189b9d-bfb7-513b-bd35-74f57037d9fa",
+              "chunk_id": "18ff7dc6-262e-5ae6-abf1-217ede0cabd4",
               "excerpt": "The conductivity alarm trips at 950 microsiemens per centimeter.\n\n",
               "title": "Water handbook",
               "locator": {
@@ -7991,7 +6346,7 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 65.91535299997986,
+      "ms": 38.98896399999785,
       "abstained": true,
       "claims": []
     },
@@ -8032,17 +6387,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 81.81527400000732,
+      "ms": 45.320743999980095,
       "abstained": false,
       "claims": [
         {
           "text": "The reserve generator consumes 4.8 liters of fuel per hour.",
           "chunk_ids": [
-            "2dade993-b6bb-53f7-91bd-4af4e11d7c59"
+            "ae7fa4dc-c4d8-5679-9a72-2e8cfd8dc9be"
           ],
           "sources": [
             {
-              "chunk_id": "2dade993-b6bb-53f7-91bd-4af4e11d7c59",
+              "chunk_id": "ae7fa4dc-c4d8-5679-9a72-2e8cfd8dc9be",
               "excerpt": "The reserve generator consumes 4.8 liters of fuel per hour.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -8103,17 +6458,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 73.52249999999572,
+      "ms": 42.0265939999922,
       "abstained": false,
       "claims": [
         {
           "text": "The trail marker QX-17 identifies the basalt overlook.",
           "chunk_ids": [
-            "8e323095-7e2c-527f-be63-9df43d3587a9"
+            "48c0511f-4dbd-5ecb-9c4d-9e5b5aade794"
           ],
           "sources": [
             {
-              "chunk_id": "8e323095-7e2c-527f-be63-9df43d3587a9",
+              "chunk_id": "48c0511f-4dbd-5ecb-9c4d-9e5b5aade794",
               "excerpt": "The trail marker QX-17 identifies the basalt overlook.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -8174,17 +6529,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 76.1547160000191,
+      "ms": 43.07160400000498,
       "abstained": false,
       "claims": [
         {
           "text": "During a power loss the radio uses battery bank Birch for 90 minutes.",
           "chunk_ids": [
-            "a44b3b96-db0c-56ec-81bc-e3524c0119d3"
+            "e796da0d-c237-52eb-8b03-e933a3458082"
           ],
           "sources": [
             {
-              "chunk_id": "a44b3b96-db0c-56ec-81bc-e3524c0119d3",
+              "chunk_id": "e796da0d-c237-52eb-8b03-e933a3458082",
               "excerpt": "During a power loss the radio uses battery bank Birch for 90 minutes.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -8249,17 +6604,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 78.8303760000133,
+      "ms": 45.6544350000172,
       "abstained": false,
       "claims": [
         {
           "text": "The water team records outages in the blue incident ledger.",
           "chunk_ids": [
-            "32defba7-2a8e-548f-8456-7cea28c43ee1"
+            "4fa8ae1b-7528-5270-9312-24bf975a8d1c"
           ],
           "sources": [
             {
-              "chunk_id": "32defba7-2a8e-548f-8456-7cea28c43ee1",
+              "chunk_id": "4fa8ae1b-7528-5270-9312-24bf975a8d1c",
               "excerpt": "The water team records outages in the blue incident ledger.\n\n",
               "title": "Water handbook",
               "locator": {
@@ -8284,11 +6639,11 @@
         {
           "text": "Field teams record outages in the green incident ledger.",
           "chunk_ids": [
-            "7d2e0e44-b317-5648-8e5e-24efabaa6654"
+            "a6451d6f-f879-5a7c-a58e-cff9f28f73a5"
           ],
           "sources": [
             {
-              "chunk_id": "7d2e0e44-b317-5648-8e5e-24efabaa6654",
+              "chunk_id": "a6451d6f-f879-5a7c-a58e-cff9f28f73a5",
               "excerpt": "Field teams record outages in the green incident ledger.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -8353,17 +6708,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 78.31930999998349,
+      "ms": 44.344647000002624,
       "abstained": false,
       "claims": [
         {
           "text": "During a power loss the radio uses battery bank Birch for 90 minutes.",
           "chunk_ids": [
-            "a44b3b96-db0c-56ec-81bc-e3524c0119d3"
+            "e796da0d-c237-52eb-8b03-e933a3458082"
           ],
           "sources": [
             {
-              "chunk_id": "a44b3b96-db0c-56ec-81bc-e3524c0119d3",
+              "chunk_id": "e796da0d-c237-52eb-8b03-e933a3458082",
               "excerpt": "During a power loss the radio uses battery bank Birch for 90 minutes.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -8428,17 +6783,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 85.45306800002095,
+      "ms": 48.103685999990375,
       "abstained": false,
       "claims": [
         {
           "text": "Energy technicians collect meter readings every Thursday.",
           "chunk_ids": [
-            "49d93178-d4f7-5811-aa25-a98cc0f2fce0"
+            "c90eaa92-8a9f-5758-ab3c-912f4c20d4a7"
           ],
           "sources": [
             {
-              "chunk_id": "49d93178-d4f7-5811-aa25-a98cc0f2fce0",
+              "chunk_id": "c90eaa92-8a9f-5758-ab3c-912f4c20d4a7",
               "excerpt": "Energy technicians collect meter readings every Thursday.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -8503,17 +6858,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 79.05454900000564,
+      "ms": 44.84340700000189,
       "abstained": false,
       "claims": [
         {
           "text": "Field teams record outages in the green incident ledger.",
           "chunk_ids": [
-            "7d2e0e44-b317-5648-8e5e-24efabaa6654"
+            "a6451d6f-f879-5a7c-a58e-cff9f28f73a5"
           ],
           "sources": [
             {
-              "chunk_id": "7d2e0e44-b317-5648-8e5e-24efabaa6654",
+              "chunk_id": "a6451d6f-f879-5a7c-a58e-cff9f28f73a5",
               "excerpt": "Field teams record outages in the green incident ledger.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -8578,17 +6933,17 @@
       ],
       "first": 1,
       "all_sources": true,
-      "ms": 96.73851000002287,
+      "ms": 48.982647000002544,
       "abstained": false,
       "claims": [
         {
           "text": "The inverter must cool for twelve minutes before restart.",
           "chunk_ids": [
-            "6ffb420c-2bed-58dd-af9b-62633b3a4663"
+            "8e345d3b-9554-5cf0-b87b-f0fa1dcf5035"
           ],
           "sources": [
             {
-              "chunk_id": "6ffb420c-2bed-58dd-af9b-62633b3a4663",
+              "chunk_id": "8e345d3b-9554-5cf0-b87b-f0fa1dcf5035",
               "excerpt": "The inverter must cool for twelve minutes before restart.\n\n",
               "title": "Energy handbook",
               "locator": {
@@ -8613,11 +6968,11 @@
         {
           "text": "Before restarting the transfer pump, prime the inlet with clean water.",
           "chunk_ids": [
-            "242dd7d0-7c90-5458-9d2e-b60941999858"
+            "c94cb2b0-b6f6-5e07-8ad7-99ce6f4ef39d"
           ],
           "sources": [
             {
-              "chunk_id": "242dd7d0-7c90-5458-9d2e-b60941999858",
+              "chunk_id": "c94cb2b0-b6f6-5e07-8ad7-99ce6f4ef39d",
               "excerpt": "Before restarting the transfer pump, prime the inlet with clean water.\n\n",
               "title": "Water handbook",
               "locator": {
@@ -8673,7 +7028,7 @@
       ],
       "first": 0,
       "all_sources": true,
-      "ms": 102.0282530000145,
+      "ms": 36.95775700001036,
       "abstained": true,
       "claims": []
     },
@@ -8709,7 +7064,7 @@
       ],
       "first": 0,
       "all_sources": true,
-      "ms": 74.33523900002115,
+      "ms": 41.037668000001304,
       "abstained": true,
       "claims": []
     },
@@ -8745,17 +7100,17 @@
       ],
       "first": 0,
       "all_sources": true,
-      "ms": 73.59517500000834,
+      "ms": 43.127888999975994,
       "abstained": false,
       "claims": [
         {
           "text": "The east gate opens at six in the morning.",
           "chunk_ids": [
-            "807f12cf-40d8-576e-a111-d4effc531c5b"
+            "1cd00317-501f-5aee-ac5f-338c2f8dbdc3"
           ],
           "sources": [
             {
-              "chunk_id": "807f12cf-40d8-576e-a111-d4effc531c5b",
+              "chunk_id": "1cd00317-501f-5aee-ac5f-338c2f8dbdc3",
               "excerpt": "The east gate opens at six in the morning.\n\n",
               "title": "Field handbook",
               "locator": {
@@ -8811,7 +7166,7 @@
       ],
       "first": 0,
       "all_sources": true,
-      "ms": 68.47376100000702,
+      "ms": 40.42372500001079,
       "abstained": true,
       "claims": []
     },
@@ -8847,7 +7202,7 @@
       ],
       "first": 0,
       "all_sources": true,
-      "ms": 68.4665999999936,
+      "ms": 38.164410000007365,
       "abstained": true,
       "claims": []
     }

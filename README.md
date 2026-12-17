@@ -35,7 +35,7 @@ In Chat, select ready documents, enter a question, and choose Send. Use Saved co
 
 By default the server generates extractive answers without an API key. The legacy LLM_PROVIDER=fake setting selects this deterministic mode. For model-generated answers and follow-up rewrites, set LLM_PROVIDER=openai, LLM_MODEL to a chat-completions model available to your account, and LLM_API_KEY in the backend environment. That provider receives the question, selected evidence, and limited history for rewriting. The first neural search downloads model weights into the shared model volume. Run docker compose up --build -d after updating to apply migration 0003.
 
-The Retrieval evaluation workflow indexes the three fixture PDFs and runs all 30 labeled questions. Re-run it from GitHub Actions to obtain a fresh benchmark artifact. See [measured results and failure analysis](evals/results/observations.md) and the [citation review worksheet](evals/results/citation-review.csv).
+The Retrieval evaluation workflow indexes the three fixture PDFs and the five real study-note sets. It runs both labeled question sets and reports the false-refusal rate for every mode. Re-run it from GitHub Actions to obtain fresh benchmark artifacts. See [measured results and failure analysis](evals/results/observations.md) and the [citation review worksheet](evals/results/citation-review.csv).
 
 ## Revision packs
 
@@ -75,11 +75,11 @@ Research stores whole-document comparisons with their source version IDs. Open *
 
 ## Production and recovery
 
-The [deployment runbook](ops/deployment.md) covers configuration, HTTPS, quotas, monitoring, backups and scratch restores. The production rehearsal runs in an isolated GitHub Actions runner. Portfolio recordings are attached to the Workspace and library run, and the retrieval evaluation publishes the measured JSON and held-out results recording.
+The [deployment runbook](ops/deployment.md) covers configuration, HTTPS, quotas, monitoring, backups and scratch restores. The production rehearsal runs in an isolated GitHub Actions runner. Portfolio recordings from the Workspace and library run show upload, cited chat, cited notes, a diagram, a study website and the offline revision pack. The retrieval evaluation publishes the measured JSON and the fixture and real-material results recordings.
 
 ## Gemini
 
-Set `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-flash-latest` and `LLM_API_KEY` in the private backend environment file. Recreate the API and worker after changing providers. Gemini receives the prompts and selected document excerpts used for chat and study generation. The browser uses the workspace API. Public example files contain configuration names only.
+Set `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-flash-latest` and `LLM_API_KEY` in the private backend environment file. Recreate the API and worker after changing providers. Gemini receives the prompts and selected document excerpts used for chat and study generation. The browser uses the workspace API. Public example files contain configuration names only. The test suite covers the OpenAI-compatible stream, notes, diagram and study-site paths with a stubbed provider. A live check still requires your own provider key and model name.
 
 ## Study websites and chat diagrams
 
