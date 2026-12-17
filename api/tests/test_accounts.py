@@ -1,3 +1,4 @@
+import time
 from uuid import uuid4
 import jwt
 import pytest
@@ -30,13 +31,44 @@ def test_private_workspaces():
     missing = second.get(f"/workspaces/{uuid4()}")
     assert foreign.status_code == missing.status_code == 404
     assert foreign.json() == missing.json()
+    old_session = first.cookies["session"]
     assert first.post("/auth/logout").status_code == 403
     assert first.post("/auth/logout",headers={"X-CSRF-Token":"wrong"}).status_code == 403
     assert first.post("/auth/logout",headers={"X-CSRF-Token":first.cookies["csrf"]}).status_code == 200
     assert not list(first.cookies)
     for endpoint in [path,"/auth/me","/me/dashboard"]:
         assert first.get(endpoint).status_code == 401
+    first.cookies.set("session", old_session)
+    assert first.get("/auth/me").status_code == 401
+    assert first.get(path).status_code == 401
+    first.cookies.clear()
     assert first.post("/auth/logout").status_code == 401
+
+def test_sliding_session_renewal():
+    client = TestClient(app)
+    body = credentials()
+    assert client.post("/auth/register", json=body).status_code == 201
+    key = settings.jwt_secret.get_secret_value()
+    claims = jwt.decode(
+        client.cookies["session"], key, algorithms=["HS256"],
+        audience=settings.jwt_audience, issuer=settings.jwt_issuer,
+    )
+    now = int(time.time())
+    claims["iat"] = now - settings.access_ttl_min * 30 - 5
+    claims["exp"] = now + settings.access_ttl_min * 30
+    old = jwt.encode(claims, key, algorithm="HS256")
+    client.cookies.set("session", old)
+    response = client.get("/auth/me")
+    assert response.status_code == 200
+    fresh = client.cookies["session"]
+    assert fresh != old
+    renewed = jwt.decode(
+        fresh, key, algorithms=["HS256"],
+        audience=settings.jwt_audience, issuer=settings.jwt_issuer,
+    )
+    assert renewed["jti"] == claims["jti"]
+    assert renewed["iat"] > claims["iat"]
+    assert "set-cookie" not in client.get("/auth/me").headers
 
 @pytest.mark.parametrize("invalid",["signature","aud","iss","exp"])
 def test_invalid_session(invalid):

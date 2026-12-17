@@ -16,6 +16,7 @@ from kombu.exceptions import OperationalError
 from app.db import get_db
 from app.deps import current_user, csrf_guard
 from app.ingestion import decode_text
+from app.ratelimit import limit as rate_limit
 from app.settings import settings
 from worker.ingest import process_version
 
@@ -98,6 +99,7 @@ def validate(data, ext):
 
 @router.post("/documents", status_code=202)
 def upload(file: UploadFile, user=Depends(current_user), db=Depends(get_db)):
+    rate_limit("upload-user", str(user.id), 30, 60)
     filename = Path((file.filename or "").replace("\\", "/")).name
     ext = Path(filename).suffix.lower()
     if ext not in types or (file.content_type or "").split(";")[0] not in (

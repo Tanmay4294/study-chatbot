@@ -1,14 +1,16 @@
 import secrets
 from uuid import UUID
-from fastapi import Depends, FastAPI, HTTPException, Response
+import jwt
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from pydantic import BaseModel, EmailStr, Field
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from .access import owned_workspace
 from .db import get_db
 from .deps import current_user, csrf_guard
 from .models.user import User, Workspace
-from .security import hasher, issue, matches
+from .ratelimit import limit
+from .security import decode_claims, hasher, issue, matches
 from .settings import settings
 
 from app.ops import configure
@@ -25,6 +27,10 @@ def identity(user):
     return {"id": user.id, "email": user.email}
 
 
+def client_ip(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
+
+
 def session_response(response, user):
     flags = dict(
         secure=settings.cookie_secure,
@@ -38,7 +44,13 @@ def session_response(response, user):
 
 
 @app.post("/auth/register", status_code=201)
-def register(body: Credentials, response: Response, db=Depends(get_db)):
+def register(
+    body: Credentials,
+    request: Request,
+    response: Response,
+    db=Depends(get_db),
+):
+    limit("register-ip", client_ip(request), 5, 3600)
     user = User(email=body.email.lower(), password_hash=hasher.hash(body.password))
     try:
         db.add(user)
@@ -52,7 +64,14 @@ def register(body: Credentials, response: Response, db=Depends(get_db)):
 
 
 @app.post("/auth/login")
-def login(body: Credentials, response: Response, db=Depends(get_db)):
+def login(
+    body: Credentials,
+    request: Request,
+    response: Response,
+    db=Depends(get_db),
+):
+    limit("login-ip", client_ip(request), 20, 60)
+    limit("login-email", body.email.lower(), 10, 300)
     user = db.scalar(select(User).where(User.email == body.email.lower()))
     if not matches(body.password, user.password_hash if user else None):
         raise HTTPException(401, "Invalid email or password")
@@ -65,7 +84,25 @@ def me(user=Depends(current_user)):
 
 
 @app.post("/auth/logout")
-def logout(response: Response, user=Depends(current_user), csrf=Depends(csrf_guard)):
+def logout(
+    request: Request,
+    response: Response,
+    user=Depends(current_user),
+    csrf=Depends(csrf_guard),
+    db=Depends(get_db),
+):
+    try:
+        claims = decode_claims(request.cookies.get("session", ""))
+        db.execute(
+            text(
+                """insert into revoked_sessions(jti,expires_at)
+                values(:j,to_timestamp(:e)) on conflict(jti) do nothing"""
+            ),
+            {"j": claims["jti"], "e": claims["exp"]},
+        )
+        db.commit()
+    except (jwt.InvalidTokenError, ValueError, KeyError):
+        db.rollback()
     for key in ("session", "csrf"):
         response.delete_cookie(key, path="/", secure=settings.cookie_secure)
     return {"ok": True}

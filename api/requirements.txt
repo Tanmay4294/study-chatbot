@@ -8,6 +8,7 @@ email-validator
 argon2-cffi
 PyJWT
 celery[redis]
+redis
 numpy
 pytest
 httpx

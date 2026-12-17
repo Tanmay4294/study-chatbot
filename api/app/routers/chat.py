@@ -10,6 +10,7 @@ from app.db import get_db, Session
 from app.deps import current_user, csrf_guard
 from app.answers import REWRITE, stream_answer, stream_notes
 from app.providers.llm import get_llm
+from app.ratelimit import limit
 from app.retrieval import BASE, FIELDS, Mode, check_docs, retrieve
 from app.settings import settings
 
@@ -229,6 +230,7 @@ def _existing_turn(session, owner, conversation_id, idempotency_key):
 
 @router.post("/chat/ask")
 def ask(body: Ask, user=Depends(current_user), db=Depends(get_db)):
+    limit("ask-user", str(user.id), 30, 60)
     owner = user.id
     owned(db, owner, body.conversation_id)
     check_docs(db, owner, body.document_ids)
