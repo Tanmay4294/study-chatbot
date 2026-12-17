@@ -2,6 +2,8 @@
 from uuid import uuid4
 from playwright.sync_api import expect, sync_playwright
 import os
+import urllib.error
+import urllib.request
 from pathlib import Path
 demo=os.environ.get("DEMO_DIR")
 video_options={"record_video_dir":demo} if demo else {}
@@ -13,6 +15,16 @@ with sync_playwright() as playwright:
     password = "browser account password"
     page.goto("http://localhost:5173/library")
     expect(page).to_have_url("http://localhost:5173/login")
+    glass = page.locator("form").first.evaluate(
+        "el => getComputedStyle(el).backdropFilter"
+    )
+    assert glass and glass != "none"
+    page.emulate_media(reduced_motion="reduce")
+    motion = page.locator("form").first.evaluate(
+        "el => { const s = getComputedStyle(el); return [s.animationName, s.transitionDuration]; }"
+    )
+    assert motion[0] == "none" and motion[1] == "0s"
+    page.emulate_media(reduced_motion="no-preference")
     page.get_by_role("link", name="Create an account").click()
     page.get_by_label("Email", exact=True).fill(email)
     page.get_by_label("Password", exact=True).fill(password)
@@ -23,7 +35,20 @@ with sync_playwright() as playwright:
         expect(page.get_by_role("heading", name=section, exact=True)).to_be_visible()
     page.reload()
     expect(page.get_by_role("heading", name="Sources")).to_be_visible()
+    old_session = next(
+        cookie["value"] for cookie in page.context.cookies() if cookie["name"] == "session"
+    )
     page.get_by_role("button", name="Sign out").click()
+    expect(page.get_by_label("Email", exact=True)).to_be_visible()
+    probe = urllib.request.Request(
+        "http://localhost:5173/api/auth/me",
+        headers={"Cookie": "session=" + old_session},
+    )
+    try:
+        urllib.request.urlopen(probe)
+        raise AssertionError("Old session cookie still works after logout")
+    except urllib.error.HTTPError as error:
+        assert error.code == 401
     page.get_by_label("Email", exact=True).fill(email)
     page.get_by_label("Password", exact=True).fill(password)
     page.get_by_role("button", name="Sign in").click()

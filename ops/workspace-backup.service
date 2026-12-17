@@ -4,4 +4,5 @@ After=docker.service
 [Service]
 Type=oneshot
 WorkingDirectory=/opt/research-workspace
+Environment=RESTIC_PASSWORD_FILE=/etc/research-workspace/restic-password
 ExecStart=/usr/bin/bash /opt/research-workspace/ops/backup.sh

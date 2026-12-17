@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { api } from "./api";
+import { api, request } from "./api";
 import Visual from "./Visual";
 
 type Doc = { id: string; title: string };
@@ -79,32 +79,6 @@ type Refs = {
   needs_review: boolean;
   missing: string[];
 };
-async function write<T>(
-  path: string,
-  method: string,
-  body?: object,
-): Promise<T> {
-  const csrf =
-    document.cookie
-      .split("; ")
-      .find((c) => c.startsWith("csrf="))
-      ?.slice(5) || "";
-  const res = await fetch("/api" + path, {
-    method,
-    headers:
-      body instanceof FormData
-        ? { "X-CSRF-Token": csrf }
-        : { "X-CSRF-Token": csrf, "Content-Type": "application/json" },
-    body: body instanceof FormData ? body : JSON.stringify(body),
-  });
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw Error(
-      typeof data.detail === "string" ? data.detail : "Request failed",
-    );
-  }
-  return res.status === 204 ? (undefined as T) : res.json();
-}
 export default function Research() {
   const [docs, setDocs] = useState<Doc[]>([]),
     [collections, setCollections] = useState<Group[]>([]),
@@ -448,10 +422,9 @@ export default function Research() {
                       given: given.join(",").trim(),
                     };
                   });
-                const r = await write<{ references: Refs }>(
+                const r = await request<{ references: Refs }>(
                   "/research/documents/" + document + "/metadata",
-                  "PUT",
-                  { ...metadata, authors: a },
+                  { method: "PUT", body: { ...metadata, authors: a } },
                 );
                 setRefs(r.references);
               }, "Metadata saved")
@@ -483,10 +456,9 @@ export default function Research() {
                   form.append("file", file);
                   action(
                     () =>
-                      write(
+                      request(
                         "/research/documents/" + document + "/versions",
-                        "POST",
-                        form,
+                        { method: "POST", body: form },
                       ),
                     "Version queued for indexing",
                   );
@@ -851,10 +823,12 @@ export default function Research() {
                   onChange={(e) =>
                     action(
                       () =>
-                        write(
+                        request(
                           "/research/syllabus/" + s.id + "/override",
-                          "PUT",
-                          { status: e.target.value || null },
+                          {
+                            method: "PUT",
+                            body: { status: e.target.value || null },
+                          },
                         ),
                       "Override saved",
                     )
@@ -927,7 +901,8 @@ export default function Research() {
           <button
             onClick={() =>
               action(
-                () => write("/research/notes/" + n.id, "DELETE"),
+                () =>
+                  request("/research/notes/" + n.id, { method: "DELETE" }),
                 "Note deleted",
               )
             }
@@ -943,7 +918,8 @@ export default function Research() {
           <button
             onClick={() =>
               action(
-                () => write("/research/bookmarks/" + b.id, "DELETE"),
+                () =>
+                  request("/research/bookmarks/" + b.id, { method: "DELETE" }),
                 "Bookmark deleted",
               )
             }
@@ -965,7 +941,10 @@ export default function Research() {
           <button
             onClick={() =>
               action(
-                () => write("/research/action_items/" + a.id, "DELETE"),
+                () =>
+                  request("/research/action_items/" + a.id, {
+                    method: "DELETE",
+                  }),
                 "Action deleted",
               )
             }

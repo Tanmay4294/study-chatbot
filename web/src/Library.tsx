@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, DragEvent } from "react";
 import { createPortal } from "react-dom";
+import { request } from "./api";
 import OcrReview from "./OcrReview";
 
 const kinds = ["folders", "tags", "collections"] as const;
@@ -19,39 +20,6 @@ type Doc = {
   ocr_pages: number[];
   created_at: string;
 };
-async function request<T>(
-  path: string,
-  method = "GET",
-  body?: object,
-): Promise<T> {
-  const headers = new Headers();
-  if (method !== "GET")
-    headers.set(
-      "X-CSRF-Token",
-      document.cookie
-        .split("; ")
-        .find((v) => v.startsWith("csrf="))
-        ?.slice(5) ?? "",
-    );
-  if (body && !(body instanceof FormData))
-    headers.set("Content-Type", "application/json");
-  const r = await fetch("/api/" + path, {
-    method,
-    headers,
-    body: body instanceof FormData ? body : JSON.stringify(body),
-    cache: "no-store",
-  });
-  if (r.status === 401) location.assign("/login");
-  if (!r.ok) {
-    const e = await r.json().catch(() => ({}));
-    throw Error(
-      typeof e.detail === "string"
-        ? e.detail
-        : "Request failed (" + r.status + ")",
-    );
-  }
-  return r.status === 204 ? (undefined as T) : r.json();
-}
 function folderOptions(
   groups: Group[],
   parent: string | null = null,
@@ -156,9 +124,13 @@ export default function Library() {
     const timer = setInterval(reload, 4000);
     return () => clearInterval(timer);
   }, [reload]);
-  async function change(path: string, method: string, body?: object) {
+  async function change(
+    path: string,
+    method: "POST" | "PUT" | "PATCH" | "DELETE",
+    body?: object,
+  ) {
     try {
-      await request(path, method, body);
+      await request(path, { method, body });
       setNotice("");
       reload();
       return true;
@@ -173,7 +145,7 @@ export default function Library() {
       const body = new FormData();
       body.append("file", file);
       try {
-        await request("documents", "POST", body);
+        await request("documents", { method: "POST", body });
       } catch (e) {
         setNotice(file.name + ": " + (e as Error).message);
       } finally {

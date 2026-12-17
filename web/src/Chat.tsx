@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Recorder } from "./components/Recorder";
 import { DiagramAnswer } from "./Studio";
 import { ReadAloud } from "./Audio";
-import { api } from "./api";
+import { api, stream } from "./api";
 import NotesView, { NoteDoc } from "./NotesView";
 
 type Passage = {
@@ -43,58 +43,27 @@ async function ask(
   body: object,
   onStatus: (s: string) => void,
   onToken: (t: string) => void,
-) {
-  const csrf =
-    document.cookie
-      .split("; ")
-      .find((c) => c.startsWith("csrf="))
-      ?.slice(5) || "";
-  const res = await fetch("/api/chat/ask", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
-    body: JSON.stringify({
-      idempotency_key: crypto.randomUUID(),
-      ...body,
-    }),
-  });
-  if (!res.ok || !res.body)
-    throw Error("Unable to open conversation (" + res.status + ")");
-  const reader = res.body.getReader(),
-    decoder = new TextDecoder();
-  let buffer = "",
-    final: Message | null = null;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      let end;
-      while ((end = buffer.indexOf("\n\n")) >= 0) {
-        const lines = buffer.slice(0, end).split("\n");
-        buffer = buffer.slice(end + 2);
-        const event = lines[0].slice(7),
-          data = JSON.parse(lines[1].slice(6));
-        if (event === "status") onStatus(data.step);
-        if (event === "token") onToken(data.t);
-        if (event === "error") throw Error(data.message);
-        if (event === "final")
-          final = {
-            role: "assistant",
-            id: data.message_id,
-            content: data.text,
-            claims: data.claims,
-            notes: data.notes || null,
-          };
-      }
-    }
-  } finally {
-    reader.releaseLock();
-  }
-  if (!final)
-    throw Error(
-      "Connection interrupted. Reopen the conversation to check its history.",
-    );
-  return final;
+): Promise<Message> {
+  const data = await stream<{
+    message_id?: number;
+    text: string;
+    claims: Claim[];
+    notes?: NoteDoc | null;
+  }>(
+    "/chat/ask",
+    { idempotency_key: crypto.randomUUID(), ...body },
+    (event, payload) => {
+      if (event === "status") onStatus(String(payload.step ?? ""));
+      if (event === "token") onToken(String(payload.t ?? ""));
+    },
+  );
+  return {
+    role: "assistant",
+    id: data.message_id,
+    content: data.text,
+    claims: data.claims,
+    notes: data.notes || null,
+  };
 }
 export default function Chat() {
   const [docs, setDocs] = useState<Doc[]>([]),

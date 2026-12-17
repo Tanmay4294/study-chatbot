@@ -12,16 +12,21 @@ jobs:
           sed -i -e "s/^JWT_SECRET=.*/JWT_SECRET=$(openssl rand -hex 32)/" -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" -e 's/^DOMAIN=.*/DOMAIN=localhost/' -e 's/^EMBED_MODEL=.*/EMBED_MODEL=fake/' .env.prod
           echo 'TLS_DIRECTIVE=tls internal' >> .env.prod
           sudo apt-get update -qq
-          sudo apt-get install -y rclone
+          sudo apt-get install -y rclone restic
       - name: Build, migrate and start
         run: docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
-      - name: Verify HTTPS, private metrics and migration
+      - name: Verify HTTPS, private metrics, headers and migration
         run: |
           dc=(docker compose --env-file .env.prod -f docker-compose.prod.yml)
           curl -kfSs --retry 40 --retry-all-errors --retry-delay 2 https://localhost/health
           "${dc[@]}" cp caddy:/data/caddy/pki/authorities/local/root.crt /tmp/workspace-root.crt
           curl --cacert /tmp/workspace-root.crt -fsS https://localhost/health | jq -e .ok
           curl --cacert /tmp/workspace-root.crt -fsS https://localhost/revision | grep 'id="root"'
+          headers=$(curl --cacert /tmp/workspace-root.crt -fsS -D - -o /dev/null https://localhost/)
+          echo "$headers" | grep -qi '^strict-transport-security:'
+          echo "$headers" | grep -qi '^x-content-type-options: nosniff'
+          echo "$headers" | grep -qi '^referrer-policy:'
+          echo "$headers" | grep -qi '^content-security-policy:'
           test "$(curl --cacert /tmp/workspace-root.crt -s -o /dev/null -w '%{http_code}' https://localhost/api/metrics)" = 404
           "${dc[@]}" exec -T api alembic current --check-heads
           "${dc[@]}" exec -T prometheus promtool check rules /etc/prometheus/alerts.yml
@@ -44,11 +49,14 @@ jobs:
       - name: Back up a real upload and restore the database and files
         env:
           BACKUP_REMOTE: /tmp/disposable-backup-store
+          RESTIC_PASSWORD: disposable-backup-password
         run: |
           curl --cacert /tmp/workspace-root.crt -fsS -c /tmp/cookies -H 'Content-Type: application/json' -d '{"email":"backup@example.org","password":"disposable account password"}' https://localhost/api/auth/register >/dev/null
           echo "Restore this source file." >/tmp/source.txt
           curl --cacert /tmp/workspace-root.crt -fsS -b /tmp/cookies -H "X-CSRF-Token: $(awk '$6=="csrf"{print $7}' /tmp/cookies)" -F 'file=@/tmp/source.txt;type=text/plain' https://localhost/api/documents | jq -e .document_id
           bash ops/backup.sh
+          test -n "$(find /tmp/disposable-backup-store -type f -print -quit)"
+          ! grep -Rq "Restore this source file." /tmp/disposable-backup-store
           bash ops/restore_check.sh
       - if: failure()
         run: docker compose --env-file .env.prod -f docker-compose.prod.yml logs --tail 60
