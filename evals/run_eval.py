@@ -21,6 +21,7 @@ corpus_file = "realistic_corpus.json" if dataset == "realistic" else "corpus.jso
 questions_file = (
     "realistic_questions.jsonl" if dataset == "realistic" else "questions.jsonl"
 )
+output_file = "benchmark-realistic.json" if dataset == "realistic" else "benchmark.json"
 questions = [
     json.loads(line) for line in (root / questions_file).read_text().splitlines()
 ]
@@ -120,14 +121,16 @@ for split in ("dev", "test"):
                 unanswerable=len(unknown),
                 wrong_answers=sum(not d["abstained"] for d in unknown),
                 false_abstentions=sum(d["abstained"] for d in known),
+                false_refusal_rate=sum(d["abstained"] for d in known) / len(known),
                 p95_ms=sorted(d["ms"] for d in subset)[
                     math.ceil(0.95 * len(subset)) - 1
                 ],
             )
         )
-(out / "benchmark.json").write_text(
+(out / output_file).write_text(
     json.dumps(
         dict(
+            dataset=dataset,
             commit=os.getenv("EVAL_COMMIT"),
             embedding=settings.embed_model,
             reranker=settings.rerank_model,

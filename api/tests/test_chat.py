@@ -172,13 +172,11 @@ def test_b4_b5_b8_keyword_or_abstention_idempotency():
         ]
         return events[-1][1]
 
-    # B5: vector and hybrid modes refuse absent-fact questions
-    assert ask_mode("What is the boiling point of liquid nitrogen?", "vector")[
-        "abstained"
-    ]
-    assert ask_mode("What is the boiling point of liquid nitrogen?", "hybrid")[
-        "abstained"
-    ]
+    # B5: vector, hybrid and reranked modes refuse absent-fact questions
+    for mode in ("vector", "hybrid", "reranked"):
+        assert ask_mode("What is the boiling point of liquid nitrogen?", mode)[
+            "abstained"
+        ], mode
 
     # B8: idempotency_key deduplicates repeated turns
     first = ask_mode("What does two-phase locking prevent?", "keyword", "turn-1")

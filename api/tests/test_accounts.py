@@ -57,10 +57,11 @@ def test_sliding_session_renewal():
     claims["iat"] = now - settings.access_ttl_min * 30 - 5
     claims["exp"] = now + settings.access_ttl_min * 30
     old = jwt.encode(claims, key, algorithm="HS256")
+    client.cookies.clear()
     client.cookies.set("session", old)
     response = client.get("/auth/me")
     assert response.status_code == 200
-    fresh = client.cookies["session"]
+    fresh = response.cookies["session"]
     assert fresh != old
     renewed = jwt.decode(
         fresh, key, algorithms=["HS256"],
@@ -68,6 +69,8 @@ def test_sliding_session_renewal():
     )
     assert renewed["jti"] == claims["jti"]
     assert renewed["iat"] > claims["iat"]
+    client.cookies.clear()
+    client.cookies.set("session", fresh)
     assert "set-cookie" not in client.get("/auth/me").headers
 
 @pytest.mark.parametrize("invalid",["signature","aud","iss","exp"])

@@ -14,6 +14,7 @@ jobs:
       - run: curl --retry 40 --retry-all-errors --retry-delay 2 -fsS http://localhost:8000/openapi.json > /dev/null
       - run: docker compose cp evals api:/tmp/evals
       - run: docker compose exec -T -e PYTHONPATH=/srv -e EVAL_COMMIT="$GITHUB_SHA" api python /tmp/evals/run_eval.py
+      - run: docker compose exec -T -e PYTHONPATH=/srv -e EVAL_COMMIT="$GITHUB_SHA" -e EVAL_DATASET=realistic api python /tmp/evals/run_eval.py
       - run: docker compose exec -T api python /tmp/evals/record_results.py
       - run: docker compose cp api:/tmp/evals/results ./benchmark-results
       - uses: actions/upload-artifact@v4
@@ -21,4 +22,6 @@ jobs:
           name: retrieval-results
           path: |
             benchmark-results/benchmark.json
+            benchmark-results/benchmark-realistic.json
             benchmark-results/held-out-results.webm
+            benchmark-results/realistic-results.webm
