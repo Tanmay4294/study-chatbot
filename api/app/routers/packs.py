@@ -6,7 +6,7 @@ from tempfile import NamedTemporaryFile
 import hashlib
 import json
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 from kombu.exceptions import OperationalError
@@ -166,13 +166,18 @@ def create(body: RequestPack, user=Depends(current_user), db=Depends(get_db)):
 
 
 @router.get("")
-def list_packs(user=Depends(current_user), db=Depends(get_db)):
+def list_packs(
+    limit: int = Query(default=100, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    user=Depends(current_user),
+    db=Depends(get_db),
+):
     return (
         db.execute(
             text(
-                "select id,title,status,error,conversation_id,collection_id,created_at,settings,revision_no,current_revision_id,root_id from packs where owner_id=:o order by created_at desc"
+                "select id,title,status,error,conversation_id,collection_id,created_at,settings,revision_no,current_revision_id,root_id from packs where owner_id=:o order by created_at desc limit :limit offset :offset"
             ),
-            {"o": user.id},
+            {"o": user.id, "limit": limit, "offset": offset},
         )
         .mappings()
         .all()

@@ -15,7 +15,7 @@ import {
   NavLink,
   useParams,
 } from "react-router-dom";
-import { api } from "./api";
+import { api, ensureCsrf } from "./api";
 import { Button } from "./components/Button";
 import "./style.css";
 import Library from "./Library";
@@ -64,6 +64,7 @@ function Account({ register }: { register: boolean }) {
     setError("");
     const fields = Object.fromEntries(new FormData(e.currentTarget));
     try {
+      await ensureCsrf();
       setUser(
         await api<User>(register ? "/auth/register" : "/auth/login", fields),
       );

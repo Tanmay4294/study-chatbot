@@ -8,7 +8,7 @@ from tempfile import NamedTemporaryFile
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import text
@@ -166,6 +166,8 @@ def listing(
     collection_id: UUID | None = None,
     status: Literal["queued", "processing", "ready", "failed", "needs_review"]
     | None = None,
+    limit: int = Query(default=100, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
     user=Depends(current_user),
     db=Depends(get_db),
 ):
@@ -190,8 +192,15 @@ def listing(
             sql += " and " + clause
             params[key] = value
     column = "d.title" if sort == "title" else "d.created_at"
+    params.update(limit=limit, offset=offset)
     return (
-        execute(db, sql + f" order by {column} {order},d.id", **params).mappings().all()
+        execute(
+            db,
+            sql + f" order by {column} {order},d.id limit :limit offset :offset",
+            **params,
+        )
+        .mappings()
+        .all()
     )
 
 

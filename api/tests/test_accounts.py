@@ -15,11 +15,14 @@ def credentials():
 def test_private_workspaces():
     first, second = TestClient(app), TestClient(app)
     a, b = credentials(), credentials()
-    assert first.post("/auth/register", json={**a,"password":"short"}).status_code == 422
+    first.get("/auth/csrf")
+    assert first.post("/auth/register", headers={"X-CSRF-Token": first.cookies["csrf"]}, json={**a,"password":"short"}).status_code == 422
     for client, body in [(first,a),(second,b)]:
-        assert client.post("/auth/register", json=body).status_code == 201
+        client.get("/auth/csrf")
+        assert client.post("/auth/register", headers={"X-CSRF-Token": client.cookies["csrf"]}, json=body).status_code == 201
         client.cookies.clear()
-        assert client.post("/auth/login", json=body).status_code == 200
+        client.get("/auth/csrf")
+        assert client.post("/auth/login", headers={"X-CSRF-Token": client.cookies["csrf"]}, json=body).status_code == 200
         assert client.get("/auth/me").json()["email"] == body["email"]
     with Session() as db:
         assert db.scalar(select(User).where(User.email==a["email"])).password_hash.startswith("$argon2id$")
@@ -47,7 +50,8 @@ def test_private_workspaces():
 def test_sliding_session_renewal():
     client = TestClient(app)
     body = credentials()
-    assert client.post("/auth/register", json=body).status_code == 201
+    client.get("/auth/csrf")
+    assert client.post("/auth/register", headers={"X-CSRF-Token": client.cookies["csrf"]}, json=body).status_code == 201
     key = settings.jwt_secret.get_secret_value()
     claims = jwt.decode(
         client.cookies["session"], key, algorithms=["HS256"],
@@ -76,7 +80,8 @@ def test_sliding_session_renewal():
 @pytest.mark.parametrize("invalid",["signature","aud","iss","exp"])
 def test_invalid_session(invalid):
     client = TestClient(app)
-    assert client.post("/auth/register",json=credentials()).status_code == 201
+    client.get("/auth/csrf")
+    assert client.post("/auth/register",headers={"X-CSRF-Token": client.cookies["csrf"]},json=credentials()).status_code == 201
     key = settings.jwt_secret.get_secret_value()
     claims = jwt.decode(client.cookies["session"],key,algorithms=["HS256"],audience=settings.jwt_audience)
     if invalid == "signature":

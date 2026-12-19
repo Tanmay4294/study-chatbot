@@ -45,6 +45,15 @@ function errorMessage(data: unknown, status: number): string {
     : `Request failed (${status})`;
 }
 
+export async function ensureCsrf(): Promise<void> {
+  if (csrfToken()) return;
+  const res = await fetch("/api/auth/csrf", {
+    credentials: "same-origin",
+    cache: "no-store",
+  });
+  if (!res.ok) throw await readError(res);
+}
+
 async function readError(res: Response): Promise<ApiError> {
   const data: unknown = await res.json().catch(() => null);
   return new ApiError(errorMessage(data, res.status), res.status);

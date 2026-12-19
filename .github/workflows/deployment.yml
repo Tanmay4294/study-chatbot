@@ -51,7 +51,8 @@ jobs:
           BACKUP_REMOTE: /tmp/disposable-backup-store
           RESTIC_PASSWORD: disposable-backup-password
         run: |
-          curl --cacert /tmp/workspace-root.crt -fsS -c /tmp/cookies -H 'Content-Type: application/json' -d '{"email":"backup@example.org","password":"disposable account password"}' https://localhost/api/auth/register >/dev/null
+          curl --cacert /tmp/workspace-root.crt -fsS -c /tmp/cookies https://localhost/api/auth/csrf >/dev/null
+          curl --cacert /tmp/workspace-root.crt -fsS -b /tmp/cookies -c /tmp/cookies -H "X-CSRF-Token: $(awk '$6=="csrf"{print $7}' /tmp/cookies)" -H 'Content-Type: application/json' -d '{"email":"backup@example.org","password":"disposable account password"}' https://localhost/api/auth/register >/dev/null
           echo "Restore this source file." >/tmp/source.txt
           curl --cacert /tmp/workspace-root.crt -fsS -b /tmp/cookies -H "X-CSRF-Token: $(awk '$6=="csrf"{print $7}' /tmp/cookies)" -F 'file=@/tmp/source.txt;type=text/plain' https://localhost/api/documents | jq -e .document_id
           bash ops/backup.sh

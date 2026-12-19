@@ -22,7 +22,7 @@ Migration 0014 must finish before the API, worker and beat start. The gateway wa
 
 Use `/health` for external checks. Prometheus scrapes the private API `/metrics` endpoint. Inspect alerts on the private Prometheus service, including background failures and sustained p95 request or retrieval latency. Connecting notifications to an external paging destination requires an Alertmanager receiver for that host. Upload quotas count successful submissions, including replacements. LLM calls reserve input and bounded completion tokens before contacting the provider and reconcile against returned usage. Ambiguous network failures retain the reservation. Quotas use UTC days. Cached audio segments retain the Phase 8 character accounting.
 
-Login and registration use Redis rate limits. Sessions renew after half their lifetime and logout revokes the token ID. Production Uvicorn trusts the proxy headers from Caddy so rate limits use the client IP.
+Login and registration use Redis rate limits. Login and registration also require the CSRF cookie and header from `GET /api/auth/csrf`. Sessions renew after half their lifetime and logout revokes the token ID. Production Uvicorn trusts the proxy headers from Caddy so rate limits use the client IP.
 
 ## Encrypted incremental backup and scratch restore
 

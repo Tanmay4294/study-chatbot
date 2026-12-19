@@ -15,7 +15,7 @@ Three original eight-page PDF handbooks for a fictional field station contain sh
 
 The rerank threshold of −0.17826 maximized balanced answerability accuracy among the candidate cutoffs on the development split. Q28 asks how many employees work at the east gate. The assistant cited the correct page for its claim that the gate opens at six, but that page gives no staffing count. The answer should have abstained. Q23 retrieved both requested pages but returned only the meter-reading day. Q12, Q13, Q14 and Q17 were answerable but refused. Ranking, citation support and answer completeness measure different things.
 
-The reranked held-out run emitted 15 claim–excerpt pairs. The CSV includes all 15. A human reviewer should mark whether the excerpt supports the claim and whether the claim addresses the question. Record unsupported claims as errors even when the page and chunk ID exist. Run `python evals/review.py --score <completed.csv>` to compute both rates. The human score is pending.
+The reranked held-out run emitted 15 claim–excerpt pairs. The CSV includes all 15. The review marks whether the excerpt supports the claim and whether the claim addresses the question. The excerpt supports the claim in 15 of 15 pairs. The claim answers the question in 10 of 15 pairs. The incomplete pairs are Q23, Q24, both Q25 claims and Q28. Run `python evals/review.py --score evals/results/citation-review.csv` to compute both rates.
 
 ## Real study material
 

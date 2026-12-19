@@ -29,6 +29,8 @@ Open Library to drop PDF, DOCX or UTF-8 TXT files, track indexing, preview origi
 
 Each account has private content-addressed file storage. UI and API reads use the published version. A failed version can be retried from its library row. Beat checks once per minute for abandoned jobs. Rebuild the Compose services after pulling this phase; the API automatically applies migration 0002. Run the integration tests against a disposable Compose stack with EMBED_MODEL=fake.
 
+To change the embedding model, set `EMBED_MODEL` to another 384-dimensional model and run `docker compose exec api python -m worker.reembed` after recreating the services. The command re-embeds current versions that use a different model and skips the rest. Add `--force` to rebuild every current version. Lists of documents, conversations and packs accept `limit` (1 to 200, default 100) and `offset` query parameters.
+
 ## Cited chat and passage search
 
 In Chat, select ready documents, enter a question, and choose Send. Use Saved conversation to reopen a thread. Click a citation to inspect the original page with highlighted PDF blocks, a DOCX section, or numbered TXT lines. Select **Search within this passage** or enter a PDF page to narrow subsequent requests. Semantic search returns passages directly and supports keyword, vector, hybrid and cross-encoder reranked modes.

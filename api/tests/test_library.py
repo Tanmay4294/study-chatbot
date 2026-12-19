@@ -17,8 +17,10 @@ from worker import ingest
 
 def account():
     c = TestClient(app)
+    c.get("/auth/csrf")
     result = c.post(
         "/auth/register",
+        headers={"X-CSRF-Token": c.cookies["csrf"]},
         json={
             "email": f"{uuid4().hex}@example.org",
             "password": "private library password",
@@ -105,6 +107,9 @@ def test_library():
         ids[1],
     ]
     assert [r["id"] for r in c.get("/documents?sort=date&order=asc").json()] == ids
+    paged = c.get("/documents?sort=date&order=asc&limit=2&offset=1").json()
+    assert [r["id"] for r in paged] == ids[1:3]
+    assert c.get("/documents?limit=0").status_code == 422
     assignment = {}
     for kind, field in [
         ("folders", "folder_id"),

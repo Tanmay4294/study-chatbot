@@ -2,7 +2,7 @@ import json
 from typing import Annotated, Literal
 from uuid import UUID
 import pymupdf
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 from sqlalchemy import text
@@ -95,13 +95,18 @@ def create(body: Selection, user=Depends(current_user), db=Depends(get_db)):
 
 
 @router.get("/conversations")
-def conversations(user=Depends(current_user), db=Depends(get_db)):
+def conversations(
+    limit: int = Query(default=100, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    user=Depends(current_user),
+    db=Depends(get_db),
+):
     return (
         db.execute(
             text(
-                "select * from conversations where owner_id=:o order by created_at desc"
+                "select * from conversations where owner_id=:o order by created_at desc limit :limit offset :offset"
             ),
-            {"o": user.id},
+            {"o": user.id, "limit": limit, "offset": offset},
         )
         .mappings()
         .all()

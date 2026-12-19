@@ -26,8 +26,10 @@ questions = [
     json.loads(line) for line in (root / questions_file).read_text().splitlines()
 ]
 client = TestClient(app)
+client.get("/auth/csrf")
 r = client.post(
     "/auth/register",
+    headers={"X-CSRF-Token": client.cookies["csrf"]},
     json=dict(
         email=f"{uuid4().hex}@example.org", password="evaluation account password"
     ),

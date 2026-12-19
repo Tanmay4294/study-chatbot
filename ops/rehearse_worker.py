@@ -35,8 +35,10 @@ def document(chapters):
 
 
 with TestClient(app, base_url="https://localhost") as client:
+    client.get("/auth/csrf")
     registered = client.post(
         "/auth/register",
+        headers={"X-CSRF-Token": client.cookies["csrf"]},
         json={
             "email": f"{uuid4().hex}@example.org",
             "password": "disposable test password",

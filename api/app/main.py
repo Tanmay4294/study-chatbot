@@ -43,11 +43,26 @@ def session_response(response, user):
     return identity(user)
 
 
+@app.get("/auth/csrf")
+def csrf(response: Response):
+    response.set_cookie(
+        "csrf",
+        secrets.token_urlsafe(32),
+        secure=settings.cookie_secure,
+        samesite="lax",
+        max_age=settings.access_ttl_min * 60,
+        path="/",
+    )
+    response.headers["Cache-Control"] = "private, no-store"
+    return {"ok": True}
+
+
 @app.post("/auth/register", status_code=201)
 def register(
     body: Credentials,
     request: Request,
     response: Response,
+    csrf=Depends(csrf_guard),
     db=Depends(get_db),
 ):
     limit("register-ip", client_ip(request), 5, 3600)
@@ -68,6 +83,7 @@ def login(
     body: Credentials,
     request: Request,
     response: Response,
+    csrf=Depends(csrf_guard),
     db=Depends(get_db),
 ):
     limit("login-ip", client_ip(request), 20, 60)

@@ -47,6 +47,9 @@ def test_chat_flow():
     docs = {"document_ids": [doc]}
     convo = c.post("/conversations", json=docs).json()["id"]
     assert other.get("/conversations/" + convo).status_code == 404
+    assert len(c.get("/conversations?limit=1").json()) == 1
+    assert c.get("/conversations?limit=1&offset=1").json() == []
+    assert c.get("/conversations?limit=0").status_code == 422
     q = dict(**docs, question="tank", mode="keyword", page=1)
     r = c.post("/search", json=q).json()
     assert len(r) == 1 and r[0]["locator"]["page"] == 1

@@ -1,16 +1,16 @@
 id,question,claim,document,page,excerpt,supports_claim,answers_question
-q02,When are water samples collected?,Water samples are collected every Tuesday at the north tap.,Water handbook,6,Water samples are collected every Tuesday at the north tap.,,
-q04,What is the inverter restart delay?,The inverter must cool for twelve minutes before restart.,Energy handbook,3,The inverter must cool for twelve minutes before restart.,,
-q05,Where is the emergency assembly point?,The emergency assembly point is the old lime kiln.,Field handbook,6,The emergency assembly point is the old lime kiln.,,
-q06,How are soil specimens sealed?,Seal each soil specimen in a numbered glass vial.,Field handbook,3,Seal each soil specimen in a numbered glass vial.,,
-q07,What day are meter readings collected?,Energy technicians collect meter readings every Thursday.,Energy handbook,6,Energy technicians collect meter readings every Thursday.,,
-q08,What measures rainfall?,The field crew measures rainfall using a tipping bucket gauge.,Field handbook,5,The field crew measures rainfall using a tipping bucket gauge.,,
-q11,What prevents heat spreading through the battery housing?,The battery enclosure uses a ceramic thermal barrier to slow heat transfer.,Energy handbook,2,The battery enclosure uses a ceramic thermal barrier to slow heat transfer.,,
-q18,What is the hourly fuel consumption of the reserve generator?,The reserve generator consumes 4.8 liters of fuel per hour.,Energy handbook,5,The reserve generator consumes 4.8 liters of fuel per hour.,,
-q19,What does QX-17 identify?,The trail marker QX-17 identifies the basalt overlook.,Field handbook,4,The trail marker QX-17 identifies the basalt overlook.,,
-q20,Which bank supplies the radio for 90 minutes?,During a power loss the radio uses battery bank Birch for 90 minutes.,Energy handbook,8,During a power loss the radio uses battery bank Birch for 90 minutes.,,
-q23,On which days do water sampling and energy meter readings take place?,Energy technicians collect meter readings every Thursday.,Energy handbook,6,Energy technicians collect meter readings every Thursday.,,
-q24,Compare the energy and field outage ledger colors.,Field teams record outages in the green incident ledger.,Field handbook,7,Field teams record outages in the green incident ledger.,,
-q25,What must happen before restarting the transfer pump and the inverter?,The inverter must cool for twelve minutes before restart.,Energy handbook,3,The inverter must cool for twelve minutes before restart.,,
-q25,What must happen before restarting the transfer pump and the inverter?,"Before restarting the transfer pump, prime the inlet with clean water.",Water handbook,3,"Before restarting the transfer pump, prime the inlet with clean water.",,
-q28,How many employees work at the east gate?,The east gate opens at six in the morning.,Field handbook,1,The east gate opens at six in the morning.,,
+q02,When are water samples collected?,Water samples are collected every Tuesday at the north tap.,Water handbook,6,Water samples are collected every Tuesday at the north tap.,yes,yes
+q04,What is the inverter restart delay?,The inverter must cool for twelve minutes before restart.,Energy handbook,3,The inverter must cool for twelve minutes before restart.,yes,yes
+q05,Where is the emergency assembly point?,The emergency assembly point is the old lime kiln.,Field handbook,6,The emergency assembly point is the old lime kiln.,yes,yes
+q06,How are soil specimens sealed?,Seal each soil specimen in a numbered glass vial.,Field handbook,3,Seal each soil specimen in a numbered glass vial.,yes,yes
+q07,What day are meter readings collected?,Energy technicians collect meter readings every Thursday.,Energy handbook,6,Energy technicians collect meter readings every Thursday.,yes,yes
+q08,What measures rainfall?,The field crew measures rainfall using a tipping bucket gauge.,Field handbook,5,The field crew measures rainfall using a tipping bucket gauge.,yes,yes
+q11,What prevents heat spreading through the battery housing?,The battery enclosure uses a ceramic thermal barrier to slow heat transfer.,Energy handbook,2,The battery enclosure uses a ceramic thermal barrier to slow heat transfer.,yes,yes
+q18,What is the hourly fuel consumption of the reserve generator?,The reserve generator consumes 4.8 liters of fuel per hour.,Energy handbook,5,The reserve generator consumes 4.8 liters of fuel per hour.,yes,yes
+q19,What does QX-17 identify?,The trail marker QX-17 identifies the basalt overlook.,Field handbook,4,The trail marker QX-17 identifies the basalt overlook.,yes,yes
+q20,Which bank supplies the radio for 90 minutes?,During a power loss the radio uses battery bank Birch for 90 minutes.,Energy handbook,8,During a power loss the radio uses battery bank Birch for 90 minutes.,yes,yes
+q23,On which days do water sampling and energy meter readings take place?,Energy technicians collect meter readings every Thursday.,Energy handbook,6,Energy technicians collect meter readings every Thursday.,yes,no
+q24,Compare the energy and field outage ledger colors.,Field teams record outages in the green incident ledger.,Field handbook,7,Field teams record outages in the green incident ledger.,yes,no
+q25,What must happen before restarting the transfer pump and the inverter?,The inverter must cool for twelve minutes before restart.,Energy handbook,3,The inverter must cool for twelve minutes before restart.,yes,no
+q25,What must happen before restarting the transfer pump and the inverter?,"Before restarting the transfer pump, prime the inlet with clean water.",Water handbook,3,"Before restarting the transfer pump, prime the inlet with clean water.",yes,no
+q28,How many employees work at the east gate?,The east gate opens at six in the morning.,Field handbook,1,The east gate opens at six in the morning.,yes,no
