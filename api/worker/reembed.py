@@ -38,7 +38,7 @@ def reembed(db, embed, model_name, *, force=False, batch_size=32, owner=None):
             .all()
         )
         for batch in batched(rows, batch_size):
-            vectors = embed([row["text"] for row in batch])
+            vectors = embed.embed([row["text"] for row in batch])
             for row, vector in zip(batch, vectors, strict=True):
                 if len(vector) != settings.embed_dim:
                     raise ValueError(

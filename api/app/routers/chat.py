@@ -96,8 +96,8 @@ def create(body: Selection, user=Depends(current_user), db=Depends(get_db)):
 
 @router.get("/conversations")
 def conversations(
-    limit: int = Query(default=100, ge=1, le=200),
-    offset: int = Query(default=0, ge=0),
+    limit: Annotated[int, Query(ge=1, le=200)] = 100,
+    offset: Annotated[int, Query(ge=0)] = 0,
     user=Depends(current_user),
     db=Depends(get_db),
 ):

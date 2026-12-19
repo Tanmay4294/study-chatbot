@@ -1,6 +1,7 @@
 from app.updates import snapshot as source_snapshot, model_version, review
 from app.settings import settings
 from pathlib import Path
+from typing import Annotated
 import os
 from tempfile import NamedTemporaryFile
 import hashlib
@@ -167,8 +168,8 @@ def create(body: RequestPack, user=Depends(current_user), db=Depends(get_db)):
 
 @router.get("")
 def list_packs(
-    limit: int = Query(default=100, ge=1, le=200),
-    offset: int = Query(default=0, ge=0),
+    limit: Annotated[int, Query(ge=1, le=200)] = 100,
+    offset: Annotated[int, Query(ge=0)] = 0,
     user=Depends(current_user),
     db=Depends(get_db),
 ):

@@ -5,7 +5,7 @@ import zipfile
 from PIL import Image, UnidentifiedImageError
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile
@@ -166,8 +166,8 @@ def listing(
     collection_id: UUID | None = None,
     status: Literal["queued", "processing", "ready", "failed", "needs_review"]
     | None = None,
-    limit: int = Query(default=100, ge=1, le=200),
-    offset: int = Query(default=0, ge=0),
+    limit: Annotated[int, Query(ge=1, le=200)] = 100,
+    offset: Annotated[int, Query(ge=0)] = 0,
     user=Depends(current_user),
     db=Depends(get_db),
 ):
