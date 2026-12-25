@@ -1,3 +1,4 @@
+import time
 import json
 
 import pymupdf
@@ -170,11 +171,13 @@ def test_notes_chat_reload_and_pack_exports(monkeypatch):
 
     # Revision pack reuses notes in sections and exports
     pack_id = c.post("/packs", json={"conversation_id": convo, "settings": {}}).json()["id"]
-    for _ in range(120):
+    deadline = time.monotonic() + 60
+    while True:
         pack = c.get(f"/packs/{pack_id}").json()
-        if pack["status"] == "ready":
+        if pack["status"] in ("ready", "failed") or time.monotonic() >= deadline:
             break
-    assert pack["status"] == "ready"
+        time.sleep(0.25)
+    assert pack["status"] == "ready", pack.get("error")
     chapter = next(s for s in pack["sections"] if s["kind"] == "chapter_summary")
     assert chapter["notes"] is not None
     assert "### Key Points" in c.get(f"/packs/{pack_id}/download/md").text
