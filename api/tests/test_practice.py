@@ -42,6 +42,9 @@ def test_validation_and_scheduling():
             answer="0",
             chunk_ids=[uid],
         )
+    common = dict(difficulty="easy", topic="Water", prompt="Which is correct?", chunk_ids=[uid])
+    assert Question(**common, kind="mcq", options=["A", "B", "C", "D"], answer=0).answer == "0"
+    assert Question(**common, kind="true_false", answer=False).answer == "false"
     now = datetime(2026, 1, 1, tzinfo=timezone.utc)
     assert next_review(now, "difficult", 10) == (now + timedelta(minutes=10), 0)
     assert next_review(now, "medium", 10) == (now + timedelta(days=1), 1)
@@ -72,7 +75,9 @@ def test_validation_and_scheduling():
         patch("app.study.settings.llm_provider", "openai"),
         patch("app.study.structured", return_value=invalid_fill),
     ):
-        assert generate(snapshot, 10, "medium") == []
+        replacement = generate(snapshot, 10, "medium")
+        assert len(replacement) == 1 and replacement[0].chunk_ids == [uid]
+        assert replacement[0].kind == "true_false" and "mercury" not in replacement[0].prompt
     mcq = {
         "kind": "mcq",
         "answer_key": {"answer": "2"},

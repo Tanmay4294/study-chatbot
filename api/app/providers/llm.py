@@ -2,6 +2,7 @@ import json
 import re
 from typing import Iterator, Protocol
 
+from httpx import TransportError
 from pydantic import BaseModel, ValidationError
 
 from app.ops import llm_post, llm_stream
@@ -23,7 +24,21 @@ class LLM(Protocol):
     ) -> Iterator[str]: ...
 
 
-class GenerationError(Exception):
+class ProviderUnavailable(Exception):
+    """The upstream service temporarily cannot complete a request."""
+
+
+TEMPORARY_PROVIDER_ERRORS = (ProviderUnavailable, TransportError)
+
+
+def check_status(response):
+    status = getattr(response, "status_code", 200)
+    if status in (408, 429) or 500 <= status < 600:
+        raise ProviderUnavailable(f"Model service temporarily unavailable (HTTP {status})")
+    response.raise_for_status()
+
+
+class GenerationError(ValueError):
     pass
 
 
@@ -36,7 +51,8 @@ def generate_validated(llm: LLM, schema: type[BaseModel], system: str, user: str
             return schema.model_validate_json(fenced.group(1) if fenced else raw)
         except ValidationError as exc:
             prompt = (
-                f"{user}\nReturn valid JSON. Validation errors: {exc.error_count()}"
+                f"{user}\nReturn valid JSON matching the required schema. "
+                f"Validation errors: {str(exc)[:600]}"
             )
     raise GenerationError("Invalid structured response")
 
@@ -146,7 +162,7 @@ class AnthropicLLM:
             json=self._body(system, user, max_tokens, False),
             timeout=90,
         )
-        r.raise_for_status()
+        check_status(r)
         return "".join(
             b["text"] for b in r.json().get("content", []) if b.get("type") == "text"
         )
@@ -160,7 +176,7 @@ class AnthropicLLM:
             json=self._body(system, user, max_tokens, True),
             timeout=90,
         ) as r:
-            r.raise_for_status()
+            check_status(r)
             for line in r.iter_lines():
                 if line.startswith("data: "):
                     ev = json.loads(line[6:])
@@ -207,7 +223,7 @@ class OpenAICompatibleLLM:
             json=body,
             timeout=90,
         )
-        r.raise_for_status()
+        check_status(r)
         return r.json()["choices"][0]["message"]["content"]
 
     def stream(
@@ -228,7 +244,7 @@ class OpenAICompatibleLLM:
             json=body,
             timeout=90,
         ) as r:
-            r.raise_for_status()
+            check_status(r)
             for line in r.iter_lines():
                 if not line.startswith("data: "):
                     continue

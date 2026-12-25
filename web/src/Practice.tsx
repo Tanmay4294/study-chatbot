@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "./api";
 
 type Pack = { id: string; title: string; status: string };
@@ -97,6 +98,7 @@ export default function Practice() {
     [quizzes, setQuizzes] = useState<Quiz[]>([]),
     [cards, setCards] = useState<Card[]>([]),
     [analytics, setAnalytics] = useState<Analytics>();
+  const [packsLoaded, setPacksLoaded] = useState(false);
   const [pack, setPack] = useState(""),
     [count, setCount] = useState(10),
     [difficulty, setDifficulty] = useState("medium"),
@@ -118,6 +120,7 @@ export default function Practice() {
         api<Analytics>("/analytics"),
       ]);
       setPacks(p.filter((x) => x.status === "ready"));
+      setPacksLoaded(true);
       setQuizzes(q);
       setCards(c);
       setAnalytics(a);
@@ -211,6 +214,9 @@ export default function Practice() {
   return (
     <section className="practice">
       <h2>Generate a quiz</h2>
+      {packsLoaded && !packs.length && (
+        <p>Practice needs a ready revision pack. <Link to="/revision">Create or retry a pack in Revision</Link>.</p>
+      )}
       <label>
         Revision pack
         <select value={pack} onChange={(e) => setPack(e.target.value)}>

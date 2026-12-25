@@ -2,7 +2,7 @@ import json
 
 import pymupdf
 
-from app.notes import NoteDoc, Point, Step, Table, Term, Tip, resolve
+from app.notes import NoteDoc, Point, Step, Table, Term, Tip, generate_notes, resolve
 from app.providers.llm import FakeLLM
 from test_library import account, ready, upload
 
@@ -56,6 +56,32 @@ def test_resolve_drops_invalid_blocks_and_applies_paper_freq():
     assert resolved["tables"][0]["title"] == "Valid Table"
     assert resolved["mnemonic"] is None
     assert resolved["exam_tips"][0]["priority"] == "High"
+
+
+def test_notes_prompt_lists_schema_fields():
+    class Capture:
+        def complete(self, system, user, *, max_tokens=1500, json_mode=False):
+            assert "one_line" in system and "key_points" in system and "exam_tips" in system
+            return json.dumps(
+                {
+                    "title": "T",
+                    "one_line": {"text": "Fact.", "evidence": [1]},
+                    "key_points": [],
+                    "tables": [],
+                    "terms": [],
+                    "steps": [],
+                    "formulas": [],
+                    "mnemonic": None,
+                    "exam_tips": [],
+                }
+            )
+
+    evidence = [
+        dict(id="c1", title="Doc", locator={}, text="Flux is transfer per unit area.")
+    ]
+    notes = generate_notes(Capture(), "T", evidence)
+    assert notes["one_line"]["text"] == "Fact."
+    assert notes["one_line"]["chunk_ids"] == ["c1"]
 
 
 def test_notes_chat_reload_and_pack_exports(monkeypatch):

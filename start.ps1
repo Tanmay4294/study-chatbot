@@ -41,13 +41,13 @@ Write-Host "Waiting for http://localhost:5173 ..."
 $ready = $false
 for ($i = 0; $i -lt 60; $i++) {
     try {
-        $response = Invoke-WebRequest "http://localhost:5173" -UseBasicParsing -TimeoutSec 2
+        $response = Invoke-WebRequest "http://localhost:5173/api/health" -UseBasicParsing -TimeoutSec 2
         if ($response.StatusCode -eq 200) { $ready = $true; break }
     } catch {}
     Start-Sleep -Seconds 2
 }
 if (-not $ready) {
-    Write-Host "The app did not answer in time. Run: docker compose logs web"
+    Write-Host "The app did not answer in time. Run: docker compose logs api web"
     if (-not $NoBrowser) { Read-Host "Press Enter to close" }
     exit 1
 }

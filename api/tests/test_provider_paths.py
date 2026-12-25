@@ -1,4 +1,9 @@
 import json
+from contextlib import nullcontext
+
+import httpx
+import pytest
+from fastapi import HTTPException
 from uuid import uuid4
 
 from pydantic import SecretStr
@@ -143,3 +148,42 @@ def test_remote_provider_streams_notes_diagram_and_site(monkeypatch):
     html = build_site(spec, "Boiling", chunks)
     assert "Water boils at 100 degrees Celsius." in html
     assert "data:image/svg+xml;base64," in html
+
+@pytest.mark.parametrize("status", [429, 503])
+def test_unavailable_model_uses_only_selected_evidence(monkeypatch, status):
+    from app.pack_generation import generate_unit
+    from app.study import generate, grade
+
+    monkeypatch.setattr(settings, "llm_provider", "gemini")
+    rejected = httpx.Response(status, request=httpx.Request("POST", "https://example.test"))
+    monkeypatch.setattr("app.providers.llm.llm_post", lambda *a, **kw: rejected)
+    monkeypatch.setattr("app.providers.llm.llm_stream", lambda *a, **kw: nullcontext(rejected))
+    uid = uuid4()
+    row = dict(id=str(uid), title="Water", document_title="Water", locator={"page": 1},
+               text="Water boils at one hundred degrees Celsius.", score=1)
+    low = {**row, "score": 0, "id": str(uuid4())}
+    provider = OpenAICompatibleLLM()
+    final = list(stream_answer(provider, "When does water boil?", [low, row], 0.5))[-1][1]
+    assert final["claims"][0]["chunk_ids"] == [str(uid)]
+    notes = list(stream_notes(provider, "Water", [row], 0.5))[-1][1]["notes"]
+    assert notes["key_points"][0]["chunk_ids"] == [str(uid)]
+    assert generate_unit("Water", [row]).summary == row["text"]
+    questions = generate([row], 10, "easy")
+    assert questions and questions[0].chunk_ids == [uid]
+    correct, feedback = grade(dict(kind="short", answer_key={"answer": "one hundred degrees"},
+                                   rubric=["one hundred", "degrees"], excerpts=[row], chunk_ids=[uid]),
+                              "one hundred degrees")
+    assert correct and feedback["accuracy"] == 100
+
+
+def test_notes_preserve_local_quota_error(monkeypatch):
+    monkeypatch.setattr(settings, "llm_provider", "gemini")
+
+    def quota(*args, **kwargs):
+        raise HTTPException(429, "Daily limit reached")
+
+    monkeypatch.setattr("app.providers.llm.llm_post", quota)
+    row = dict(id="1", title="Water", locator={}, text="Water boils at 100 degrees.", score=1)
+    with pytest.raises(HTTPException) as error:
+        list(stream_notes(OpenAICompatibleLLM(), "Water", [row], 0.5))
+    assert error.value.status_code == 429

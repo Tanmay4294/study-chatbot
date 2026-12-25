@@ -9,7 +9,7 @@ from sqlalchemy import text
 from app.db import get_db, Session
 from app.deps import current_user, csrf_guard
 from app.answers import REWRITE, stream_answer, stream_notes
-from app.providers.llm import get_llm
+from app.providers.llm import ExtractiveLLM, TEMPORARY_PROVIDER_ERRORS, get_llm
 from app.ratelimit import limit
 from app.retrieval import BASE, FIELDS, Mode, check_docs, retrieve
 from app.settings import settings
@@ -268,15 +268,12 @@ def ask(body: Ask, user=Depends(current_user), db=Depends(get_db)):
             llm = get_llm()
             q = body.question
             if turns:
-                q = (
-                    llm.complete(
-                        REWRITE,
-                        json.dumps(
-                            dict(question=q, history=[dict(t) for t in reversed(turns)])
-                        ),
-                    ).strip()[:2000]
-                    or q
-                )
+                history = json.dumps(dict(question=q, history=[dict(t) for t in reversed(turns)]))
+                try:
+                    rewrite = llm.complete(REWRITE, history)
+                except TEMPORARY_PROVIDER_ERRORS:
+                    rewrite = ExtractiveLLM().complete(REWRITE, history)
+                q = rewrite.strip()[:2000] or q
             yield event("status", {"step": "retrieving", "query": q})
             with Session() as session:
                 rows = retrieve(

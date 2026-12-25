@@ -80,6 +80,8 @@ def create_quiz(body: QuizRequest, user=Depends(current_user), db=Depends(get_db
         raise HTTPException(
             502, "Question generation failed. Check the provider configuration."
         ) from exc
+    if not questions:
+        raise HTTPException(422, "No usable questions could be generated from this pack. Try more source material or regenerate.")
     shortfall = (
         f"The material supports {len(questions)} distinct questions, not {body.count}."
         if len(questions) < body.count

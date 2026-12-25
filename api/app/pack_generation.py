@@ -7,7 +7,7 @@ from uuid import UUID
 from pydantic import BaseModel, Field, ValidationError
 
 from app.pack_schemas import Flashcard, Section
-from app.providers.llm import get_llm
+from app.providers.llm import TEMPORARY_PROVIDER_ERRORS, get_llm
 from app.settings import settings
 
 
@@ -23,41 +23,45 @@ class Generated(BaseModel):
     flashcards: list[dict] = []
 
 
+def extractive_unit(chapter, excerpt):
+    lines = [
+        s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", excerpt) if s.strip()
+    ]
+    if not lines:
+        raise ValueError("No readable text")
+    return Generated(
+        summary=" ".join(lines[:3])[:10000],
+        definitions=[
+            s
+            for s in lines
+            if re.search(r"\b(is defined as|refers to|means)\b", s, re.I)
+        ][:10],
+        formulas=[s for s in lines if re.search(r"\w\s*=\s*\w", s)][:10],
+        examples=[
+            s for s in lines if re.search(r"\b(example|for instance)\b", s, re.I)
+        ][:10],
+        derivations=[
+            s
+            for s in lines
+            if re.search(r"\b(derive|derivation|therefore)\b", s, re.I)
+        ][:10],
+        concepts=lines[:3],
+        takeaways=lines[:2],
+        notes=lines[:5],
+        flashcards=[
+            {
+                "question": "What does " + chapter[:180] + " cover?",
+                "answer": lines[0][:600],
+            }
+        ],
+    )
+
+
 def generate_unit(chapter, units):
     """Summarize bounded source groups. Citations are assigned by the server."""
     excerpt = "\n".join(u["text"] for u in units)
     if settings.llm_provider in ("fake", "extractive"):
-        lines = [
-            s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", excerpt) if s.strip()
-        ]
-        if not lines:
-            raise ValueError("No readable text")
-        return Generated(
-            summary=" ".join(lines[:3]),
-            definitions=[
-                s
-                for s in lines
-                if re.search(r"\b(is defined as|refers to|means)\b", s, re.I)
-            ][:10],
-            formulas=[s for s in lines if re.search(r"\w\s*=\s*\w", s)][:10],
-            examples=[
-                s for s in lines if re.search(r"\b(example|for instance)\b", s, re.I)
-            ][:10],
-            derivations=[
-                s
-                for s in lines
-                if re.search(r"\b(derive|derivation|therefore)\b", s, re.I)
-            ][:10],
-            concepts=lines[:3],
-            takeaways=lines[:2],
-            notes=lines[:5],
-            flashcards=[
-                {
-                    "question": "What does " + chapter[:180] + " cover?",
-                    "answer": lines[0][:600],
-                }
-            ],
-        )
+        return extractive_unit(chapter, excerpt)
     if not settings.uses_remote_llm:
         raise ValueError("Unsupported generation provider")
     system = (
@@ -73,13 +77,16 @@ def generate_unit(chapter, units):
         prompt = json.dumps(
             payload if not error else payload | {"validation_error": error}
         )
-        raw = llm.complete(system, prompt, max_tokens=4096, json_mode=True).strip()
+        try:
+            raw = llm.complete(system, prompt, max_tokens=4096, json_mode=True).strip()
+        except TEMPORARY_PROVIDER_ERRORS:
+            return extractive_unit(chapter, excerpt)
         fenced = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", raw, re.S)
         try:
             return Generated.model_validate_json(fenced.group(1) if fenced else raw)
         except (ValidationError, ValueError) as exc:
             error = str(exc)[:500]
-    raise ValueError("Revision output failed validation after retry")
+    return extractive_unit(chapter, excerpt)
 
 
 def notes_for_unit(title, units, paper_freq=None):
@@ -98,11 +105,7 @@ def notes_for_unit(title, units, paper_freq=None):
     ]
     if not evidence:
         return None
-    try:
-        resolved = generate_notes(get_llm(), title, evidence, paper_freq=paper_freq)
-        return resolved if resolved else None
-    except Exception:
-        return None
+    return generate_notes(get_llm(), title, evidence, paper_freq=paper_freq) or None
 
 
 def fingerprint(units):

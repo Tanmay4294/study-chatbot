@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import datetime, timezone
 from time import perf_counter
@@ -73,6 +74,17 @@ def _reserve_llm_tokens(json_body: dict, default_output: int = 4096):
     return owner, day, estimate, payload
 
 
+def _refund_tokens(owner, day, refund):
+    if refund <= 0:
+        return
+    with Session() as db:
+        db.execute(
+            text("update daily_usage set amount=amount-:refund where owner_id=:o and day=:d and kind='llm_tokens'"),
+            {"refund": refund, "o": owner, "d": day},
+        )
+        db.commit()
+
+
 def llm_post(url=None, *, headers=None, json, timeout=60):
     owner, day, estimate, payload = _reserve_llm_tokens(json)
     target_url = url or settings.chat_endpoint
@@ -89,26 +101,17 @@ def llm_post(url=None, *, headers=None, json, timeout=60):
     )
     used = _extract_used_tokens(response.json()) if response.is_success else 0
     if isinstance(used, int) and 0 <= used <= estimate:
-        with Session() as db:
-            db.execute(
-                text(
-                    "update daily_usage set amount=amount-:refund where owner_id=:o and day=:d and kind='llm_tokens'"
-                ),
-                {"refund": estimate - used, "o": owner, "d": day},
-            )
-            db.commit()
+        _refund_tokens(owner, day, estimate - used)
     return response
 
 
+@contextmanager
 def llm_stream(url, *, headers=None, json, timeout=90):
-    _, _, _, payload = _reserve_llm_tokens(json)
-    return httpx.stream(
-        "POST",
-        url,
-        headers=headers or {},
-        json=payload,
-        timeout=timeout,
-    )
+    owner, day, estimate, payload = _reserve_llm_tokens(json)
+    with httpx.stream("POST", url, headers=headers or {}, json=payload, timeout=timeout) as response:
+        if not response.is_success:
+            _refund_tokens(owner, day, estimate)
+        yield response
 
 
 def configure(app):
