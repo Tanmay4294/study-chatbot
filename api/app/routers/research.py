@@ -22,6 +22,7 @@ from app.research import (
 )
 from app.retrieval import check_docs, retrieve
 from app.routers.library import require, locked, types, validate, enqueue
+from app.providers.llm import TEMPORARY_PROVIDER_ERRORS
 from app.settings import settings
 from app.study import Question, structured
 
@@ -134,6 +135,8 @@ def compare(body: Docs, user=Depends(current_user), db=Depends(get_db)):
                     if not set(cell.chunk_ids) <= allowed:
                         raise ValueError("Invalid citation")
             return save(comparison.model_dump(mode="json")["rows"])
+        except TEMPORARY_PROVIDER_ERRORS:
+            pass
         except HTTPException:
             raise
         except Exception as exc:

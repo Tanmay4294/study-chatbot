@@ -8,6 +8,7 @@ from app.db import get_db
 from app.deps import csrf_guard, current_user
 from app.routers.library import require
 from app.routers.packs import owned as owned_pack
+from app.providers.llm import TEMPORARY_PROVIDER_ERRORS
 from app.settings import settings
 from app.study import structured
 from app.visual import (
@@ -99,6 +100,7 @@ def render_diagram(chunks, kind, topic):
     if not chunks:
         raise HTTPException(422, "No indexed passages found")
     allowed = {c["id"] for c in chunks}
+    graph = None
     if settings.uses_remote_llm:
         try:
             graph = structured(
@@ -119,11 +121,13 @@ def render_diagram(chunks, kind, topic):
             )
             if graph.kind != kind:
                 raise ValueError("Wrong diagram kind")
+        except TEMPORARY_PROVIDER_ERRORS:
+            pass
         except HTTPException:
             raise
         except Exception as exc:
             raise HTTPException(502, "Diagram generation failed validation") from exc
-    else:
+    if graph is None:
         # The local provider makes an evidence-backed document-to-section outline.
         nodes = []
         edges = []

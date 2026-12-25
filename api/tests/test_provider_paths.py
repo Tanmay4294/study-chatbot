@@ -187,3 +187,18 @@ def test_notes_preserve_local_quota_error(monkeypatch):
     with pytest.raises(HTTPException) as error:
         list(stream_notes(OpenAICompatibleLLM(), "Water", [row], 0.5))
     assert error.value.status_code == 429
+
+def test_outage_preserves_studio_and_audio_sources(monkeypatch):
+    from types import SimpleNamespace
+    from app.audio import podcast
+
+    monkeypatch.setattr(settings, "llm_provider", "gemini")
+    rejected = httpx.Response(503, request=httpx.Request("POST", "https://example.test"))
+    monkeypatch.setattr("app.providers.llm.llm_post", lambda *a, **kw: rejected)
+    chunk = dict(id=uuid4(), document_id=uuid4(), title="Water", chapter=None, section=None,
+                 text="The observatory measures rainfall with a tipping bucket gauge.")
+    spec = SiteSpec(document_id=chunk["document_id"], style="minimal", sections=["notes", "diagram"])
+    html = build_site(spec, "Water", [chunk])
+    assert "tipping bucket gauge" in html and "data:image/svg+xml;base64," in html
+    turns = podcast("Water", [SimpleNamespace(**chunk)])
+    assert turns[-1]["text"] == chunk["text"] and turns[-1]["chunk_ids"] == [str(chunk["id"])]
